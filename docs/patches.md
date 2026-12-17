@@ -1,0 +1,93 @@
+# Patch series
+
+Cindra is a set of patches on top of an unmodified Chromium checkout. The
+checkout lives in `chromium/src` and is never committed. Our changes live as
+numbered patch files in `src/patches/`, which are versioned.
+
+## Layout and numbering
+
+- Files: `src/patches/NNNN-<name>.patch`, for example
+  `0001-disable-sync-service.patch`.
+- `NNNN` is a four-digit sequence starting at `0001`. Patches apply in sorted
+  order, so the number is the order of application.
+- `<name>` is short kebab-case (`[a-z0-9]+(-[a-z0-9]+)*`) and describes the
+  concern, not the file.
+- Patches are English-commented, like all code and docs in this repo. Comments
+  added in C++ must explain behavior that the code does not show.
+
+## One patch per concern
+
+- A patch does one logical change: one feature flag, one service removed, one
+  UI component replaced. Small patches rebase more easily and conflict less.
+- Each source file should belong to one patch. If two patches touch the same
+  file, rebasing and regenerating become ambiguous.
+- Prefer runtime flags and feature parameters over source edits. Add a patch
+  only when a flag is not enough.
+
+## Creating a patch
+
+1. Edit files in `chromium/src`.
+2. Export them, with paths relative to `chromium/src`:
+
+   ```powershell
+   scripts/export-patch.ps1 -Files components/foo/bar.cc, components/foo/bar.h -Name disable-foo
+   ```
+
+   The script assigns the next free number, includes new (untracked) files, and
+   writes UTF-8 without BOM.
+3. Commit the patch with a Conventional Commit, for example
+   `feat(ui): add Lava tab strip patch`.
+
+## Rules
+
+- **Never edit a patch file by hand.** Hand edits drift from the checkout and
+  break on the next apply. To change a patch, change the checkout, then
+  regenerate it in place:
+
+  ```powershell
+  scripts/export-patch.ps1 -Files <same files> -Name <same-name> -Number <NNNN>
+  ```
+
+- Do not reorder or renumber existing patches. Add new patches at the end of
+  the series, unless a dependency requires a specific position.
+- Do not commit `chromium/`, `out/` or other build output.
+
+## Applying the series
+
+```powershell
+scripts/apply-patches.ps1
+```
+
+Patches are applied with `git apply --3way` in sorted order. A patch that is
+already applied (reverse check succeeds) is skipped, so the script is safe to
+re-run. It stops at the first patch that fails, with a clear error. The checkout
+is then left as it is: resolve the conflict in `chromium/src`, regenerate the
+failing patch with `-Number`, and run the script again.
+
+## Rebasing onto a new upstream tag
+
+Run this every stable release (about every four weeks):
+
+1. Update the checkout to the new tag (`scripts/sync.ps1` after changing
+   `chromium/src` to the tag, or `git -C chromium/src fetch` and checkout the
+   tag), then run `gclient sync -D`.
+2. Make sure the checkout is clean at the new upstream `HEAD`, with no series
+   patches applied. Stash or discard leftovers from the previous series first.
+3. Run `scripts/apply-patches.ps1`.
+4. For each failing patch: fix the conflict in `chromium/src`, then regenerate
+   that patch with `export-patch.ps1 -Number <NNNN>`. Continue with the next
+   patch by re-running `apply-patches.ps1`.
+5. Build (`scripts/build.ps1`) and run the smoke tests.
+6. Commit the regenerated patches on a `feature/rebase-<tag>` branch, then merge
+   through the usual Gitflow path.
+
+Patches that become unnecessary upstream are removed. Remove the file and
+renumber nothing; gaps in the numbering are allowed.
+
+## Troubleshooting
+
+- *"Chromium checkout not found"*: run `fetch chromium` (see README).
+- *apply fails on a file that already has our change*: the checkout is not
+  clean at upstream `HEAD`. Reset the affected files and re-run.
+- *export reports "No changes found"*: the files have no diff against `HEAD`.
+  Check the paths are relative to `chromium/src`.
