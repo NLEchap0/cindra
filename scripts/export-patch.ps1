@@ -76,10 +76,11 @@ try {
     throw "No changes found in: $($Files -join ', ')"
   }
 
-  if ($PSBoundParameters.ContainsKey('Number')) {
-    Get-ChildItem -Path $patchDir -Filter "$prefix-*.patch" -File | Remove-Item
-  }
   Move-Item -LiteralPath $tmp -Destination $target -Force
+  if ($PSBoundParameters.ContainsKey('Number')) {
+    Get-ChildItem -Path $patchDir -Filter "$prefix-*.patch" -File |
+      Where-Object { $_.FullName -ne $target } | Remove-Item
+  }
   Write-Host "Wrote $target"
 } finally {
   if ($intentAdded.Count -gt 0) {

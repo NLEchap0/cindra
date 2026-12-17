@@ -60,9 +60,10 @@ scripts/apply-patches.ps1
 
 Patches are applied with `git apply --3way` in sorted order. A patch that is
 already applied (reverse check succeeds) is skipped, so the script is safe to
-re-run. It stops at the first patch that fails, with a clear error. The checkout
-is then left as it is: resolve the conflict in `chromium/src`, regenerate the
-failing patch with `-Number`, and run the script again.
+re-run. It stops at the first patch that fails, with a clear error. Because
+`--3way` performs a merge, a conflicting patch leaves conflict markers and
+unmerged index entries in the checkout: resolve the conflict in `chromium/src`,
+regenerate the failing patch with `-Number`, and run the script again.
 
 ## Rebasing onto a new upstream tag
 

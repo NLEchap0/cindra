@@ -25,8 +25,12 @@ if ($patches.Count -eq 0) {
 $applied = 0
 $skipped = 0
 foreach ($patch in $patches) {
+  $eap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
   & git -C $src apply --check --reverse $patch.FullName 2>$null
-  if ($LASTEXITCODE -eq 0) {
+  $reversed = $LASTEXITCODE
+  $ErrorActionPreference = $eap
+  if ($reversed -eq 0) {
     Write-Host "[skip]  $($patch.Name) (already applied)"
     $skipped++
     continue
