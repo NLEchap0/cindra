@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cindra - Lava component sheet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --c-ground: #16120F;
+  --c-panel: #201A16;
+  --c-panel-2: #1A1512;
+  --c-line: #33291F;
+  --c-line-strong: #4A3A2C;
+  --c-ink: #F2E9E1;
+  --c-muted: #9A8B7E;
+  --c-ember: #FF7A45;
+  --c-ember-soft: rgba(255,122,69,.14);
+  --c-focus: rgba(255,122,69,.45);
+  --c-danger: #E5533D;
+  --c-warn: #E8A33D;
+  --c-ok: #8FBF7A;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --font-ui: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--c-ground);
+  color: var(--c-ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { padding: 40px 24px 64px; }
+
+main { max-width: 960px; margin: 0 auto; display: grid; gap: 40px; }
+
+header h1 {
+  margin: 0 0 6px;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 46px;
+}
+header h1 span { color: var(--c-ember); }
+header p { margin: 0; color: var(--c-muted); font-size: 14px; line-height: 18px; }
+
+section { display: grid; gap: 16px; }
+section > h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.micro {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+/* Colour tokens */
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.swatch {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--c-panel);
+}
+.swatch-chip { height: 56px; border-bottom: 1px solid var(--c-line); }
+.swatch-meta { padding: 8px 10px 10px; display: grid; gap: 2px; }
+.swatch-name { font-family: var(--font-mono); font-size: 11.5px; line-height: 16px; color: var(--c-ink); }
+.swatch-hex { font-family: var(--font-mono); font-size: 11px; line-height: 16px; color: var(--c-muted); }
+
+/* Type scale */
+.type-table {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+  overflow: hidden;
+}
+.type-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 170px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--c-line);
+}
+.type-row:last-child { border-bottom: none; }
+.type-spec { font-family: var(--font-mono); font-size: 11px; line-height: 16px; color: var(--c-muted); }
+.type-spec b { display: block; font-weight: 500; color: var(--c-ink); }
+.t-tab { font-family: var(--font-ui); font-size: 12.5px; font-weight: 500; line-height: 16px; }
+.t-omni { font-family: var(--font-ui); font-size: 13.5px; font-weight: 400; line-height: 18px; }
+.t-url { font-family: var(--font-mono); font-size: 12px; font-weight: 400; line-height: 16px; color: var(--c-muted); }
+.t-micro { font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; line-height: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); }
+.t-hero { font-family: var(--font-ui); font-size: 44px; font-weight: 600; line-height: 46px; letter-spacing: -0.03em; }
+.t-hero span { color: var(--c-ember); }
+.t-search { font-family: var(--font-ui); font-size: 14px; font-weight: 400; line-height: 18px; }
+.t-menu { font-family: var(--font-ui); font-size: 13px; font-weight: 400; line-height: 18px; }
+
+/* Icons */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+.icon-cell {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 4px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+  color: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .04em;
+}
+.icon-cell svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--c-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-cell .dot { fill: var(--c-ember); stroke: none; }
+
+/* Shared interactive primitives */
+.panel {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+}
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.label-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; }
+.label-row > .micro { color: var(--c-muted); }
+
+/* Tab strip */
+.tabstrip {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px 8px 0;
+  height: 38px;
+  background: var(--c-panel-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  border-bottom: none;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  min-width: 156px;
+  max-width: 200px;
+  padding: 0 8px 0 12px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--c-panel-2);
+  color: var(--c-muted);
+  font: 500 12.5px/16px var(--font-ui);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .12s ease, color .12s ease;
+}
+.tab:hover { background: rgba(242,233,225,.06); color: var(--c-ink); }
+.tab[aria-selected="true"] {
+  background: var(--c-panel);
+  color: var(--c-ink);
+  border-color: var(--c-line);
+}
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -1px;
+  height: 2px;
+  background: var(--c-ember);
+  border-radius: 0 0 2px 2px;
+}
+.tab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.tab-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-close {
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border: none; border-radius: var(--r-sm); background: transparent;
+  color: var(--c-muted); cursor: pointer; padding: 0;
+}
+.tab-close svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.tab-close:hover { background: rgba(242,233,225,.06); color: var(--c-ink); }
+.tab-close:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.fav {
+  width: 16px; height: 16px; border-radius: 4px; flex: none;
+  display: grid; place-items: center;
+  font: 600 9px/1 var(--font-ui); color: var(--c-ground);
+}
+.fav.ember { background: var(--c-ember); }
+.fav.light { background: #E9DED4; }
+.fav.clay { background: #8C5A48; color: var(--c-ink); }
+.newtab {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  margin-bottom: 2px; border: none; border-radius: var(--r-md);
+  background: transparent; color: var(--c-muted); cursor: pointer; padding: 0;
+}
+.newtab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.newtab:hover { background: rgba(242,233,225,.06); color: var(--c-ink); }
+.newtab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+
+/* Toolbar + buttons */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 7px 10px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+.btn {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: 1px solid transparent; border-radius: var(--r-sm);
+  background: transparent; color: var(--c-ink); cursor: pointer; padding: 0;
+  transition: background-color .12s ease;
+}
+.btn svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.btn:hover:not(:disabled) { background: rgba(242,233,225,.06); }
+.btn:active:not(:disabled) { background: var(--c-ember-soft); }
+.btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.muted { color: var(--c-muted); }
+
+.ext-dot {
+  position: absolute; top: 5px; right: 5px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--c-ember);
+}
+.btn.ext { position: relative; }
+
+.avatar {
+  width: 26px; height: 26px; border-radius: 50%; margin-left: 4px;
+  display: grid; place-items: center;
+  background: #E9DED4; color: var(--c-ground);
+  font: 600 11px/1 var(--font-ui);
+}
+
+/* Omnibox */
+.omni {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  margin: 0 8px;
+  padding: 0 12px;
+  background: var(--c-ground);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  position: relative;
+  transition: border-color .12s ease;
+}
+.omni:hover { border-color: var(--c-line-strong); }
+.omni:focus-within {
+  border-color: var(--c-line-strong);
+  box-shadow: 0 0 0 2px var(--c-focus);
+}
+.omni svg {
+  width: 14px; height: 14px; flex: none; fill: none;
+  stroke: var(--c-ok); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.omni .field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--c-ink);
+  font: 400 13.5px/18px var(--font-ui);
+  padding: 0;
+}
+.omni .field::placeholder { color: var(--c-muted); }
+.omni .url {
+  position: absolute;
+  left: 36px;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 400 12px/16px var(--font-mono);
+  color: var(--c-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.omni .url b { color: var(--c-ink); font-weight: 400; }
+.omni .hint {
+  margin-left: auto;
+  font: 500 9.5px/12px var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.omni .field:focus-visible { outline: none; }
+
+/* Idle: show URL, hide field text */
+.omni .field { opacity: 0; }
+.omni[data-state="idle"] .field { opacity: 0; }
+.omni[data-state="idle"] .url { opacity: 1; }
+/* Focus: caret visible, URL dimmed to the placeholder */
+.omni[data-state="focus"] .url,
+.omni[data-state="typing"] .url { opacity: 0; }
+.omni[data-state="focus"] .field,
+.omni[data-state="typing"] .field { opacity: 1; }
+.omni[data-state="typing"] .hint { color: var(--c-ember); }
+.omni .url { transition: opacity .12s ease; }
+
+.omni-controls { display: grid; gap: 12px; }
+.omni-caption { font-family: var(--font-mono); font-size: 11px; color: var(--c-muted); }
+.omni-caption b { color: var(--c-ink); font-weight: 500; }
+
+/* Menu */
+.menu {
+  width: 280px;
+  padding: 6px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+}
+.menu-sep { height: 1px; background: var(--c-line); margin: 4px 6px; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-ink);
+  font: 400 13px/18px var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item svg {
+  width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.menu-item .kbd { margin-left: auto; font: 400 11px/16px var(--font-mono); color: var(--c-muted); }
+.menu-item .check { margin-left: auto; width: 14px; height: 14px; stroke: var(--c-ember); }
+.menu-item:hover:not(:disabled) { background: rgba(242,233,225,.06); }
+.menu-item[aria-checked="true"], .menu-item[aria-selected="true"] {
+  background: var(--c-ember-soft);
+  color: var(--c-ember);
+}
+.menu-item[aria-checked="true"] .kbd { color: var(--c-ember); }
+.menu-item:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.menu-item:disabled { opacity: .4; cursor: default; }
+
+/* Buttons */
+.pair { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-panel-2);
+  color: var(--c-ink);
+  font: 500 13px/18px var(--font-ui);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.button:hover:not(:disabled) { background: rgba(242,233,225,.06); }
+.button:active:not(:disabled) { background: var(--c-ember-soft); }
+.button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.button:disabled { opacity: .4; cursor: default; }
+.button.primary {
+  background: var(--c-ember);
+  border-color: var(--c-ember);
+  color: var(--c-ground);
+}
+.button.primary:hover:not(:disabled) { background: #FF8A5B; border-color: #FF8A5B; }
+.button.primary:active:not(:disabled) { background: #E86A3A; border-color: #E86A3A; }
+.button.primary:focus-visible { outline-color: var(--c-focus); }
+
+/* Footer */
+footer {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-muted);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--c-line);
+  padding-top: 14px;
+}
+footer .status-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--c-ok);
+}
+
+@media (max-width: 760px) {
+  .swatches { grid-template-columns: repeat(2, 1fr); }
+  .icon-grid { grid-template-columns: repeat(5, 1fr); }
+  .type-row { grid-template-columns: 1fr; gap: 6px; }
+  .label-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>cindra<span>.</span></h1>
+  <p>Lava design system - component sheet. Warm dark ground, one ember accent.</p>
+</header>
+
+<!-- 1. Colour tokens -->
+<section aria-labelledby="h-colour">
+  <h2 id="h-colour">01 - Colour tokens</h2>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-chip" style="background:#16120F"></div><div class="swatch-meta"><span class="swatch-name">--c-ground</span><span class="swatch-hex">#16120F</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#201A16"></div><div class="swatch-meta"><span class="swatch-name">--c-panel</span><span class="swatch-hex">#201A16</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#1A1512"></div><div class="swatch-meta"><span class="swatch-name">--c-panel-2</span><span class="swatch-hex">#1A1512</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#33291F"></div><div class="swatch-meta"><span class="swatch-name">--c-line</span><span class="swatch-hex">#33291F</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#4A3A2C"></div><div class="swatch-meta"><span class="swatch-name">--c-line-strong</span><span class="swatch-hex">#4A3A2C</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#F2E9E1"></div><div class="swatch-meta"><span class="swatch-name">--c-ink</span><span class="swatch-hex">#F2E9E1</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#9A8B7E"></div><div class="swatch-meta"><span class="swatch-name">--c-muted</span><span class="swatch-hex">#9A8B7E</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#FF7A45"></div><div class="swatch-meta"><span class="swatch-name">--c-ember</span><span class="swatch-hex">#FF7A45</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(255,122,69,.14)"></div><div class="swatch-meta"><span class="swatch-name">--c-ember-soft</span><span class="swatch-hex">rgba(255,122,69,.14)</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:rgba(255,122,69,.45)"></div><div class="swatch-meta"><span class="swatch-name">--c-focus</span><span class="swatch-hex">rgba(255,122,69,.45)</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E5533D"></div><div class="swatch-meta"><span class="swatch-name">--c-danger</span><span class="swatch-hex">#E5533D</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#E8A33D"></div><div class="swatch-meta"><span class="swatch-name">--c-warn</span><span class="swatch-hex">#E8A33D</span></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:#8FBF7A"></div><div class="swatch-meta"><span class="swatch-name">--c-ok</span><span class="swatch-hex">#8FBF7A</span></div></div>
+  </div>
+</section>
+
+<!-- 2. Type scale -->
+<section aria-labelledby="h-type">
+  <h2 id="h-type">02 - Type scale</h2>
+  <div class="type-table">
+    <div class="type-row">
+      <div class="type-spec"><b>Tab title</b>Instrument Sans 500<br>12.5 / 16</div>
+      <div class="t-tab">Cindra - Pull requests</div>
+      <div class="type-spec">--font-ui, weight 500</div>
+    </div>
+    <div class="type-row">
+      <div class="type-spec"><b>Omnibox</b>Instrument Sans 400<br>13.5 / 18</div>
+      <div class="t-omni">Search or enter an address</div>
+      <div class="type-spec">--font-ui, weight 400</div>
+    </div>
+    <div class="type-row">
+      <div class="type-spec"><b>URL</b>JetBrains Mono 400<br>12 / 16</div>
+      <div class="t-url">github.com/cindra-browser/cindra/pulls</div>
+      <div class="type-spec">--font-mono, muted</div>
+    </div>
+    <div class="type-row">
+      <div class="type-spec"><b>Micro-label</b>JetBrains Mono 500<br>9.5 / 12, .08em, upper</div>
+      <div class="t-micro">Bookmarks - Recently closed</div>
+      <div class="type-spec">uppercase, tracking .08em</div>
+    </div>
+    <div class="type-row">
+      <div class="type-spec"><b>NTP hero</b>Instrument Sans 600<br>44 / 46, -0.03em</div>
+      <div class="t-hero">cindra<span>.</span></div>
+      <div class="type-spec">ember full stop</div>
+    </div>
+    <div class="type-row">
+      <div class="type-spec"><b>NTP search</b>Instrument Sans 400<br>14 / 18</div>
+      <div class="t-search">Search or enter an address</div>
+      <div class="type-spec">--font-ui, weight 400</div>
+    </div>
+    <div class="type-row">
+      <div class="type-spec"><b>Menu item</b>Instrument Sans 400<br>13 / 18</div>
+      <div class="t-menu">Duplicate tab</div>
+      <div class="type-spec">--font-ui, weight 400</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Icons -->
+<section aria-labelledby="h-icons">
+  <h2 id="h-icons">03 - Icon set - 24 grid, 1.5 stroke, round caps</h2>
+  <div class="icon-grid">
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>back</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>forward</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>reload</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>stop</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/></svg>home</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>lock</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>tune</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>star</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V4.5a2.5 2.5 0 0 1 5 0V6h3.5A1.5 1.5 0 0 1 18 7.5V11h-1.5a2.5 2.5 0 0 0 0 5H18v3.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5V16h1.5a2.5 2.5 0 0 0 0-5H4V7.5A1.5 1.5 0 0 1 5.5 6z"/></svg>extensions</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>downloads</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>profile</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>menu</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>plus</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>close</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>search</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>history</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>settings</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg>pin</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/></svg>mute</div>
+    <div class="icon-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="dot" cx="12" cy="12" r="3"/></svg>status dot</div>
+  </div>
+</section>
+
+<!-- 4. Interactive states -->
+<section aria-labelledby="h-states">
+  <h2 id="h-states">04 - Interactive states</h2>
+
+  <div class="panel">
+    <div class="label-row">
+      <span class="micro">Tab strip</span>
+      <div class="tabstrip" role="tablist" aria-label="Tabs">
+        <button class="tab" role="tab" aria-selected="true" data-tab="0">
+          <span class="fav ember">c</span><span class="tab-title">Cindra</span>
+          <span class="tab-close" role="button" aria-label="Close tab"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="1">
+          <span class="fav light">G</span><span class="tab-title">GitHub</span>
+          <span class="tab-close" role="button" aria-label="Close tab"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="2">
+          <span class="fav clay">N</span><span class="tab-title">Netflix</span>
+          <span class="tab-close" role="button" aria-label="Close tab"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>
+        </button>
+        <button class="newtab" aria-label="New tab"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+      </div>
+    </div>
+    <p class="omni-caption">Click a tab to select it. Hover the inactive tabs to see the hover fill; Tab key shows the focus ring.</p>
+  </div>
+
+  <div class="panel">
+    <div class="label-row">
+      <span class="micro">Toolbar</span>
+      <div class="toolbar">
+        <button class="btn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="btn" aria-label="Forward" disabled><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="btn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg></button>
+        <div class="omni" id="omni" data-state="idle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="url"><b>github.com</b>/cindra-browser/cindra/pulls</span>
+          <input class="field" id="omni-field" type="text" aria-label="Address" placeholder="Search or enter an address" autocomplete="off" spellcheck="false">
+          <span class="hint" id="omni-hint">Ctrl K</span>
+        </div>
+        <button class="btn ext" aria-label="Extensions"><svg viewBox="0 0 24 24"><path d="M9 6V4.5a2.5 2.5 0 0 1 5 0V6h3.5A1.5 1.5 0 0 1 18 7.5V11h-1.5a2.5 2.5 0 0 0 0 5H18v3.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5V16h1.5a2.5 2.5 0 0 0 0-5H4V7.5A1.5 1.5 0 0 1 5.5 6z"/></svg><span class="ext-dot"></span></button>
+        <button class="btn" aria-label="Downloads"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button>
+        <button class="btn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <span class="avatar" aria-hidden="true">M</span>
+      </div>
+    </div>
+    <div class="label-row">
+      <span class="micro">Toolbar - muted</span>
+      <div class="row">
+        <button class="btn muted" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button>
+        <button class="btn muted" aria-label="Pin"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg></button>
+        <button class="btn muted" aria-label="Mute" disabled><svg viewBox="0 0 24 24"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/></svg></button>
+        <span class="omni-caption">hover, press, Tab for focus; the disabled button ignores all three</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="label-row">
+      <span class="micro">Omnibox</span>
+      <div class="omni-controls">
+        <div class="omni" data-state="idle" id="omni-idle" style="margin:0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="url"><b>github.com</b>/cindra-browser/cindra/pulls</span>
+          <input class="field" type="text" aria-label="Address idle sample" placeholder="Search or enter an address" tabindex="-1" autocomplete="off">
+          <span class="hint">Idle</span>
+        </div>
+        <div class="omni-caption">Idle: URL shown, muted. Click the field to focus it. Type to enter the typing state.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="label-row">
+      <span class="micro">Menu</span>
+      <div class="row" style="align-items:flex-start">
+        <ul class="menu" role="menu" id="menu">
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="0"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>New tab<span class="kbd">Ctrl T</span></button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="true" data-choice="1"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>Bookmark page<span class="kbd">Ctrl D</span></button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="2"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>Downloads<span class="kbd">Ctrl J</span></button></li>
+          <li class="menu-sep" role="separator"></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="3" disabled><svg viewBox="0 0 24 24"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/></svg>Mute site</button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>Settings<span class="kbd">Ctrl ,</span></button></li>
+        </ul>
+        <div class="omni-caption" id="menu-status">Selected: Bookmark page</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="label-row">
+      <span class="micro">Buttons</span>
+      <div class="pair">
+        <button class="button primary">Save changes</button>
+        <button class="button">Cancel</button>
+        <button class="button" disabled>Disabled</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="status-dot" aria-hidden="true"></span>
+  <span>Lava - Instrument Sans + JetBrains Mono - no external images</span>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('[role="tab"]');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+    });
+  });
+
+  var omni = document.getElementById('omni');
+  var field = document.getElementById('omni-field');
+  var hint = document.getElementById('omni-hint');
+
+  function syncOmni() {
+    if (field.value.length > 0) {
+      omni.dataset.state = 'typing';
+      hint.textContent = 'Enter';
+    } else if (document.activeElement === field) {
+      omni.dataset.state = 'focus';
+      hint.textContent = 'Ctrl K';
+    } else {
+      omni.dataset.state = 'idle';
+      hint.textContent = 'Ctrl K';
+    }
+  }
+  field.addEventListener('input', syncOmni);
+  field.addEventListener('focus', syncOmni);
+  field.addEventListener('blur', syncOmni);
+  field.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { field.value = ''; field.blur(); syncOmni(); }
+  });
+  omni.addEventListener('click', function () { field.focus(); });
+
+  var menuItems = document.querySelectorAll('.menu-item');
+  var status = document.getElementById('menu-status');
+  menuItems.forEach(function (item) {
+    item.addEventListener('click', function () {
+      menuItems.forEach(function (m) { m.setAttribute('aria-checked', m === item ? 'true' : 'false'); });
+      status.textContent = 'Selected: ' + item.textContent.replace(/Ctrl .*$/, '').trim();
+    });
+  });
+})();
+</script>
+</body>
+</html>
