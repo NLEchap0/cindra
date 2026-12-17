@@ -1,0 +1,410 @@
+<section class="opt" id="opt-13-cobalto">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap');
+
+#opt-13-cobalto {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --ink: #0F1B33;
+  --muted: #7A879E;
+  --line: #E3E8F0;
+  --accent: #1F4FD8;
+  --accent-soft: #EAF0FD;
+  --r: 8px;
+  --shadow: 0 1px 2px rgba(15, 27, 51, 0.06), 0 4px 12px rgba(15, 27, 51, 0.04);
+  font-family: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 40px 32px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+#opt-13-cobalto *, #opt-13-cobalto *::before, #opt-13-cobalto *::after { box-sizing: border-box; }
+#opt-13-cobalto .cb-win {
+  width: 100%;
+  max-width: 880px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+#opt-13-cobalto svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Tab strip */
+#opt-13-cobalto .cb-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 44px;
+  padding: 8px 12px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+#opt-13-cobalto .cb-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  width: 188px;
+  padding: 0 10px 0 12px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#opt-13-cobalto .cb-tab.is-active {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
+  position: relative;
+}
+#opt-13-cobalto .cb-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+#opt-13-cobalto .cb-favicon {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 600 8px/1 'JetBrains Mono', monospace;
+  color: #fff;
+}
+#opt-13-cobalto .cb-tab-title { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#opt-13-cobalto .cb-tab-x {
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  border-radius: 4px;
+  color: var(--muted);
+}
+#opt-13-cobalto .cb-tab-x svg { width: 12px; height: 12px; }
+#opt-13-cobalto .cb-new {
+  width: 30px; height: 30px;
+  margin: 0 0 3px 6px;
+  display: grid; place-items: center;
+  border-radius: var(--r);
+  color: var(--muted);
+}
+
+/* Toolbar */
+#opt-13-cobalto .cb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#opt-13-cobalto .cb-btn {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: var(--r);
+  color: var(--ink);
+}
+#opt-13-cobalto .cb-btn.is-off { color: #B5BDCC; }
+#opt-13-cobalto .cb-omni {
+  flex: 1;
+  height: 34px;
+  margin: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  min-width: 0;
+}
+#opt-13-cobalto .cb-omni:focus-within { border-color: var(--accent); }
+#opt-13-cobalto .cb-omni svg { color: #2E8B57; width: 14px; height: 14px; }
+#opt-13-cobalto .cb-url {
+  font: 400 12.5px/1 'JetBrains Mono', monospace;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+#opt-13-cobalto .cb-url b { color: var(--ink); font-weight: 500; }
+#opt-13-cobalto .cb-star { color: var(--muted); }
+#opt-13-cobalto .cb-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid; place-items: center;
+  font: 600 12px/1 'Sora', sans-serif;
+  border: 1px solid #D5E0FA;
+  margin-left: 4px;
+}
+
+/* Bookmarks */
+#opt-13-cobalto .cb-marks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink);
+}
+#opt-13-cobalto .cb-mark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+#opt-13-cobalto .cb-mark i {
+  width: 8px; height: 8px; border-radius: 2px; display: block;
+}
+#opt-13-cobalto .cb-mark-sep {
+  width: 1px; height: 16px; background: var(--line); margin: 0 6px;
+}
+#opt-13-cobalto .cb-mark-all {
+  margin-left: auto;
+  font: 400 11px/1 'JetBrains Mono', monospace;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+/* Content: new tab */
+#opt-13-cobalto .cb-page {
+  flex: 1;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 40px 40px;
+  position: relative;
+  background-image: radial-gradient(circle at 1px 1px, #DDE3EC 1px, transparent 0);
+  background-size: 22px 22px;
+}
+#opt-13-cobalto .cb-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+#opt-13-cobalto .cb-mark-logo {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--ink);
+  display: grid; place-items: center;
+}
+#opt-13-cobalto .cb-mark-logo svg { color: #fff; width: 18px; height: 18px; stroke-width: 1.5; }
+#opt-13-cobalto .cb-tagline {
+  margin-top: 8px;
+  font: 400 11px/1 'JetBrains Mono', monospace;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#opt-13-cobalto .cb-search {
+  margin-top: 28px;
+  width: 100%;
+  max-width: 540px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 14px;
+}
+#opt-13-cobalto .cb-search svg { color: var(--accent); width: 18px; height: 18px; }
+#opt-13-cobalto .cb-search span.cb-kbd {
+  margin-left: auto;
+  font: 500 10.5px/1 'JetBrains Mono', monospace;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 6px;
+  background: var(--bg);
+}
+#opt-13-cobalto .cb-tiles {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 540px;
+}
+#opt-13-cobalto .cb-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  font-size: 13px;
+  color: var(--ink);
+}
+#opt-13-cobalto .cb-tile-ico {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid; place-items: center;
+  color: var(--accent);
+}
+#opt-13-cobalto .cb-tile-ico svg { width: 14px; height: 14px; }
+#opt-13-cobalto .cb-tile-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#opt-13-cobalto .cb-tile-txt small {
+  font: 400 10.5px/1 'JetBrains Mono', monospace;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#opt-13-cobalto .cb-foot {
+  position: absolute;
+  left: 40px; right: 40px; bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  font: 400 10.5px/1 'JetBrains Mono', monospace;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+</style>
+
+<div class="cb-win">
+  <div class="cb-tabs">
+    <div class="cb-tab is-active">
+      <span class="cb-favicon" style="background:var(--ink)">C</span>
+      <span class="cb-tab-title">Cindra</span>
+      <span class="cb-tab-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="cb-tab">
+      <span class="cb-favicon" style="background:#24292F">G</span>
+      <span class="cb-tab-title">GitHub</span>
+      <span class="cb-tab-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="cb-tab">
+      <span class="cb-favicon" style="background:#B20710">N</span>
+      <span class="cb-tab-title">Netflix</span>
+      <span class="cb-tab-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="cb-new" aria-label="Nuova scheda">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+  </div>
+
+  <div class="cb-bar">
+    <div class="cb-btn" aria-label="Indietro">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </div>
+    <div class="cb-btn is-off" aria-label="Avanti">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </div>
+    <div class="cb-btn" aria-label="Ricarica">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg>
+    </div>
+    <div class="cb-omni">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span class="cb-url"><b>cindra.dev</b>/docs/prestazioni?ref=nuova-scheda</span>
+      <svg class="cb-star" viewBox="0 0 24 24"><path d="M12 4.5l2.35 4.76 5.25.76-3.8 3.7.9 5.24L12 16.4l-4.7 2.56.9-5.24-3.8-3.7 5.25-.76z"/></svg>
+    </div>
+    <div class="cb-btn" aria-label="Estensioni">
+      <svg viewBox="0 0 24 24"><path d="M10 4.5h4v2.5a2 2 0 1 0 0 4V14h-2.5a2 2 0 1 0-4 0H5.5v-4h2.5a2 2 0 1 0 0-4H5.5V4.5z" transform="translate(0 1)"/></svg>
+    </div>
+    <div class="cb-btn" aria-label="Menu">
+      <svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+    </div>
+    <div class="cb-avatar">MR</div>
+  </div>
+
+  <div class="cb-marks">
+    <div class="cb-mark"><i style="background:#1F4FD8"></i>Documentazione</div>
+    <div class="cb-mark"><i style="background:#7A879E"></i>Progetto Cindra</div>
+    <div class="cb-mark"><i style="background:#2E8B57"></i>Benchmark</div>
+    <div class="cb-mark"><i style="background:#0F1B33"></i>Design system</div>
+    <span class="cb-mark-sep"></span>
+    <div class="cb-mark-all">Tutti i segnalibri</div>
+  </div>
+
+  <div class="cb-page">
+    <div class="cb-wordmark">
+      <span class="cb-mark-logo">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15M4.5 12h15" opacity="0.45"/><circle cx="12" cy="12" r="1.8" fill="#fff"/></svg>
+      </span>
+      cindra
+    </div>
+    <div class="cb-tagline">Navigazione precisa · memoria sotto controllo</div>
+
+    <div class="cb-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      Cerca sul web o inserisci un indirizzo
+      <span class="cb-kbd">Ctrl K</span>
+    </div>
+
+    <div class="cb-tiles">
+      <div class="cb-tile">
+        <span class="cb-tile-ico"><svg viewBox="0 0 24 24"><path d="M9 18c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-1-2.5c3.5-.4 7-1.7 7-7.5a5.8 5.8 0 0 0-1.6-4 5.4 5.4 0 0 0-.1-4s-1.3-.4-4.2 1.6a14.4 14.4 0 0 0-7.6 0C5.4 1.2 4.1 1.6 4.1 1.6a5.4 5.4 0 0 0-.1 4A5.8 5.8 0 0 0 2.4 9.6c0 5.8 3.5 7.1 7 7.5a3 3 0 0 0-1 2.5V21"/></svg></span>
+        <span class="cb-tile-txt">GitHub<small>github.com</small></span>
+      </div>
+      <div class="cb-tile">
+        <span class="cb-tile-ico"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v11H4zM4 10h16"/><path d="M8 14h3"/></svg></span>
+        <span class="cb-tile-txt">Posta<small>mail.cindra.dev</small></span>
+      </div>
+      <div class="cb-tile">
+        <span class="cb-tile-ico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></span>
+        <span class="cb-tile-txt">Analytics<small>stats.cindra.dev</small></span>
+      </div>
+      <div class="cb-tile">
+        <span class="cb-tile-ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg></span>
+        <span class="cb-tile-txt">Test prestazioni<small>bench/local</small></span>
+      </div>
+      <div class="cb-tile">
+        <span class="cb-tile-ico"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M14 4v4h4M8 13h8M8 17h5"/></svg></span>
+        <span class="cb-tile-txt">Note di rilascio<small>cindra.dev/changelog</small></span>
+      </div>
+      <div class="cb-tile">
+        <span class="cb-tile-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></span>
+        <span class="cb-tile-txt">Cronologia<small>ultime 24 ore</small></span>
+      </div>
+    </div>
+
+    <div class="cb-foot">
+      <span>Cindra 1.0 · Chromium stabile</span>
+      <span>RAM 412 MB · 3 schede</span>
+    </div>
+  </div>
+</div>
+</section>

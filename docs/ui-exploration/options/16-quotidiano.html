@@ -1,0 +1,434 @@
+<section class="opt" id="opt-16-quotidiano">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&display=swap');
+
+#opt-16-quotidiano {
+  --bg: #F6F3EC;
+  --surface: #FBF9F3;
+  --ink: #17150F;
+  --muted: #6B675C;
+  --accent: #B00020;
+  --rule: 1px solid #17150F;
+  --serif: 'Libre Caslon Text', 'Times New Roman', Georgia, serif;
+  --sans: 'Public Sans', 'Segoe UI', Arial, sans-serif;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+#opt-16-quotidiano *,
+#opt-16-quotidiano *::before,
+#opt-16-quotidiano *::after { box-sizing: border-box; }
+
+#opt-16-quotidiano .win {
+  background: var(--bg);
+  border: var(--rule);
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+#opt-16-quotidiano svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  flex: none;
+}
+
+#opt-16-quotidiano .caps {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Tab strip */
+#opt-16-quotidiano .tabs {
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  border-bottom: var(--rule);
+  background: var(--bg);
+}
+#opt-16-quotidiano .tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 188px;
+  padding: 0 10px 0 12px;
+  border-right: var(--rule);
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 0;
+}
+#opt-16-quotidiano .tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+#opt-16-quotidiano .tab.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+#opt-16-quotidiano .fav {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1px solid currentColor;
+  font-family: var(--serif);
+  font-size: 9px;
+  line-height: 12px;
+  text-align: center;
+  font-weight: 700;
+}
+#opt-16-quotidiano .tab .t {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-16-quotidiano .tab .x {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+#opt-16-quotidiano .tab .x svg { width: 12px; height: 12px; }
+#opt-16-quotidiano .newtab {
+  width: 40px;
+  border: 0;
+  border-right: var(--rule);
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+#opt-16-quotidiano .tabs-fill { flex: 1; }
+
+/* Toolbar */
+#opt-16-quotidiano .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: var(--rule);
+}
+#opt-16-quotidiano .nav { display: flex; gap: 2px; }
+#opt-16-quotidiano .btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  cursor: pointer;
+}
+#opt-16-quotidiano .btn.dim { color: var(--muted); }
+#opt-16-quotidiano .omni {
+  flex: 1;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: var(--rule);
+  background: var(--bg);
+  font-size: 13px;
+  min-width: 0;
+}
+#opt-16-quotidiano .omni svg { width: 14px; height: 14px; }
+#opt-16-quotidiano .omni .url {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+#opt-16-quotidiano .omni .url b { color: var(--ink); font-weight: 600; }
+#opt-16-quotidiano .tools { display: flex; align-items: center; gap: 6px; }
+#opt-16-quotidiano .avatar {
+  width: 28px;
+  height: 28px;
+  border: var(--rule);
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  background: var(--ink);
+  color: var(--bg);
+  margin-left: 4px;
+}
+
+/* Bookmarks bar */
+#opt-16-quotidiano .bookmarks {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-bottom: var(--rule);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#opt-16-quotidiano .bookmarks a {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0 12px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid rgba(23, 21, 15, 0.25);
+}
+#opt-16-quotidiano .bookmarks a:first-child { padding-left: 0; }
+#opt-16-quotidiano .bookmarks .more { padding-left: 12px; color: var(--muted); }
+
+/* Page */
+#opt-16-quotidiano .page {
+  flex: 1;
+  padding: 18px 40px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#opt-16-quotidiano .mast {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  padding-bottom: 6px;
+  border-bottom: var(--rule);
+  box-shadow: 0 4px 0 -1px var(--bg), 0 5px 0 -1px var(--ink);
+  margin-bottom: 14px;
+}
+#opt-16-quotidiano .wordmark {
+  font-family: var(--serif);
+  font-size: 84px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin-top: 6px;
+}
+#opt-16-quotidiano .tagline {
+  margin: 8px 0 22px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
+}
+#opt-16-quotidiano .search {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  border-top: var(--rule);
+  border-bottom: 2px solid var(--ink);
+  padding: 0 4px;
+}
+#opt-16-quotidiano .search svg { width: 20px; height: 20px; color: var(--muted); }
+#opt-16-quotidiano .search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--serif);
+  font-size: 19px;
+  color: var(--ink);
+  min-width: 0;
+}
+#opt-16-quotidiano .search input::placeholder { color: var(--muted); font-style: italic; }
+#opt-16-quotidiano .search .go {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: var(--rule);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 12px;
+}
+
+/* Quick tiles */
+#opt-16-quotidiano .tiles {
+  width: 100%;
+  max-width: 640px;
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: var(--rule);
+  border-left: var(--rule);
+}
+#opt-16-quotidiano .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 92px;
+}
+#opt-16-quotidiano .tile .idx {
+  color: var(--muted);
+}
+#opt-16-quotidiano .tile .arrow {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+#opt-16-quotidiano .tile .arrow svg { width: 14px; height: 14px; }
+#opt-16-quotidiano .tile .name {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: auto;
+}
+#opt-16-quotidiano .tile .dom {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: -4px;
+}
+#opt-16-quotidiano .tile svg { width: 20px; height: 20px; }
+</style>
+
+<div class="win">
+  <div class="tabs">
+    <div class="tab active">
+      <span class="fav">c</span>
+      <span class="t">Cindra</span>
+      <span class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="fav">G</span>
+      <span class="t">GitHub</span>
+      <span class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="fav">N</span>
+      <span class="t">Netflix</span>
+      <span class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <button class="newtab" aria-label="Nuova scheda">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <div class="tabs-fill"></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="nav">
+      <button class="btn" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="btn dim" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="btn" aria-label="Ricarica"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg></button>
+    </div>
+    <div class="omni">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span class="url"><b>cindra.ch</b>/nuova-scheda</span>
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/></svg>
+    </div>
+    <div class="tools">
+      <button class="btn" aria-label="Estensioni"><svg viewBox="0 0 24 24"><path d="M4 8h4V6a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4H4v-4h2a2 2 0 1 0 0-4H4z"/></svg></button>
+      <span class="avatar">M</span>
+    </div>
+  </div>
+
+  <nav class="bookmarks">
+    <a href="#">Posta</a>
+    <a href="#">Documentazione</a>
+    <a href="#">Notizie del giorno</a>
+    <a href="#">Ricette</a>
+    <span class="more">Altri segnalibri</span>
+  </nav>
+
+  <main class="page">
+    <header class="mast caps">
+      <span>Edizione del mattino</span>
+      <span>Mercoledì 16 dicembre 2026</span>
+      <span>Prezzo: gratis</span>
+    </header>
+
+    <div class="wordmark">cindra</div>
+    <p class="tagline">Il browser veloce, senza fronzoli.</p>
+
+    <form class="search" onsubmit="return false">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="text" placeholder="Cerca sul web o scrivi un indirizzo" aria-label="Cerca">
+      <button class="go" type="submit">Cerca</button>
+    </form>
+
+    <div class="tiles">
+      <a class="tile" href="#">
+        <span class="idx caps">I</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/><path d="M4 7l8 6 8-6"/></svg>
+        <span class="name">Posta</span>
+        <span class="dom">mail.google.com</span>
+      </a>
+      <a class="tile" href="#">
+        <span class="idx caps">II</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14"/><path d="M10 9l5 3-5 3z"/></svg>
+        <span class="name">Video</span>
+        <span class="dom">youtube.com</span>
+      </a>
+      <a class="tile" href="#">
+        <span class="idx caps">III</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>
+        <span class="name">Enciclopedia</span>
+        <span class="dom">it.wikipedia.org</span>
+      </a>
+      <a class="tile" href="#">
+        <span class="idx caps">IV</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14"/><path d="M7 9h6M7 12h10M7 15h10"/></svg>
+        <span class="name">Notizie</span>
+        <span class="dom">rsi.ch</span>
+      </a>
+      <a class="tile" href="#">
+        <span class="idx caps">V</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14"/><path d="M4 10h16M9 4v4M15 4v4"/></svg>
+        <span class="name">Calendario</span>
+        <span class="dom">calendar.google.com</span>
+      </a>
+      <a class="tile" href="#">
+        <span class="idx caps">VI</span>
+        <span class="arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+        <span class="name">Mappe</span>
+        <span class="dom">maps.google.com</span>
+      </a>
+    </div>
+  </main>
+</div>
+</section>

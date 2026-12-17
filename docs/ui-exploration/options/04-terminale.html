@@ -1,0 +1,443 @@
+<section class="opt" id="opt-04-terminale">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap");
+
+#opt-04-terminale {
+  --bg: #0D0F0D;
+  --surface: #141814;
+  --ink: #D7E0D0;
+  --muted: #6E7A66;
+  --amber: #E8A33D;
+  --green: #7EE787;
+  --line: #2A302A;
+  --r: 3px;
+  --u: 4px;
+
+  font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--ink);
+  background: var(--bg);
+  max-width: 880px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+#opt-04-terminale *,
+#opt-04-terminale *::before,
+#opt-04-terminale *::after { box-sizing: border-box; }
+
+#opt-04-terminale .ic {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  flex: none;
+}
+
+/* tab strip */
+#opt-04-terminale .tabs {
+  display: flex;
+  align-items: stretch;
+  height: 38px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+#opt-04-terminale .tab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  width: 176px;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  position: relative;
+}
+#opt-04-terminale .tab.on {
+  background: var(--surface);
+  color: var(--ink);
+}
+#opt-04-terminale .tab.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--amber);
+}
+#opt-04-terminale .fav {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  flex: none;
+  border: 1px solid currentColor;
+}
+#opt-04-terminale .fav.amber { background: var(--amber); border-color: var(--amber); }
+#opt-04-terminale .fav.ink { background: var(--ink); border-color: var(--ink); }
+#opt-04-terminale .tab-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-04-terminale .tab-x {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  flex: none;
+}
+#opt-04-terminale .tab-x .ic { width: 12px; height: 12px; }
+#opt-04-terminale .new-tab {
+  width: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+#opt-04-terminale .tab-count {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* toolbar */
+#opt-04-terminale .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#opt-04-terminale .btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  color: var(--ink);
+  border: 1px solid transparent;
+}
+#opt-04-terminale .btn.dim { color: var(--muted); }
+#opt-04-terminale .omni {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 10px;
+  margin: 0 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  font-size: 13px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#opt-04-terminale .omni .lock { color: var(--green); }
+#opt-04-terminale .omni .host { color: var(--ink); }
+#opt-04-terminale .omni .path { color: var(--muted); }
+#opt-04-terminale .omni .caret {
+  width: 7px;
+  height: 14px;
+  background: var(--amber);
+  margin-left: 2px;
+  flex: none;
+}
+#opt-04-terminale .omni .hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 1px 6px;
+  flex: none;
+}
+#opt-04-terminale .avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r);
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* bookmarks */
+#opt-04-terminale .bookmarks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+#opt-04-terminale .bm {
+  padding: 3px 9px;
+  border-radius: var(--r);
+  color: var(--muted);
+  white-space: nowrap;
+}
+#opt-04-terminale .bm.on { color: var(--ink); }
+#opt-04-terminale .bm .slash { color: var(--line); margin-right: 6px; }
+
+/* content */
+#opt-04-terminale .page {
+  position: relative;
+  height: 330px;
+  padding: 44px 56px 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+#opt-04-terminale .meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+#opt-04-terminale .meta b { color: var(--ink); font-weight: 500; }
+#opt-04-terminale .wordmark {
+  margin: 26px 0 0;
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+}
+#opt-04-terminale .wordmark .cur {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.08em;
+  background: var(--amber);
+  vertical-align: baseline;
+  margin-left: 6px;
+  transform: translateY(-0.02em);
+}
+#opt-04-terminale .search {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: var(--muted);
+  font-size: 14px;
+}
+#opt-04-terminale .search .prompt { color: var(--amber); font-weight: 600; }
+#opt-04-terminale .search .ph { flex: 1; }
+#opt-04-terminale .search .ic { color: var(--muted); }
+
+#opt-04-terminale .tiles {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+#opt-04-terminale .tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+#opt-04-terminale .tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+}
+#opt-04-terminale .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+}
+#opt-04-terminale .dot.off { background: var(--line); }
+#opt-04-terminale .tile-name {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-04-terminale .tile-host {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#opt-04-terminale .status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 56px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+}
+#opt-04-terminale .status .ok { color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+#opt-04-terminale .status .r { margin-left: auto; }
+#opt-04-terminale .status .k { color: var(--amber); }
+
+@media (max-width: 640px) {
+  #opt-04-terminale .tab { width: 130px; }
+  #opt-04-terminale .tab-count,
+  #opt-04-terminale .omni .hint,
+  #opt-04-terminale .bookmarks .opt-more { display: none; }
+  #opt-04-terminale .page { padding: 28px 20px 0; }
+  #opt-04-terminale .wordmark { font-size: 40px; }
+  #opt-04-terminale .tiles { grid-template-columns: repeat(2, 1fr); }
+  #opt-04-terminale .status { padding: 0 20px; }
+  #opt-04-terminale .status .r { display: none; }
+}
+</style>
+
+<div class="tabs" role="tablist">
+  <div class="tab on">
+    <span class="fav amber"></span>
+    <span class="tab-title">Cindra</span>
+    <span class="tab-x"><svg class="ic" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+  </div>
+  <div class="tab">
+    <span class="fav ink"></span>
+    <span class="tab-title">GitHub · cindra-browser</span>
+    <span class="tab-x"><svg class="ic" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+  </div>
+  <div class="tab">
+    <span class="fav"></span>
+    <span class="tab-title">Netflix</span>
+    <span class="tab-x"><svg class="ic" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+  </div>
+  <div class="new-tab" aria-label="Nuova scheda">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+  </div>
+  <div class="tab-count">3 schede · 214 MB</div>
+</div>
+
+<div class="toolbar">
+  <div class="btn" aria-label="Indietro">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M9 3L4 8l5 5"/><path d="M4 8h9"/></svg>
+  </div>
+  <div class="btn dim" aria-label="Avanti">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M7 3l5 5-5 5"/><path d="M12 8H3"/></svg>
+  </div>
+  <div class="btn" aria-label="Ricarica">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M12.5 2v3h-3"/></svg>
+  </div>
+
+  <div class="omni">
+    <svg class="ic lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+    <span class="host">github.com</span><span class="path">/cindra-browser/cindra/issues</span>
+    <span class="caret"></span>
+    <span class="hint">Ctrl L</span>
+  </div>
+
+  <div class="btn" aria-label="Estensioni">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M3 3h3.5v1.5a1.25 1.25 0 1 0 2.5 0V3H13v3.5h-1.5a1.25 1.25 0 1 0 0 2.5H13V13H9.5v-1.5a1.25 1.25 0 1 0-2.5 0V13H3z"/></svg>
+  </div>
+  <div class="btn" aria-label="Menu">
+    <svg class="ic" viewBox="0 0 16 16"><path d="M3 8h.01M8 8h.01M13 8h.01"/></svg>
+  </div>
+  <div class="avatar" aria-label="Profilo">MR</div>
+</div>
+
+<div class="bookmarks">
+  <span class="bm on"><span class="slash">/</span>Progetto</span>
+  <span class="bm">Roadmap</span>
+  <span class="bm">Note di rilascio</span>
+  <span class="bm opt-more">Build locali</span>
+</div>
+
+<div class="page">
+  <div class="meta">
+    <span><b>cindra</b> / nuova scheda</span>
+    <span>avvio 0.8 s · schede in standby 2</span>
+  </div>
+
+  <h1 class="wordmark">cindra<span class="cur"></span></h1>
+
+  <div class="search">
+    <span class="prompt">&gt;</span>
+    <span class="ph">cerca o digita un indirizzo</span>
+    <svg class="ic" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></svg>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+      <div class="tile-top"><span>01</span><span class="dot"></span></div>
+      <div class="tile-name">Note di rilascio</div>
+      <div class="tile-host">cindra.app/changelog</div>
+    </div>
+    <div class="tile">
+      <div class="tile-top"><span>02</span><span class="dot"></span></div>
+      <div class="tile-name">GitHub</div>
+      <div class="tile-host">github.com/cindra-browser</div>
+    </div>
+    <div class="tile">
+      <div class="tile-top"><span>03</span><span class="dot off"></span></div>
+      <div class="tile-name">Netflix</div>
+      <div class="tile-host">netflix.com</div>
+    </div>
+    <div class="tile">
+      <div class="tile-top"><span>04</span><span class="dot"></span></div>
+      <div class="tile-name">Chrome Web Store</div>
+      <div class="tile-host">chromewebstore.google.com</div>
+    </div>
+    <div class="tile">
+      <div class="tile-top"><span>05</span><span class="dot"></span></div>
+      <div class="tile-name">Calendario</div>
+      <div class="tile-host">calendar.google.com</div>
+    </div>
+    <div class="tile">
+      <div class="tile-top"><span>06</span><span class="dot off"></span></div>
+      <div class="tile-name">Cronologia</div>
+      <div class="tile-host">cindra://history</div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span class="ok"><span class="dot"></span>pronto</span>
+    <span><span class="k">Ctrl T</span> nuova scheda</span>
+    <span><span class="k">Ctrl K</span> comandi</span>
+    <span class="r">Windows 11 · x64 · build 2026.12</span>
+  </div>
+</div>
+</section>

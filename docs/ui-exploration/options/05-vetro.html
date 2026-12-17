@@ -1,0 +1,294 @@
+<section class="opt" id="opt-05-vetro">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+#opt-05-vetro {
+  --bg-a: #1B2340;
+  --bg-b: #3C2A5D;
+  --glass: rgba(255,255,255,0.08);
+  --glass-hi: rgba(255,255,255,0.13);
+  --line: rgba(255,255,255,0.14);
+  --ink: #F5F7FA;
+  --muted: rgba(245,247,250,0.72);
+  --faint: rgba(245,247,250,0.56);
+  --accent: #9AD1FF;
+  --radius: 14px;
+  --blur: blur(24px) saturate(140%);
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  padding: 40px 24px;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(900px 480px at 15% 0%, rgba(154,209,255,0.16), transparent 60%),
+    radial-gradient(700px 420px at 100% 100%, rgba(170,120,220,0.18), transparent 60%),
+    linear-gradient(160deg, var(--bg-a), var(--bg-b));
+  border-radius: var(--radius);
+}
+#opt-05-vetro *, #opt-05-vetro *::before, #opt-05-vetro *::after { box-sizing: border-box; }
+#opt-05-vetro svg {
+  width: 16px; height: 16px; flex: none;
+  fill: none; stroke: #fff; stroke-opacity: 0.7;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+
+#opt-05-vetro .win {
+  position: relative;
+  width: 100%; max-width: 880px;
+  border-radius: var(--radius);
+  background: rgba(20,24,44,0.42);
+  -webkit-backdrop-filter: var(--blur);
+          backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+#opt-05-vetro .win::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45) 30%, rgba(154,209,255,0.5) 70%, transparent);
+  pointer-events: none;
+}
+
+/* tab strip */
+#opt-05-vetro .tabs {
+  display: flex; align-items: flex-end; gap: 6px;
+  padding: 10px 12px 0 12px;
+  height: 46px;
+}
+#opt-05-vetro .tab {
+  display: flex; align-items: center; gap: 8px;
+  height: 36px; min-width: 150px; max-width: 200px; flex: 0 1 200px;
+  padding: 0 8px 0 12px;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  font-size: 13px; color: var(--muted); font-weight: 500;
+}
+#opt-05-vetro .tab .fav {
+  width: 14px; height: 14px; border-radius: 4px; flex: none;
+  background: rgba(255,255,255,0.18);
+}
+#opt-05-vetro .tab .t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+#opt-05-vetro .tab .x {
+  width: 18px; height: 18px; flex: none;
+  display: grid; place-items: center; border-radius: 6px;
+}
+#opt-05-vetro .tab .x svg { width: 12px; height: 12px; stroke-opacity: .6; }
+#opt-05-vetro .tab.on {
+  background: var(--glass-hi);
+  border-color: var(--line);
+  color: var(--ink);
+}
+#opt-05-vetro .tab.on .fav { background: var(--accent); }
+#opt-05-vetro .tab.on .x svg { stroke-opacity: .9; }
+#opt-05-vetro .new {
+  width: 30px; height: 30px; margin-bottom: 3px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+}
+#opt-05-vetro .new svg { stroke-opacity: .8; }
+
+/* toolbar */
+#opt-05-vetro .bar {
+  display: flex; align-items: center; gap: 4px;
+  padding: 8px 12px;
+  background: var(--glass-hi);
+  border-top: 1px solid var(--line);
+}
+#opt-05-vetro .btn {
+  width: 32px; height: 32px; border-radius: 9px;
+  display: grid; place-items: center;
+}
+#opt-05-vetro .omni {
+  flex: 1; height: 34px; margin: 0 8px;
+  display: flex; align-items: center; gap: 9px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--line);
+  font-size: 13px; color: var(--muted);
+  min-width: 0;
+}
+#opt-05-vetro .omni .url { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#opt-05-vetro .omni .url b { color: var(--ink); font-weight: 500; }
+#opt-05-vetro .omni .sp { flex: 1; }
+#opt-05-vetro .omni .star svg { stroke-opacity: .7; }
+#opt-05-vetro .tools { display: flex; align-items: center; gap: 4px; }
+#opt-05-vetro .avatar {
+  width: 28px; height: 28px; margin-left: 4px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: #1B2340;
+  background: linear-gradient(135deg, #9AD1FF, #C9B8F0);
+}
+
+/* bookmarks */
+#opt-05-vetro .marks {
+  display: flex; align-items: center; gap: 2px;
+  padding: 6px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+#opt-05-vetro .mark {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 9px; border-radius: 8px;
+}
+#opt-05-vetro .mark i {
+  width: 10px; height: 10px; border-radius: 3px; background: rgba(255,255,255,0.3); display: block;
+}
+#opt-05-vetro .mark.dot-a i { background: var(--accent); }
+
+/* content */
+#opt-05-vetro .page {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 36px 24px 40px;
+  gap: 26px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+#opt-05-vetro .lens {
+  position: absolute; left: 50%; top: 42%;
+  width: 360px; height: 180px; margin: -90px 0 0 -180px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(154,209,255,0.22), rgba(154,209,255,0) 100%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+#opt-05-vetro .word {
+  position: relative;
+  font-size: 56px; font-weight: 700; letter-spacing: -0.045em; line-height: 1;
+  color: var(--ink);
+}
+#opt-05-vetro .word span { color: var(--accent); }
+#opt-05-vetro .search {
+  position: relative;
+  width: 100%; max-width: 560px;
+  height: 52px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: var(--blur);
+          backdrop-filter: var(--blur);
+  font-size: 15px; color: var(--muted);
+}
+#opt-05-vetro .search .cursor {
+  width: 1.5px; height: 18px; background: var(--accent); border-radius: 1px;
+}
+#opt-05-vetro .search .kbd {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px; color: var(--faint);
+  padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px;
+}
+#opt-05-vetro .quick {
+  position: relative;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+  width: 100%; max-width: 560px;
+}
+#opt-05-vetro .tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 12px 6px 10px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid transparent;
+  font-size: 12px; color: var(--muted);
+}
+#opt-05-vetro .tile .ic {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--line);
+}
+#opt-05-vetro .tile.hi { border-color: var(--line); color: var(--ink); }
+#opt-05-vetro .tile.hi .ic { background: var(--accent); border-color: transparent; }
+#opt-05-vetro .tile.hi .ic svg { stroke: #141A33; stroke-opacity: 1; }
+
+#opt-05-vetro .foot {
+  position: absolute; left: 0; right: 0; bottom: 14px;
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px; letter-spacing: 0.02em; color: var(--faint);
+}
+</style>
+
+<div class="win">
+  <div class="tabs">
+    <div class="tab on">
+      <span class="fav"></span>
+      <span class="t">Cindra</span>
+      <span class="x"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="fav"></span>
+      <span class="t">GitHub</span>
+      <span class="x"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="fav"></span>
+      <span class="t">Netflix</span>
+      <span class="x"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+    </div>
+    <div class="new">
+      <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="btn"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8 10 12.5"/></svg></div>
+    <div class="btn"><svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></div>
+    <div class="btn"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.55"/><path d="M13 2.5v2.5h-2.5"/></svg></div>
+
+    <div class="omni">
+      <svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.25a2.5 2.5 0 0 1 5 0V7"/></svg>
+      <span class="url"><b>github.com</b>/cindra-browser/engine/pulls</span>
+      <span class="sp"></span>
+      <span class="star"><svg viewBox="0 0 16 16"><path d="M8 2.75l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 10.9l-3.2 1.75.6-3.6-2.6-2.5 3.6-.5z"/></svg></span>
+    </div>
+
+    <div class="tools">
+      <div class="btn"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></div>
+      <div class="btn"><svg viewBox="0 0 16 16"><path d="M4 3.5h3.5v3H4zM8.5 3.5H12v3H8.5zM4 9h3.5v3.5H4zM8.5 9H12v3.5H8.5z"/></svg></div>
+      <div class="avatar">M</div>
+    </div>
+  </div>
+
+  <div class="marks">
+    <div class="mark dot-a"><i></i>Documentazione</div>
+    <div class="mark"><i></i>Progetti</div>
+    <div class="mark"><i></i>Build notturne</div>
+    <div class="mark"><i></i>Benchmark RAM</div>
+  </div>
+
+  <div class="page">
+    <div class="lens"></div>
+    <div class="word">cindra<span>.</span></div>
+
+    <div class="search">
+      <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25L13.5 13.5"/></svg>
+      <span>Cerca o digita un indirizzo</span>
+      <span class="cursor"></span>
+      <span class="kbd">Ctrl K</span>
+    </div>
+
+    <div class="quick">
+      <div class="tile hi"><span class="ic"><svg viewBox="0 0 16 16"><path d="M6 4.5L2.75 8 6 11.5M10 4.5L13.25 8 10 11.5"/></svg></span>GitHub</div>
+      <div class="tile"><span class="ic"><svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2.5"/><path d="M7 6.5v3l2.5-1.5z"/></svg></span>YouTube</div>
+      <div class="tile"><span class="ic"><svg viewBox="0 0 16 16"><rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11M3 6h3M3 10h3M10 6h3M10 10h3"/></svg></span>Netflix</div>
+      <div class="tile"><span class="ic"><svg viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8" rx="1.5"/><path d="M3 4.75l5 3.75 5-3.75"/></svg></span>Gmail</div>
+      <div class="tile"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 3.5c2 .5 3.5.5 5.5 2 2-1.5 3.5-1.5 5.5-2v9c-2-.5-3.5-.5-5.5 1-2-1.5-3.5-1.5-5.5-1z"/><path d="M8 5.5v9"/></svg></span>Wikipedia</div>
+      <div class="tile"><span class="ic"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></span>Aggiungi</div>
+    </div>
+
+    <div class="foot">Cindra 0.1 · motore Chromium · memoria in uso 412 MB</div>
+  </div>
+</div>
+</section>

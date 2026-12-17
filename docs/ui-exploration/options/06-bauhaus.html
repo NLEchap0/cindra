@@ -1,0 +1,407 @@
+<section class="opt" id="opt-06-bauhaus">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Space+Grotesk:wght@500;700&display=swap");
+
+#opt-06-bauhaus {
+  --bg: #F2EFE9;
+  --surface: #FFFFFF;
+  --ink: #111111;
+  --red: #E03A2F;
+  --blue: #1D4ED8;
+  --yellow: #F2B705;
+  --muted: #5A5751;
+  --line: 2px solid var(--ink);
+  --display: "Archivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --label: "Space Grotesk", "Archivo", "Segoe UI", Arial, sans-serif;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  font-family: var(--display);
+  color: var(--ink);
+  background: var(--bg);
+  padding: 24px;
+}
+#opt-06-bauhaus *, #opt-06-bauhaus *::before, #opt-06-bauhaus *::after { box-sizing: border-box; }
+
+#opt-06-bauhaus .win {
+  border: var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+  position: relative;
+}
+
+/* Tab strip */
+#opt-06-bauhaus .tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  background: var(--ink);
+  padding: 8px 8px 0 8px;
+  height: 46px;
+}
+#opt-06-bauhaus .tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  min-width: 150px;
+  max-width: 190px;
+  padding: 0 12px;
+  background: #2A2A2A;
+  color: #F2EFE9;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  border-radius: 4px 4px 0 0;
+  margin-right: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#opt-06-bauhaus .tab.active {
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 800;
+}
+#opt-06-bauhaus .tab .fav {
+  width: 14px; height: 14px; flex: none; display: block;
+}
+#opt-06-bauhaus .tab .close {
+  margin-left: auto; width: 14px; height: 14px; flex: none; opacity: .7;
+}
+#opt-06-bauhaus .tab-new {
+  width: 34px; height: 34px; margin: 0 0 2px 4px; flex: none;
+  display: grid; place-items: center;
+  background: var(--yellow);
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 20px; font-weight: 900; line-height: 1;
+}
+
+/* Toolbar */
+#opt-06-bauhaus .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-top: var(--line);
+  border-bottom: var(--line);
+}
+#opt-06-bauhaus .btn {
+  width: 36px; height: 36px; flex: none;
+  display: grid; place-items: center;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+}
+#opt-06-bauhaus .btn:hover { border-color: var(--ink); }
+#opt-06-bauhaus .btn svg { width: 20px; height: 20px; display: block; }
+#opt-06-bauhaus .btn.disabled { color: #B9B5AD; }
+#opt-06-bauhaus .omni {
+  flex: 1;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  font-family: var(--label);
+  font-size: 14px;
+  min-width: 0;
+}
+#opt-06-bauhaus .omni .lock {
+  width: 22px; height: 22px; flex: none;
+  background: var(--blue);
+  border-radius: 4px;
+  display: grid; place-items: center;
+}
+#opt-06-bauhaus .omni .lock svg { width: 14px; height: 14px; }
+#opt-06-bauhaus .omni .host { font-weight: 700; color: var(--ink); }
+#opt-06-bauhaus .omni .path { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#opt-06-bauhaus .omni .star {
+  margin-left: auto; width: 18px; height: 18px; flex: none;
+}
+#opt-06-bauhaus .ext {
+  position: relative;
+}
+#opt-06-bauhaus .ext .dot {
+  position: absolute; top: 4px; right: 4px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+  border: 1.5px solid var(--surface);
+}
+#opt-06-bauhaus .avatar {
+  width: 34px; height: 34px; flex: none;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--surface);
+  display: grid; place-items: center;
+  font-family: var(--display);
+  font-weight: 900; font-size: 14px;
+  border: 2px solid var(--ink);
+  margin-left: 4px;
+}
+
+/* Bookmarks */
+#opt-06-bauhaus .bookmarks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-bottom: var(--line);
+  background: var(--bg);
+  font-family: var(--label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+#opt-06-bauhaus .bookmarks .bm {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  white-space: nowrap;
+}
+#opt-06-bauhaus .bookmarks .bm i {
+  display: block; width: 8px; height: 8px; flex: none;
+}
+#opt-06-bauhaus .bookmarks .sep {
+  width: 2px; height: 16px; background: var(--ink); margin: 0 4px;
+}
+#opt-06-bauhaus .bookmarks .all { margin-left: auto; color: var(--muted); }
+
+/* New tab content */
+#opt-06-bauhaus .content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  padding: 36px 40px 32px;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 28px;
+}
+#opt-06-bauhaus .shape-a {
+  position: absolute; right: -70px; top: -70px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: var(--yellow);
+}
+#opt-06-bauhaus .shape-b {
+  position: absolute; left: 0; bottom: 0;
+  width: 120px; height: 56px; background: var(--blue);
+}
+#opt-06-bauhaus .shape-c {
+  position: absolute; right: 48px; bottom: 26px;
+  width: 0; height: 0;
+  border-left: 22px solid transparent;
+  border-right: 22px solid transparent;
+  border-bottom: 38px solid var(--red);
+}
+#opt-06-bauhaus .hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+#opt-06-bauhaus .wordmark {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-size: 92px;
+  line-height: .86;
+  letter-spacing: -.035em;
+  text-transform: lowercase;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+#opt-06-bauhaus .wordmark .o {
+  display: inline-block;
+  width: .62em; height: .62em;
+  border-radius: 50%;
+  background: var(--red);
+  margin-bottom: .06em;
+}
+#opt-06-bauhaus .search {
+  width: 100%;
+  max-width: 600px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 18px;
+  background: var(--surface);
+  border: var(--line);
+  border-radius: 4px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+#opt-06-bauhaus .search svg { width: 22px; height: 22px; flex: none; }
+#opt-06-bauhaus .search .placeholder {
+  font-family: var(--label);
+  font-size: 17px;
+  color: var(--muted);
+  flex: 1;
+}
+#opt-06-bauhaus .search .go {
+  height: 42px; padding: 0 18px;
+  display: inline-flex; align-items: center;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-radius: 4px;
+}
+#opt-06-bauhaus .tiles {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+}
+#opt-06-bauhaus .tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: var(--line);
+  border-radius: 4px;
+  min-height: 92px;
+  font-family: var(--label);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+#opt-06-bauhaus .tile .ico {
+  width: 30px; height: 30px; flex: none;
+}
+#opt-06-bauhaus .tile .ico svg { width: 30px; height: 30px; display: block; }
+#opt-06-bauhaus .tile span.name { line-height: 1.1; }
+#opt-06-bauhaus .tile.add {
+  background: transparent;
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+</style>
+
+<div class="win">
+
+  <div class="tabs" role="tablist">
+    <div class="tab active" role="tab">
+      <svg class="fav" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#F2B705" stroke="#111" stroke-width="2"/></svg>
+      <span>Cindra</span>
+      <svg class="close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </div>
+    <div class="tab" role="tab">
+      <svg class="fav" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#1D4ED8" stroke="#F2EFE9" stroke-width="2"/></svg>
+      <span>GitHub</span>
+      <svg class="close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </div>
+    <div class="tab" role="tab">
+      <svg class="fav" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2L14 14H2Z" fill="#E03A2F" stroke="#F2EFE9" stroke-width="2" stroke-linejoin="miter"/></svg>
+      <span>Netflix</span>
+      <svg class="close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </div>
+    <div class="tab-new" aria-label="Nuova scheda">+</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="btn" aria-label="Indietro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+    </div>
+    <div class="btn disabled" aria-label="Avanti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+    </div>
+    <div class="btn" aria-label="Ricarica">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v5h-5"/></svg>
+    </div>
+
+    <div class="omni">
+      <span class="lock" aria-label="Connessione sicura">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#F2EFE9" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </span>
+      <span class="host">github.com</span>
+      <span class="path">/cindra-browser/cindra/issues</span>
+      <svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-label="Aggiungi ai segnalibri"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>
+    </div>
+
+    <div class="btn ext" aria-label="Estensioni">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 4h6v6H4z"/><circle cx="17" cy="7" r="3"/><path d="M4 14h6v6H4z"/><path d="M14 14h6v6h-6z"/></svg>
+      <span class="dot"></span>
+    </div>
+    <div class="avatar" aria-label="Profilo">MR</div>
+  </div>
+
+  <div class="bookmarks">
+    <span class="bm"><i style="background:#E03A2F"></i>Lavoro</span>
+    <span class="bm"><i style="background:#1D4ED8;border-radius:50%"></i>Progetti</span>
+    <span class="bm"><i style="background:#F2B705"></i>Design</span>
+    <span class="sep"></span>
+    <span class="bm"><i style="background:#111;border-radius:50%"></i>Notizie</span>
+    <span class="all">Tutti i segnalibri →</span>
+  </div>
+
+  <div class="content">
+    <div class="shape-a"></div>
+    <div class="shape-b"></div>
+    <div class="shape-c"></div>
+
+    <div class="hero">
+      <h1 class="wordmark">cindra<span class="o"></span></h1>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <span class="placeholder">Cerca o inserisci un indirizzo</span>
+        <span class="go">Cerca</span>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="miter"><circle cx="15" cy="15" r="11" fill="#F2B705"/></svg></span>
+        <span class="name">Gmail</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="miter"><rect x="4" y="4" width="22" height="22" fill="#E03A2F"/></svg></span>
+        <span class="name">YouTube</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="miter"><path d="M15 4L27 26H3Z" fill="#1D4ED8"/></svg></span>
+        <span class="name">Figma</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="miter"><circle cx="11" cy="15" r="7" fill="#F2B705"/><rect x="15" y="8" width="11" height="14" fill="#1D4ED8"/></svg></span>
+        <span class="name">Notion</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="miter"><rect x="4" y="4" width="22" height="22" fill="#F2EFE9"/><circle cx="15" cy="15" r="5" fill="#E03A2F"/></svg></span>
+        <span class="name">Calendario</span>
+      </div>
+      <div class="tile add">
+        <span class="ico"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M15 6v18M6 15h18"/></svg></span>
+        <span class="name">Aggiungi</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>

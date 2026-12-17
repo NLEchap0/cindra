@@ -1,0 +1,534 @@
+<section class="opt" id="opt-11-industriale">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+#opt-11-industriale {
+  --bg: #E8E8E6;
+  --panel: #F4F4F2;
+  --well: #FBFBFA;
+  --ink: #1C1C1C;
+  --muted: #6F6F6F;
+  --line: #D4D4D0;
+  --accent: #FF6A00;
+  --radius: 2px;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Franklin Gothic Medium', sans-serif;
+  --mono: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.3;
+}
+#opt-11-industriale *,
+#opt-11-industriale *::before,
+#opt-11-industriale *::after { box-sizing: border-box; }
+
+#opt-11-industriale .ind-win {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+#opt-11-industriale .ind-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#opt-11-industriale .ind-meta b { font-weight: 500; color: var(--ink); }
+
+#opt-11-industriale .ind-tabs {
+  display: flex;
+  align-items: flex-end;
+  height: 40px;
+  padding: 0 8px 0 8px;
+  gap: 2px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+#opt-11-industriale .ind-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  width: 188px;
+  padding: 0 10px 0 10px;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: #DCDCD9;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+#opt-11-industriale .ind-tab.is-active {
+  height: 40px;
+  background: var(--panel);
+  color: var(--ink);
+  margin-bottom: -1px;
+  border-bottom: 1px solid var(--panel);
+}
+#opt-11-industriale .ind-tab.is-active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+#opt-11-industriale .ind-idx {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+#opt-11-industriale .ind-tab.is-active .ind-idx { color: var(--ink); }
+#opt-11-industriale .ind-fav {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--well);
+}
+#opt-11-industriale .ind-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#opt-11-industriale .ind-x {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+#opt-11-industriale .ind-new {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0 0 4px 6px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: var(--ink);
+}
+
+#opt-11-industriale svg.ind-i {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  flex: none;
+}
+
+#opt-11-industriale .ind-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+#opt-11-industriale .ind-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+#opt-11-industriale .ind-btn.is-dim { color: #A9A9A6; }
+#opt-11-industriale .ind-btn.is-on { border-color: var(--line); background: var(--well); }
+
+#opt-11-industriale .ind-omni {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--well);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#opt-11-industriale .ind-omni .ind-lock { color: var(--ink); width: 15px; height: 15px; stroke-width: 2; }
+#opt-11-industriale .ind-omni .ind-host { color: var(--ink); font-weight: 500; }
+#opt-11-industriale .ind-omni .ind-path { color: var(--muted); }
+#opt-11-industriale .ind-omni .ind-star {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+#opt-11-industriale .ind-omni .ind-star svg { width: 15px; height: 15px; }
+
+#opt-11-industriale .ind-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin: 0 2px;
+}
+#opt-11-industriale .ind-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--panel);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .04em;
+}
+
+#opt-11-industriale .ind-bm {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+#opt-11-industriale .ind-bm span.ind-bm-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+}
+#opt-11-industriale .ind-bm span.ind-bm-item:hover { background: var(--bg); }
+#opt-11-industriale .ind-bm .ind-fav { width: 12px; height: 12px; font-size: 8px; }
+#opt-11-industriale .ind-bm-label {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#opt-11-industriale .ind-page {
+  position: relative;
+  padding: 44px 48px 40px;
+  background: var(--well);
+  min-height: 380px;
+}
+#opt-11-industriale .ind-page-top {
+  position: absolute;
+  top: 16px;
+  left: 48px;
+  right: 48px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#opt-11-industriale .ind-page-top b { font-weight: 500; color: var(--ink); }
+
+#opt-11-industriale .ind-word {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 96px;
+  line-height: .9;
+  letter-spacing: -.01em;
+  text-transform: lowercase;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+#opt-11-industriale .ind-word-mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-bottom: 10px;
+  background: var(--accent);
+  border-radius: var(--radius);
+}
+#opt-11-industriale .ind-sub {
+  margin: 10px 0 28px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#opt-11-industriale .ind-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 10px 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--well);
+}
+#opt-11-industriale .ind-search .ind-i { width: 22px; height: 22px; color: var(--ink); }
+#opt-11-industriale .ind-search-txt {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#opt-11-industriale .ind-search-txt em {
+  font-style: normal;
+  color: var(--ink);
+  border-right: 2px solid var(--accent);
+  padding-right: 2px;
+  margin-right: 1px;
+}
+#opt-11-industriale .ind-search-go {
+  height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--panel);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+#opt-11-industriale .ind-search-go svg { width: 14px; height: 14px; stroke-width: 2; }
+
+#opt-11-industriale .ind-tiles {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+#opt-11-industriale .ind-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 12px 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--well);
+}
+#opt-11-industriale .ind-tile svg { width: 22px; height: 22px; }
+#opt-11-industriale .ind-tile-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+#opt-11-industriale .ind-tile-url {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-11-industriale .ind-tile-idx {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: auto;
+}
+
+#opt-11-industriale .ind-foot {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+</style>
+
+<div class="ind-win">
+  <div class="ind-meta">
+    <span><b>CINDRA</b> / BUILD LOCALE</span>
+    <span>RAM 3 SCHEDE · 212 MB</span>
+  </div>
+
+  <div class="ind-tabs" role="tablist">
+    <div class="ind-tab is-active" role="tab" aria-selected="true">
+      <span class="ind-idx">01</span>
+      <span class="ind-fav">C</span>
+      <span class="ind-tab-title">Cindra</span>
+      <svg class="ind-i ind-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="ind-tab" role="tab" aria-selected="false">
+      <span class="ind-idx">02</span>
+      <span class="ind-fav">G</span>
+      <span class="ind-tab-title">GitHub</span>
+      <svg class="ind-i ind-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="ind-tab" role="tab" aria-selected="false">
+      <span class="ind-idx">03</span>
+      <span class="ind-fav">N</span>
+      <span class="ind-tab-title">Netflix</span>
+      <svg class="ind-i ind-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="ind-new" aria-label="Nuova scheda">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+  </div>
+
+  <div class="ind-bar">
+    <div class="ind-btn" aria-label="Indietro">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+    </div>
+    <div class="ind-btn is-dim" aria-label="Avanti">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </div>
+    <div class="ind-btn" aria-label="Ricarica">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v5h-5"/></svg>
+    </div>
+
+    <div class="ind-omni">
+      <svg class="ind-i ind-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span><span class="ind-host">github.com</span><span class="ind-path">/cindra-browser/core/pulls</span></span>
+      <span class="ind-star" aria-label="Segnalibro">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.3 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/></svg>
+      </span>
+    </div>
+
+    <div class="ind-btn is-on" aria-label="Estensioni">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4V6a2 2 0 1 1 4 0v3h4v4h-2a2 2 0 1 0 0 4h2v3H4v-3a2 2 0 1 0 0-4V9z"/></svg>
+    </div>
+    <div class="ind-btn" aria-label="Menu">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+    </div>
+    <div class="ind-sep"></div>
+    <div class="ind-avatar" aria-label="Profilo">MR</div>
+  </div>
+
+  <div class="ind-bm">
+    <span class="ind-bm-item"><span class="ind-fav">D</span>Documentazione</span>
+    <span class="ind-bm-item"><span class="ind-fav">B</span>Build</span>
+    <span class="ind-bm-item"><span class="ind-fav">T</span>Ticket</span>
+    <span class="ind-bm-item"><span class="ind-fav">R</span>Benchmark</span>
+    <span class="ind-bm-label">Segnalibri · 4</span>
+  </div>
+
+  <div class="ind-page">
+    <div class="ind-page-top">
+      <span><b>Nuova scheda</b> / Cindra 0.1</span>
+      <span>Sincronizzazione: assente</span>
+    </div>
+
+    <h1 class="ind-word"><span class="ind-word-mark"></span>cindra</h1>
+    <p class="ind-sub">Motore Chromium · Estensioni Chrome Web Store · Telemetria assente</p>
+
+    <div class="ind-search">
+      <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/></svg>
+      <div class="ind-search-txt"><em>&nbsp;</em>Cerca o digita un indirizzo</div>
+      <div class="ind-search-go">
+        Cerca
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <div class="ind-tiles">
+      <div class="ind-tile">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.7 4.7 0 0 0-1.3-3.2 4.4 4.4 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.6 2.3 5.6 2.6 5.6 2.6a4.4 4.4 0 0 0-.1 3.2A4.7 4.7 0 0 0 4.2 9c0 4.7 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.3V21"/></svg>
+        <span class="ind-tile-name">GitHub</span>
+        <span class="ind-tile-url">github.com</span>
+        <span class="ind-tile-idx">T-01</span>
+      </div>
+      <div class="ind-tile">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12v16H4zM8 9h4M8 13h4M16 8h4v12h-4"/></svg>
+        <span class="ind-tile-name">Documentazione</span>
+        <span class="ind-tile-url">docs.cindra.app</span>
+        <span class="ind-tile-idx">T-02</span>
+      </div>
+      <div class="ind-tile">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg>
+        <span class="ind-tile-name">Posta</span>
+        <span class="ind-tile-url">mail.webdevinnovations.ch</span>
+        <span class="ind-tile-idx">T-03</span>
+      </div>
+      <div class="ind-tile">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span class="ind-tile-name">Calendario</span>
+        <span class="ind-tile-url">cal.webdevinnovations.ch</span>
+        <span class="ind-tile-idx">T-04</span>
+      </div>
+      <div class="ind-tile">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M5 5h11l-2 4 2 4H5"/></svg>
+        <span class="ind-tile-name">Ticket</span>
+        <span class="ind-tile-url">jira.cindra.app</span>
+        <span class="ind-tile-idx">T-05</span>
+      </div>
+      <div class="ind-tile">
+        <svg class="ind-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        <span class="ind-tile-name">Download</span>
+        <span class="ind-tile-url">cindra.app/downloads</span>
+        <span class="ind-tile-idx">T-06</span>
+      </div>
+    </div>
+
+    <div class="ind-foot">
+      <span>Pagina locale · nessuna richiesta esterna</span>
+      <span>Schede attive 3 / scartate 0</span>
+    </div>
+  </div>
+</div>
+</section>

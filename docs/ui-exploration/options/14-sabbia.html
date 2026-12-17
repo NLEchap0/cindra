@@ -1,0 +1,278 @@
+<section class="opt" id="opt-14-sabbia">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
+#opt-14-sabbia {
+  --bg: #EDE9E1;
+  --surface: #F7F4EE;
+  --sand: #E3DDD1;
+  --ink: #3A362F;
+  --ink-2: #6F695E;
+  --muted: #A39C8E;
+  --hair: #DDD6C9;
+  --r: 6px;
+  --sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+#opt-14-sabbia *, #opt-14-sabbia *::before, #opt-14-sabbia *::after { box-sizing: border-box; }
+
+#opt-14-sabbia .win {
+  border: 1px solid var(--hair);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#opt-14-sabbia .ico {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.25;
+  stroke-linecap: round; stroke-linejoin: round;
+  flex: none;
+}
+
+/* Tab strip */
+#opt-14-sabbia .strip {
+  display: flex; align-items: flex-end; gap: 2px;
+  height: 42px; padding: 0 10px 0 8px;
+  background: var(--sand);
+  border-bottom: 1px solid var(--hair);
+}
+#opt-14-sabbia .tab {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  width: 188px; height: 34px; padding: 0 8px 0 10px;
+  border-radius: var(--r) var(--r) 0 0;
+  color: var(--ink-2);
+  font-size: 13px; letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+#opt-14-sabbia .tab.on {
+  background: var(--surface);
+  color: var(--ink);
+}
+#opt-14-sabbia .fav {
+  width: 15px; height: 15px; flex: none;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--serif); font-style: italic; font-size: 11px; line-height: 1;
+  border: 1px solid var(--muted); color: var(--ink-2);
+}
+#opt-14-sabbia .fav.dot { background: var(--ink); border-color: var(--ink); }
+#opt-14-sabbia .tab span.t { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#opt-14-sabbia .x {
+  width: 20px; height: 20px; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r); color: var(--muted);
+}
+#opt-14-sabbia .x .ico { width: 13px; height: 13px; }
+#opt-14-sabbia .newtab {
+  width: 30px; height: 30px; margin-bottom: 2px;
+  display: grid; place-items: center;
+  border-radius: var(--r); color: var(--ink-2);
+}
+#opt-14-sabbia .newtab .ico { width: 16px; height: 16px; }
+
+/* Toolbar */
+#opt-14-sabbia .bar {
+  display: flex; align-items: center; gap: 4px;
+  height: 50px; padding: 0 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hair);
+}
+#opt-14-sabbia .btn {
+  width: 32px; height: 32px; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r); color: var(--ink-2);
+}
+#opt-14-sabbia .btn.off { color: var(--muted); }
+#opt-14-sabbia .omni {
+  flex: 1; height: 34px; margin: 0 6px;
+  display: flex; align-items: center; gap: 9px;
+  padding: 0 12px;
+  background: var(--bg);
+  border-radius: var(--r);
+  font-size: 13.5px; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden;
+}
+#opt-14-sabbia .omni .ico { width: 14px; height: 14px; color: var(--ink-2); }
+#opt-14-sabbia .omni b { font-weight: 500; color: var(--ink); }
+#opt-14-sabbia .omni .star { margin-left: auto; color: var(--muted); }
+#opt-14-sabbia .omni .star .ico { width: 15px; height: 15px; color: var(--muted); }
+#opt-14-sabbia .avatar {
+  width: 28px; height: 28px; margin-left: 4px; flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--hair);
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 14px; font-style: italic; color: var(--ink);
+  background: var(--bg);
+}
+
+/* Bookmarks */
+#opt-14-sabbia .marks {
+  display: flex; align-items: center; gap: 2px;
+  height: 32px; padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hair);
+  font-size: 12.5px; color: var(--ink-2);
+}
+#opt-14-sabbia .mark {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 8px; height: 24px; border-radius: var(--r);
+  white-space: nowrap;
+}
+#opt-14-sabbia .mark .ico { width: 14px; height: 14px; color: var(--muted); }
+#opt-14-sabbia .marks .sep { flex: 1; }
+#opt-14-sabbia .marks .all { color: var(--muted); }
+
+/* New tab content */
+#opt-14-sabbia .page {
+  height: 352px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 40px;
+  background: var(--bg);
+}
+#opt-14-sabbia .word {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 68px; line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+#opt-14-sabbia .lede {
+  font-size: 13px; color: var(--ink-2);
+  letter-spacing: 0.01em;
+  margin: 0 0 28px;
+}
+#opt-14-sabbia .search {
+  width: 100%; max-width: 540px; height: 50px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: var(--r);
+  color: var(--muted);
+  font-size: 15px;
+}
+#opt-14-sabbia .search .ico { width: 17px; height: 17px; color: var(--ink-2); }
+#opt-14-sabbia .search .caret {
+  width: 1px; height: 18px; background: var(--ink); margin-left: -2px;
+}
+#opt-14-sabbia .tiles {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+  width: 100%; max-width: 540px; margin-top: 22px;
+}
+#opt-14-sabbia .tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 12px 4px 10px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+}
+#opt-14-sabbia .tile .ico { width: 20px; height: 20px; color: var(--ink); }
+#opt-14-sabbia .tile span { font-size: 12px; color: var(--ink-2); }
+</style>
+
+<div class="win">
+  <div class="strip">
+    <div class="tab on">
+      <span class="fav dot" aria-hidden="true"></span>
+      <span class="t">Cindra</span>
+      <span class="x"><svg class="ico" viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="fav">g</span>
+      <span class="t">GitHub</span>
+      <span class="x"><svg class="ico" viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="fav">N</span>
+      <span class="t">Netflix</span>
+      <span class="x"><svg class="ico" viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span>
+    </div>
+    <div class="newtab" aria-label="Nuova scheda">
+      <svg class="ico" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></svg>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="btn" aria-label="Indietro">
+      <svg class="ico" viewBox="0 0 20 20"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg>
+    </div>
+    <div class="btn off" aria-label="Avanti">
+      <svg class="ico" viewBox="0 0 20 20"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg>
+    </div>
+    <div class="btn" aria-label="Ricarica">
+      <svg class="ico" viewBox="0 0 20 20"><path d="M15.2 10a5.2 5.2 0 1 1-1.5-3.7"/><path d="M15.4 3.6v3.1h-3.1"/></svg>
+    </div>
+    <div class="omni">
+      <svg class="ico" viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="7" rx="1.5"/><path d="M7.2 9V7.2a2.8 2.8 0 0 1 5.6 0V9"/></svg>
+      <span><b>github.com</b>/cindra-browser/cindra</span>
+      <span class="star"><svg class="ico" viewBox="0 0 20 20"><path d="M10 4.6l1.7 3.5 3.8.5-2.8 2.7.7 3.8L10 13.3 6.6 15.1l.7-3.8-2.8-2.7 3.8-.5z"/></svg></span>
+    </div>
+    <div class="btn" aria-label="Estensioni">
+      <svg class="ico" viewBox="0 0 20 20"><path d="M4.5 8h3.2a1.8 1.8 0 1 1 3.6 0h3.2v3.2a1.8 1.8 0 1 1 0 3.6V16H4.5v-3.2a1.8 1.8 0 1 0 0-3.6z"/></svg>
+    </div>
+    <div class="avatar" aria-label="Profilo">M</div>
+    <div class="btn" aria-label="Menu" style="margin-left:2px">
+      <svg class="ico" viewBox="0 0 20 20"><circle cx="10" cy="5" r="0.9" fill="currentColor"/><circle cx="10" cy="10" r="0.9" fill="currentColor"/><circle cx="10" cy="15" r="0.9" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="marks">
+    <div class="mark">
+      <svg class="ico" viewBox="0 0 20 20"><path d="M3.5 6.5a1 1 0 0 1 1-1h3l1.5 1.5h6.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/></svg>
+      Lavoro
+    </div>
+    <div class="mark">Progetti</div>
+    <div class="mark">Lettura</div>
+    <div class="mark">Ricette</div>
+    <div class="sep"></div>
+    <div class="mark all">Tutti i segnalibri</div>
+  </div>
+
+  <div class="page">
+    <h1 class="word">cindra</h1>
+    <p class="lede">Cerca nel web o scrivi un indirizzo</p>
+    <div class="search">
+      <svg class="ico" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.6 3.6"/></svg>
+      <span>Cerca</span>
+      <span class="caret"></span>
+    </div>
+    <div class="tiles">
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 20 20"><rect x="3.5" y="5" width="13" height="10" rx="1.5"/><path d="M4 6.2l6 4.8 6-4.8"/></svg>
+        <span>Posta</span>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 20 20"><rect x="4" y="5" width="12" height="11" rx="1.5"/><path d="M4 9h12M7.5 3.5v3M12.5 3.5v3"/></svg>
+        <span>Agenda</span>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 20 20"><path d="M6 3.5h5.5L14.5 7v9.5H6z"/><path d="M8 10.5h4.5M8 13.2h4.5"/></svg>
+        <span>Note</span>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 20 20"><path d="M7 6.5L3.5 10 7 13.5M13 6.5l3.5 3.5-3.5 3.5"/></svg>
+        <span>GitHub</span>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 20 20"><path d="M7.5 5.5v9l7-4.5z"/></svg>
+        <span>Netflix</span>
+      </div>
+      <div class="tile">
+        <svg class="ico" viewBox="0 0 20 20"><path d="M10 16.5s5-4.6 5-8.3a5 5 0 0 0-10 0c0 3.7 5 8.3 5 8.3z"/><circle cx="10" cy="8.2" r="1.8"/></svg>
+        <span>Mappe</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>

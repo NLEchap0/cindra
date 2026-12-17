@@ -1,0 +1,433 @@
+<section class="opt" id="opt-10-erbario">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Karla:wght@400;500;600&display=swap');
+
+#opt-10-erbario {
+  --bg: #F3F0E8;
+  --surface: #FBFAF5;
+  --strip: #E9E5D9;
+  --ink: #2A3226;
+  --muted: #8B9182;
+  --muted-ink: #5F6758;
+  --moss: #4F6B45;
+  --sage: #A8B99A;
+  --line: rgba(42, 50, 38, 0.14);
+  --line-strong: rgba(42, 50, 38, 0.26);
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Karla', 'Segoe UI', system-ui, sans-serif;
+
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+#opt-10-erbario *, #opt-10-erbario *::before, #opt-10-erbario *::after { box-sizing: border-box; }
+
+#opt-10-erbario .win {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  height: 480px;
+  display: flex;
+  flex-direction: column;
+}
+
+#opt-10-erbario svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Tab strip */
+#opt-10-erbario .strip {
+  height: 42px;
+  background: var(--strip);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+#opt-10-erbario .brand-mark {
+  width: 22px;
+  height: 22px;
+  margin: 0 8px 9px 2px;
+  color: var(--moss);
+}
+#opt-10-erbario .brand-mark svg { width: 20px; height: 20px; }
+#opt-10-erbario .tab {
+  position: relative;
+  width: 178px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  font-size: 13px;
+  color: var(--muted-ink);
+  white-space: nowrap;
+}
+#opt-10-erbario .tab + .tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: var(--line);
+}
+#opt-10-erbario .tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-bottom: none;
+  border-radius: 20px 9px 0 0;
+  height: 37px;
+  margin-bottom: -1px;
+  font-weight: 500;
+}
+#opt-10-erbario .tab.active::before { display: none; }
+#opt-10-erbario .favicon {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted-ink);
+  flex: none;
+}
+#opt-10-erbario .tab.active .favicon {
+  border: none;
+  background: var(--sage);
+  color: var(--ink);
+  border-radius: 3px 8px 3px 8px;
+  width: 13px;
+  height: 13px;
+  font-size: 10px;
+}
+#opt-10-erbario .tab-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-10-erbario .tab-close {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+#opt-10-erbario .tab-close svg { width: 12px; height: 12px; }
+#opt-10-erbario .new-tab {
+  width: 28px;
+  height: 28px;
+  margin: 0 0 4px 4px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-ink);
+  border-radius: 50%;
+}
+#opt-10-erbario .new-tab svg { width: 16px; height: 16px; }
+
+/* Toolbar */
+#opt-10-erbario .toolbar {
+  height: 50px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+#opt-10-erbario .btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  background: transparent;
+  border: none;
+}
+#opt-10-erbario .btn.disabled { color: var(--muted); opacity: 0.6; }
+#opt-10-erbario .omnibox {
+  flex: 1;
+  height: 34px;
+  margin: 0 8px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px 12px 12px 4px;
+  font-size: 13.5px;
+  min-width: 0;
+}
+#opt-10-erbario .omnibox svg { width: 14px; height: 14px; color: var(--moss); }
+#opt-10-erbario .omnibox .url {
+  color: var(--muted-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-10-erbario .omnibox .url b {
+  font-weight: 600;
+  color: var(--ink);
+  font-weight: 500;
+}
+#opt-10-erbario .omnibox .star {
+  margin-left: auto;
+  color: var(--muted-ink);
+  display: grid;
+  place-items: center;
+}
+#opt-10-erbario .omnibox .star svg { width: 15px; height: 15px; }
+#opt-10-erbario .avatar {
+  width: 28px;
+  height: 28px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--moss);
+  color: var(--surface);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  padding-bottom: 2px;
+}
+
+/* Bookmarks */
+#opt-10-erbario .bookmarks {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  color: var(--muted-ink);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+#opt-10-erbario .bm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+#opt-10-erbario .bm svg { width: 14px; height: 14px; color: var(--moss); }
+#opt-10-erbario .bm-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--line-strong);
+  margin: 0 6px;
+}
+
+/* New tab content */
+#opt-10-erbario .content {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 40px 28px;
+  background: var(--bg);
+}
+#opt-10-erbario .wordmark {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0 0 22px;
+}
+#opt-10-erbario .wordmark span { color: var(--moss); }
+#opt-10-erbario .search {
+  width: 520px;
+  max-width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 25px 25px 25px 6px;
+  font-size: 15px;
+  color: var(--muted-ink);
+}
+#opt-10-erbario .search svg { color: var(--moss); width: 18px; height: 18px; }
+#opt-10-erbario .search .hint { margin-left: auto; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+
+#opt-10-erbario .tiles {
+  margin-top: 26px;
+  display: flex;
+  gap: 18px;
+}
+#opt-10-erbario .tile {
+  width: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted-ink);
+}
+#opt-10-erbario .tile-box {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px 3px 18px 3px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 26px;
+  color: var(--moss);
+  line-height: 1;
+}
+#opt-10-erbario .tile:nth-child(2) .tile-box { border-radius: 3px 18px 3px 18px; color: var(--ink); }
+#opt-10-erbario .tile:nth-child(3) .tile-box { background: var(--sage); border-color: transparent; color: var(--ink); }
+#opt-10-erbario .tile:nth-child(4) .tile-box { border-radius: 14px; }
+#opt-10-erbario .tile:nth-child(5) .tile-box { border-radius: 3px 18px 3px 18px; }
+#opt-10-erbario .tile:nth-child(6) .tile-box { border-radius: 18px 3px 18px 3px; color: var(--muted-ink); }
+
+#opt-10-erbario .label {
+  position: absolute;
+  right: 26px;
+  bottom: 18px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--muted-ink);
+  border-top: 1px solid var(--line-strong);
+  padding-top: 6px;
+  width: 190px;
+  text-align: right;
+}
+#opt-10-erbario .label small {
+  display: block;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+  margin-bottom: 2px;
+}
+</style>
+
+<div class="win">
+  <div class="strip">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z"/><path d="M5 19l8-8"/></svg>
+    </div>
+    <div class="tab active">
+      <span class="favicon">c</span>
+      <span class="tab-title">Cindra</span>
+      <span class="tab-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="favicon">G</span>
+      <span class="tab-title">GitHub</span>
+      <span class="tab-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </div>
+    <div class="tab">
+      <span class="favicon">N</span>
+      <span class="tab-title">Netflix</span>
+      <span class="tab-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>
+    </div>
+    <div class="new-tab" title="Nuova scheda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="btn" title="Indietro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg>
+    </div>
+    <div class="btn disabled" title="Avanti">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg>
+    </div>
+    <div class="btn" title="Ricarica">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.6 13.5A7 7 0 1 1 16.9 7.2"/><path d="M19 4.5v4.5h-4.5"/></svg>
+    </div>
+    <div class="omnibox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+      <span class="url"><b>cindra.app</b>/nuova-scheda</span>
+      <span class="star">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2c1.6 1.8 2.6 3.4 2.6 5.2 0 .3 0 .5-.1.8l2.6-.2c.6 0 .9.7.5 1.1L15.6 14l.9 3.3c.1.5-.4.9-.9.7L12 16.6l-3.6 1.4c-.5.2-1-.2-.9-.7l.9-3.3-2.0-1.9c-.4-.4-.1-1.1.5-1.1l2.6.2c0-.3-.1-.5-.1-.8 0-1.8 1-3.4 2.6-5.2z"/></svg>
+      </span>
+    </div>
+    <div class="btn" title="Estensioni">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4.5a2 2 0 1 1 4 0H20v5a2 2 0 1 1 0 4v5H7z"/></svg>
+    </div>
+    <div class="avatar" title="Profilo: Marta">M</div>
+  </div>
+
+  <div class="bookmarks">
+    <span class="bm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5c0-.8.6-1.3 1.3-1.3h4.4l2 2.2h8c.8 0 1.3.5 1.3 1.3v8.3c0 .8-.6 1.3-1.3 1.3H4.8c-.7 0-1.3-.5-1.3-1.3z"/></svg>
+      Lavoro
+    </span>
+    <span class="bm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5c0-.8.6-1.3 1.3-1.3h4.4l2 2.2h8c.8 0 1.3.5 1.3 1.3v8.3c0 .8-.6 1.3-1.3 1.3H4.8c-.7 0-1.3-.5-1.3-1.3z"/></svg>
+      Ricette
+    </span>
+    <span class="bm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5c0-.8.6-1.3 1.3-1.3h4.4l2 2.2h8c.8 0 1.3.5 1.3 1.3v8.3c0 .8-.6 1.3-1.3 1.3H4.8c-.7 0-1.3-.5-1.3-1.3z"/></svg>
+      Viaggi
+    </span>
+    <span class="bm-sep"></span>
+    <span class="bm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5c0-.6.4-1 1-1h8c.6 0 1 .4 1 1v13.8c0 .5-.6.8-1 .5L12 16l-4 3.8c-.4.3-1 0-1-.5z"/></svg>
+      Leggere dopo
+    </span>
+  </div>
+
+  <div class="content">
+    <h1 class="wordmark">cindra<span>.</span></h1>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>
+      Cerca o digita un indirizzo
+      <span class="hint">Ctrl + L</span>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="tile-box">Gh</span>GitHub</div>
+      <div class="tile"><span class="tile-box">N</span>Netflix</div>
+      <div class="tile"><span class="tile-box">Mi</span>Mail</div>
+      <div class="tile"><span class="tile-box">Wp</span>Wikipedia</div>
+      <div class="tile"><span class="tile-box">Ca</span>Calendario</div>
+      <div class="tile"><span class="tile-box">Ri</span>Ricette</div>
+    </div>
+    <div class="label">
+      <small>Esemplare n. 01</small>
+      Nuova scheda, mercoledì 16 dicembre
+    </div>
+  </div>
+</div>
+</section>

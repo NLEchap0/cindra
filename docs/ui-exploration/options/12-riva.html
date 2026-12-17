@@ -1,0 +1,289 @@
+<section class="opt" id="opt-12-riva">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=DM+Serif+Display&display=swap');
+
+#opt-12-riva {
+  --bg: #F5E7D3;
+  --surface: #FFF3E2;
+  --ink: #4A2C1A;
+  --accent: #D9772E;
+  --mustard: #C9A227;
+  --brown: #8C4A2F;
+  --ink-soft: rgba(74, 44, 26, 0.68);
+  --line: rgba(74, 44, 26, 0.16);
+  --r: 16px;
+  --r-pill: 999px;
+  font-family: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 40px 28px 48px;
+  border-radius: 28px;
+  box-sizing: border-box;
+}
+#opt-12-riva *, #opt-12-riva *::before, #opt-12-riva *::after { box-sizing: border-box; }
+
+#opt-12-riva .rv-window {
+  max-width: 880px;
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: 0 2px 0 rgba(74, 44, 26, 0.12), 0 18px 40px -12px rgba(140, 74, 47, 0.38);
+  border: 2px solid var(--ink);
+}
+
+#opt-12-riva .rv-icon {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  flex: none;
+}
+
+/* Tab strip */
+#opt-12-riva .rv-tabs {
+  display: flex; align-items: flex-end; gap: 6px;
+  padding: 10px 12px 0;
+  background: var(--bg);
+  border-bottom: 2px solid var(--ink);
+}
+#opt-12-riva .rv-tab {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  height: 38px; min-width: 150px; max-width: 200px; flex: 0 1 200px;
+  padding: 0 10px 0 12px;
+  border-radius: 14px 14px 0 0;
+  font-size: 14px; font-weight: 500;
+  color: var(--ink-soft);
+  background: transparent;
+}
+#opt-12-riva .rv-tab .rv-fav {
+  width: 16px; height: 16px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; color: var(--surface); line-height: 1;
+}
+#opt-12-riva .rv-tab .rv-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#opt-12-riva .rv-tab .rv-x {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--ink-soft); flex: none;
+}
+#opt-12-riva .rv-tab .rv-x .rv-icon { width: 12px; height: 12px; stroke-width: 2.4; }
+#opt-12-riva .rv-tab--active {
+  color: var(--ink); font-weight: 600;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-bottom: 2px solid var(--surface);
+  margin-bottom: -2px;
+  height: 40px;
+}
+#opt-12-riva .rv-tab--active .rv-x { color: var(--ink); }
+#opt-12-riva .rv-newtab {
+  width: 32px; height: 32px; margin-bottom: 4px;
+  border-radius: var(--r-pill);
+  display: grid; place-items: center;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid transparent;
+}
+#opt-12-riva .rv-newtab .rv-icon { width: 16px; height: 16px; stroke-width: 2.4; }
+
+/* Toolbar */
+#opt-12-riva .rv-toolbar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+#opt-12-riva .rv-btn {
+  width: 36px; height: 36px; border-radius: var(--r-pill);
+  display: grid; place-items: center;
+  color: var(--ink); border: 0; background: transparent;
+}
+#opt-12-riva .rv-btn--disabled { color: rgba(74, 44, 26, 0.32); }
+#opt-12-riva .rv-omni {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 16px 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  font-size: 14.5px;
+}
+#opt-12-riva .rv-omni .rv-lock { color: var(--brown); }
+#opt-12-riva .rv-omni .rv-lock .rv-icon { width: 16px; height: 16px; }
+#opt-12-riva .rv-url { color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#opt-12-riva .rv-url strong { color: var(--ink); font-weight: 600; }
+#opt-12-riva .rv-ext {
+  width: 36px; height: 36px; border-radius: var(--r-pill);
+  display: grid; place-items: center; color: var(--ink);
+}
+#opt-12-riva .rv-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--mustard); color: var(--ink);
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 17px; border: 2px solid var(--ink);
+}
+
+/* Bookmarks */
+#opt-12-riva .rv-bookmarks {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px 8px;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+  overflow: hidden;
+}
+#opt-12-riva .rv-bm {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 28px; padding: 0 12px 0 9px;
+  border-radius: var(--r-pill);
+  font-size: 13px; font-weight: 500; color: var(--ink);
+  background: var(--bg);
+  white-space: nowrap;
+}
+#opt-12-riva .rv-bm i {
+  width: 12px; height: 12px; border-radius: 4px; flex: none;
+}
+#opt-12-riva .rv-bm-more { color: var(--ink-soft); padding: 0 10px; }
+
+/* Content (new tab) */
+#opt-12-riva .rv-content {
+  position: relative;
+  padding: 48px 32px 40px;
+  background: var(--bg);
+  text-align: center;
+  min-height: 320px;
+  overflow: hidden;
+}
+#opt-12-riva .rv-content::before {
+  content: "";
+  position: absolute; right: -70px; top: -70px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: var(--mustard); opacity: 0.22;
+}
+#opt-12-riva .rv-content::after {
+  content: "";
+  position: absolute; left: -40px; bottom: -60px;
+  width: 170px; height: 170px; border-radius: 50%;
+  background: var(--accent); opacity: 0.14;
+}
+#opt-12-riva .rv-wordmark {
+  position: relative; z-index: 1;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 64px; line-height: 1; letter-spacing: -0.01em;
+  color: var(--ink); margin: 0;
+}
+#opt-12-riva .rv-wordmark span { color: var(--accent); }
+#opt-12-riva .rv-tagline {
+  position: relative; z-index: 1;
+  margin: 10px 0 26px; font-size: 15px; color: var(--ink-soft);
+}
+#opt-12-riva .rv-search {
+  position: relative; z-index: 1;
+  max-width: 560px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px;
+  height: 56px; padding: 0 8px 0 20px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-pill);
+  font-size: 16px; color: var(--ink-soft);
+}
+#opt-12-riva .rv-search .rv-icon { color: var(--brown); width: 20px; height: 20px; }
+#opt-12-riva .rv-search-text { flex: 1; text-align: left; }
+#opt-12-riva .rv-search-go {
+  height: 40px; padding: 0 18px; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--surface);
+  font-weight: 600; font-size: 14px;
+  display: inline-flex; align-items: center;
+  border: 2px solid var(--ink);
+}
+#opt-12-riva .rv-tiles {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  max-width: 640px; margin: 34px auto 0;
+}
+#opt-12-riva .rv-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 6px 12px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 2px solid transparent;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+}
+#opt-12-riva .rv-tile-ic {
+  width: 40px; height: 40px; border-radius: 13px;
+  display: grid; place-items: center;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 20px; color: var(--surface);
+}
+#opt-12-riva .rv-tile--add .rv-tile-ic { background: transparent; border: 2px dashed var(--brown); color: var(--brown); }
+#opt-12-riva .rv-tile--add { background: transparent; color: var(--brown); }
+</style>
+
+<div class="rv-window">
+  <div class="rv-tabs">
+    <div class="rv-tab rv-tab--active">
+      <span class="rv-fav" style="background:var(--accent)">C</span>
+      <span class="rv-title">Cindra</span>
+      <span class="rv-x"><svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="rv-tab">
+      <span class="rv-fav" style="background:var(--ink)">G</span>
+      <span class="rv-title">GitHub</span>
+      <span class="rv-x"><svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="rv-tab">
+      <span class="rv-fav" style="background:var(--brown)">N</span>
+      <span class="rv-title">Netflix</span>
+      <span class="rv-x"><svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="rv-newtab" title="Nuova scheda">
+      <svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+  </div>
+
+  <div class="rv-toolbar">
+    <div class="rv-btn" title="Indietro">
+      <svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+    </div>
+    <div class="rv-btn rv-btn--disabled" title="Avanti">
+      <svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </div>
+    <div class="rv-btn" title="Ricarica">
+      <svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
+    </div>
+    <div class="rv-omni">
+      <span class="rv-lock"><svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <span class="rv-url">https://<strong>www.cindra.it</strong>/nuova-scheda</span>
+    </div>
+    <div class="rv-ext" title="Estensioni">
+      <svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4V6a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4H4v-4h2a2 2 0 1 0 0-4H4z"/></svg>
+    </div>
+    <div class="rv-avatar" title="Profilo">M</div>
+  </div>
+
+  <div class="rv-bookmarks">
+    <span class="rv-bm"><i style="background:var(--accent)"></i>Ricette di famiglia</span>
+    <span class="rv-bm"><i style="background:var(--mustard)"></i>Meteo Liguria</span>
+    <span class="rv-bm"><i style="background:var(--brown)"></i>Biblioteca</span>
+    <span class="rv-bm"><i style="background:var(--ink)"></i>Lavoro</span>
+    <span class="rv-bm rv-bm-more">Altri</span>
+  </div>
+
+  <div class="rv-content">
+    <h1 class="rv-wordmark">cindra<span>.</span></h1>
+    <p class="rv-tagline">Veloce come una domenica al mare.</p>
+    <div class="rv-search">
+      <svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <span class="rv-search-text">Cerca o scrivi un indirizzo</span>
+      <span class="rv-search-go">Cerca</span>
+    </div>
+    <div class="rv-tiles">
+      <div class="rv-tile"><span class="rv-tile-ic" style="background:var(--accent)">G</span>Google</div>
+      <div class="rv-tile"><span class="rv-tile-ic" style="background:var(--ink)">G</span>GitHub</div>
+      <div class="rv-tile"><span class="rv-tile-ic" style="background:var(--brown)">N</span>Netflix</div>
+      <div class="rv-tile"><span class="rv-tile-ic" style="background:var(--mustard); color:var(--ink)">R</span>Repubblica</div>
+      <div class="rv-tile"><span class="rv-tile-ic" style="background:var(--accent)">W</span>Wikipedia</div>
+      <div class="rv-tile rv-tile--add"><span class="rv-tile-ic"><svg class="rv-icon" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg></span>Aggiungi</div>
+    </div>
+  </div>
+</div>
+</section>

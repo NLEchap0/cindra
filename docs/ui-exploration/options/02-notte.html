@@ -1,0 +1,486 @@
+<section class="opt" id="opt-02-notte">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+#opt-02-notte {
+  --bg: #111318;
+  --surface: #1A1D24;
+  --raised: #222630;
+  --line: #2C313C;
+  --ink: #E8ECF2;
+  --muted: #6B7280;
+  --accent: #B6FF3C;
+  --sans: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  --r: 6px;
+  box-sizing: border-box;
+  font-family: var(--sans);
+  color: var(--ink);
+  padding: 32px 24px;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+}
+#opt-02-notte *, #opt-02-notte *::before, #opt-02-notte *::after { box-sizing: border-box; }
+#opt-02-notte .nt-win {
+  width: 100%;
+  max-width: 880px;
+  min-height: 460px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#opt-02-notte .nt-strip {
+  display: flex;
+  align-items: flex-end;
+  height: 40px;
+  padding: 6px 6px 0 6px;
+  gap: 2px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+#opt-02-notte .nt-brandmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+  margin-right: 6px;
+  color: var(--accent);
+}
+#opt-02-notte .nt-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 0;
+  flex: 0 1 180px;
+  padding: 0 10px 0 10px;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: #15181E;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+#opt-02-notte .nt-tab .nt-fav {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 8px;
+  line-height: 1;
+}
+#opt-02-notte .nt-tab span.nt-t {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-02-notte .nt-tab .nt-x {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+#opt-02-notte .nt-tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  height: 34px;
+  margin-bottom: -1px;
+  z-index: 1;
+  border-color: var(--line);
+}
+#opt-02-notte .nt-tab.is-active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+}
+#opt-02-notte .nt-tab.is-active .nt-fav { color: var(--accent); }
+#opt-02-notte .nt-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+  margin-left: 4px;
+  border-radius: var(--r);
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+#opt-02-notte .nt-strip .nt-meta {
+  margin-left: auto;
+  margin-bottom: 9px;
+  margin-right: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+#opt-02-notte .nt-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding: 0 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#opt-02-notte .nt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r);
+  color: var(--ink);
+  border: 1px solid transparent;
+}
+#opt-02-notte .nt-btn.is-dim { color: var(--muted); }
+#opt-02-notte .nt-btn svg, #opt-02-notte .nt-new svg, #opt-02-notte .nt-brandmark svg,
+#opt-02-notte .nt-tab svg { display: block; }
+#opt-02-notte .nt-omni {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 6px;
+  padding: 0 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  min-width: 0;
+}
+#opt-02-notte .nt-omni:focus-within { border-color: var(--accent); }
+#opt-02-notte .nt-url {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-02-notte .nt-url b { font-weight: 500; color: var(--ink); }
+#opt-02-notte .nt-chip {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid #3A4A1E;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+#opt-02-notte .nt-avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  border-radius: var(--r);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+}
+#opt-02-notte .nt-bm {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+}
+#opt-02-notte .nt-bm-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+#opt-02-notte .nt-bm-item i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  display: block;
+}
+#opt-02-notte .nt-bm-item.is-hot { color: var(--ink); }
+#opt-02-notte .nt-bm-item.is-hot i { background: var(--accent); border-color: var(--accent); }
+#opt-02-notte .nt-bm-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--line);
+  margin: 0 6px;
+}
+#opt-02-notte .nt-bm-more {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+#opt-02-notte .nt-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 40px 40px;
+  background: var(--bg);
+  position: relative;
+}
+#opt-02-notte .nt-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+#opt-02-notte .nt-page > * { position: relative; }
+#opt-02-notte .nt-word {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0;
+  color: var(--ink);
+}
+#opt-02-notte .nt-word em {
+  font-style: normal;
+  color: var(--accent);
+}
+#opt-02-notte .nt-sub {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#opt-02-notte .nt-search {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+#opt-02-notte .nt-search:focus-within { border-color: var(--accent); }
+#opt-02-notte .nt-search .nt-ph {
+  flex: 1;
+  font-size: 15px;
+  color: var(--muted);
+}
+#opt-02-notte .nt-kbd {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+#opt-02-notte .nt-tiles {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#opt-02-notte .nt-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  min-width: 0;
+}
+#opt-02-notte .nt-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+}
+#opt-02-notte .nt-tile-top small {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+#opt-02-notte .nt-tile-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+#opt-02-notte .nt-tile-host {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-02-notte .nt-tile:hover { border-color: var(--accent); }
+</style>
+
+<div class="nt-win">
+  <div class="nt-strip">
+    <div class="nt-brandmark" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
+    </div>
+    <div class="nt-tab is-active">
+      <span class="nt-fav">C</span>
+      <span class="nt-t">Cindra</span>
+      <svg class="nt-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="nt-tab">
+      <span class="nt-fav">G</span>
+      <span class="nt-t">GitHub</span>
+      <svg class="nt-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="nt-tab">
+      <span class="nt-fav">N</span>
+      <span class="nt-t">Netflix</span>
+      <svg class="nt-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="nt-new" aria-label="Nuova scheda">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <div class="nt-meta">3 schede · 412 MB</div>
+  </div>
+
+  <div class="nt-bar">
+    <div class="nt-btn" aria-label="Indietro">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </div>
+    <div class="nt-btn is-dim" aria-label="Avanti">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </div>
+    <div class="nt-btn" aria-label="Ricarica">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+    </div>
+    <div class="nt-omni">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B6FF3C" stroke-width="2" stroke-linecap="square"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <div class="nt-url"><b>webdevinnovations.ch</b>/progetti/cindra?ref=nota</div>
+      <span class="nt-chip">HTTPS</span>
+    </div>
+    <div class="nt-btn" aria-label="Estensioni">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 8h4V5h4v3h4v4h-3v4h-4v3H8v-3H4z"/></svg>
+    </div>
+    <div class="nt-avatar" aria-label="Profilo">MR</div>
+  </div>
+
+  <div class="nt-bm">
+    <div class="nt-bm-item is-hot"><i></i>Cindra Build</div>
+    <div class="nt-bm-item"><i></i>Chromium Gerrit</div>
+    <div class="nt-bm-sep"></div>
+    <div class="nt-bm-item"><i></i>Benchmark RAM</div>
+    <div class="nt-bm-item"><i></i>Web Store</div>
+    <div class="nt-bm-more">+ 9 SEGNALIBRI</div>
+  </div>
+
+  <div class="nt-page">
+    <h1 class="nt-word">cindra<em>.</em></h1>
+    <div class="nt-sub">Browser veloce · Windows x64 · Build 0.1.0-dev</div>
+
+    <div class="nt-search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" style="color:#6B7280"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <span class="nt-ph">Cerca o inserisci un indirizzo</span>
+      <span class="nt-kbd">CTRL K</span>
+    </div>
+
+    <div class="nt-tiles">
+      <div class="nt-tile">
+        <div class="nt-tile-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <small>01</small>
+        </div>
+        <div class="nt-tile-name">Documentazione</div>
+        <div class="nt-tile-host">docs.cindra.dev</div>
+      </div>
+      <div class="nt-tile">
+        <div class="nt-tile-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 4v16M4 9h16"/><path d="M4 4h16v16H4z"/></svg>
+          <small>02</small>
+        </div>
+        <div class="nt-tile-name">Repository</div>
+        <div class="nt-tile-host">github.com/cindra</div>
+      </div>
+      <div class="nt-tile">
+        <div class="nt-tile-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 18l4-6 4 3 4-7 4 5"/><path d="M4 21h16"/></svg>
+          <small>03</small>
+        </div>
+        <div class="nt-tile-name">Benchmark</div>
+        <div class="nt-tile-host">bench.webdevinnovations.ch</div>
+      </div>
+      <div class="nt-tile">
+        <div class="nt-tile-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/><rect x="7" y="7" width="10" height="10"/></svg>
+          <small>04</small>
+        </div>
+        <div class="nt-tile-name">Estensioni</div>
+        <div class="nt-tile-host">chromewebstore.google.com</div>
+      </div>
+      <div class="nt-tile">
+        <div class="nt-tile-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 5h16v11H4z"/><path d="M9 20h6M12 16v4"/></svg>
+          <small>05</small>
+        </div>
+        <div class="nt-tile-name">DevTools</div>
+        <div class="nt-tile-host">Ctrl + Maiusc + I</div>
+      </div>
+      <div class="nt-tile">
+        <div class="nt-tile-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+          <small>06</small>
+        </div>
+        <div class="nt-tile-name">Download</div>
+        <div class="nt-tile-host">Cronologia e file</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>

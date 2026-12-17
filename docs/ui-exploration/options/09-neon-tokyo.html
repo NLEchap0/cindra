@@ -1,0 +1,388 @@
+<section class="opt" id="opt-09-neon-tokyo">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+#opt-09-neon-tokyo {
+  --bg: #0B0E1A;
+  --panel: #121629;
+  --line: #232A4A;
+  --ink: #E6E9F5;
+  --muted: #7A80A0;
+  --magenta: #FF4FD8;
+  --cyan: #38E8FF;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --display: 'Chakra Petch', 'Segoe UI', sans-serif;
+  --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--bg);
+  padding: 32px 24px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+#opt-09-neon-tokyo *,
+#opt-09-neon-tokyo *::before,
+#opt-09-neon-tokyo *::after { box-sizing: border-box; }
+
+#opt-09-neon-tokyo .win {
+  width: 100%;
+  max-width: 880px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+#opt-09-neon-tokyo svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
+  flex: none;
+}
+
+/* Tab strip */
+#opt-09-neon-tokyo .tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 8px 0;
+  background: #090C16;
+  border-bottom: 1px solid var(--line);
+}
+#opt-09-neon-tokyo .tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  min-width: 168px;
+  max-width: 220px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: #0E1223;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+#opt-09-neon-tokyo .tab.active {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: rgba(255, 79, 216, 0.55);
+  box-shadow: 0 -6px 18px -10px rgba(255, 79, 216, 0.55);
+}
+#opt-09-neon-tokyo .tab.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 2px;
+  background: var(--magenta);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+#opt-09-neon-tokyo .tab .fav {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+}
+#opt-09-neon-tokyo .tab.active .fav { color: var(--magenta); }
+#opt-09-neon-tokyo .tab .name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#opt-09-neon-tokyo .tab .close {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  width: 20px;
+  height: 20px;
+}
+#opt-09-neon-tokyo .tab .close svg { width: 12px; height: 12px; }
+#opt-09-neon-tokyo .newtab {
+  width: 30px;
+  height: 30px;
+  margin: 0 0 4px 6px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+}
+
+/* Toolbar */
+#opt-09-neon-tokyo .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+#opt-09-neon-tokyo .btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+}
+#opt-09-neon-tokyo .btn.disabled { opacity: 0.4; }
+#opt-09-neon-tokyo .omnibox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  margin: 0 4px;
+  background: #0B0E1A;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+#opt-09-neon-tokyo .omnibox .lock { color: var(--cyan); width: 14px; height: 14px; }
+#opt-09-neon-tokyo .omnibox .url {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-09-neon-tokyo .omnibox .url b { color: var(--ink); font-weight: 500; }
+#opt-09-neon-tokyo .omnibox .star { margin-left: auto; width: 14px; height: 14px; }
+#opt-09-neon-tokyo .avatar {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: #1B2142;
+  border: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Bookmarks */
+#opt-09-neon-tokyo .bookmarks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+#opt-09-neon-tokyo .bookmarks a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  text-decoration: none;
+}
+#opt-09-neon-tokyo .bookmarks a svg { width: 13px; height: 13px; }
+
+/* Content */
+#opt-09-neon-tokyo .content {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px 36px;
+  background:
+    linear-gradient(180deg, rgba(56, 232, 255, 0) 0%, rgba(56, 232, 255, 0) 100%),
+    var(--bg);
+}
+#opt-09-neon-tokyo .content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.12;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+#opt-09-neon-tokyo .wordmark {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 46px;
+  letter-spacing: 0.22em;
+  text-transform: lowercase;
+  color: var(--ink);
+  margin: 0 0 22px;
+}
+#opt-09-neon-tokyo .wordmark span { color: var(--magenta); }
+#opt-09-neon-tokyo .search {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  padding: 0 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--muted);
+  font-size: 15px;
+}
+#opt-09-neon-tokyo .search:focus-within { border-color: var(--magenta); }
+#opt-09-neon-tokyo .search .kbd {
+  margin-left: auto;
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  border: 1px solid rgba(56, 232, 255, 0.35);
+  border-radius: var(--r-sm);
+  padding: 2px 6px;
+}
+#opt-09-neon-tokyo .tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 28px;
+}
+#opt-09-neon-tokyo .tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(18, 22, 41, 0.6);
+  color: var(--muted);
+  font-size: 12px;
+}
+#opt-09-neon-tokyo .tile .ico {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: #0E1223;
+  color: var(--ink);
+}
+#opt-09-neon-tokyo .tile .ico svg { width: 16px; height: 16px; }
+#opt-09-neon-tokyo .tile.add .ico { color: var(--magenta); border: 1px dashed var(--line); background: transparent; }
+#opt-09-neon-tokyo .tile .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+</style>
+
+<div class="win">
+  <div class="tabs">
+    <div class="tab active">
+      <svg class="fav" viewBox="0 0 16 16"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M8 5v6"/></svg>
+      <span class="name">Cindra</span>
+      <span class="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></span>
+    </div>
+    <div class="tab">
+      <svg class="fav" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 13.5v-2c0-.8-.4-1.4-1.2-1.8M10.5 13.5v-2c0-.8.4-1.4 1.2-1.8M8 2.5v11"/></svg>
+      <span class="name">GitHub</span>
+      <span class="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></span>
+    </div>
+    <div class="tab">
+      <svg class="fav" viewBox="0 0 16 16"><path d="M4 2v12l8-6z"/></svg>
+      <span class="name">Netflix</span>
+      <span class="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></span>
+    </div>
+    <button class="newtab" aria-label="Nuova scheda">
+      <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" aria-label="Indietro"><svg viewBox="0 0 16 16"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg></button>
+    <button class="btn disabled" aria-label="Avanti"><svg viewBox="0 0 16 16"><path d="M6.5 3.5 11 8l-4.5 4.5"/></svg></button>
+    <button class="btn" aria-label="Ricarica"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5V5h-2.5"/></svg></button>
+
+    <div class="omnibox">
+      <svg class="lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+      <span class="url"><b>github.com</b>/cindra-browser/cindra/pulls</span>
+      <svg class="star" viewBox="0 0 16 16"><path d="M8 2l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.3 4.3 13.5l.8-4.2L2 6.4l4.2-.5z"/></svg>
+    </div>
+
+    <button class="btn" aria-label="Estensioni"><svg viewBox="0 0 16 16"><path d="M3 5h3V3.5a1.5 1.5 0 0 1 3 0V5h3v3h-1.5a1.5 1.5 0 0 0 0 3H12v2.5H3z"/></svg></button>
+    <div class="avatar">M</div>
+  </div>
+
+  <div class="bookmarks">
+    <a href="#"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11L8 10.5l-5 3z"/></svg>Lavoro</a>
+    <a href="#"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg>Progetti</a>
+    <a href="#"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c-2 2-2 9 0 11M8 2.5c2 2 2 9 0 11"/></svg>Documentazione</a>
+    <a href="#"><svg viewBox="0 0 16 16"><path d="M8 2l5.5 3.2v5.6L8 14l-5.5-3.2V5.2z"/></svg>Strumenti</a>
+  </div>
+
+  <div class="content">
+    <h1 class="wordmark">cind<span>ra</span></h1>
+    <label class="search">
+      <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <span>Cerca o digita un indirizzo</span>
+      <span class="kbd">CTRL K</span>
+    </label>
+    <div class="tiles">
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 13.5v-2c0-.8-.4-1.4-1.2-1.8M10.5 13.5v-2c0-.8.4-1.4 1.2-1.8"/></svg></span>
+        <span class="label">GitHub</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11L8 10.5l-5 3z"/></svg></span>
+        <span class="label">Gmail</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 16 16"><path d="M4 2v12l8-6z"/></svg></span>
+        <span class="label">Netflix</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 16 16"><path d="M2 12.5 6 7l2.5 3 2-2.5L14 12.5"/><path d="M2 3.5h12"/></svg></span>
+        <span class="label">Analytics</span>
+      </div>
+      <div class="tile">
+        <span class="ico"><svg viewBox="0 0 16 16"><path d="M8 2l5.5 3.2v5.6L8 14l-5.5-3.2V5.2z"/></svg></span>
+        <span class="label">Tekno</span>
+      </div>
+      <div class="tile add">
+        <span class="ico"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></span>
+        <span class="label">Aggiungi</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>

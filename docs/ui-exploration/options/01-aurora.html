@@ -1,0 +1,381 @@
+<section class="opt" id="opt-01-aurora">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+#opt-01-aurora {
+  --bg: #F4F6FB;
+  --surface: #FFFFFF;
+  --ink: #232A3D;
+  --muted: #8A93A8;
+  --line: #E6EAF3;
+  --accent: #7C8CFF;
+  --accent-soft: #EEF0FF;
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --shadow: 0 1px 2px rgba(35, 42, 61, 0.04), 0 6px 18px -8px rgba(35, 42, 61, 0.12);
+  font-family: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 28px;
+  border-radius: 18px;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+}
+#opt-01-aurora *, #opt-01-aurora *::before, #opt-01-aurora *::after { box-sizing: border-box; }
+#opt-01-aurora svg { display: block; flex: none; }
+#opt-01-aurora .aw-window {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -22px rgba(35, 42, 61, 0.28);
+}
+
+/* Tab strip */
+#opt-01-aurora .aw-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px 10px;
+  background: var(--bg);
+}
+#opt-01-aurora .aw-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  min-width: 0;
+  flex: 0 1 188px;
+  padding: 0 8px 0 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+}
+#opt-01-aurora .aw-tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+#opt-01-aurora .aw-fav {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+#opt-01-aurora .aw-fav.cindra { background: var(--accent); }
+#opt-01-aurora .aw-fav.gh { background: #232A3D; }
+#opt-01-aurora .aw-fav.nf { background: #E0525E; }
+#opt-01-aurora .aw-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#opt-01-aurora .aw-x {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  flex: none;
+}
+#opt-01-aurora .aw-x svg { width: 12px; height: 12px; }
+#opt-01-aurora .aw-new {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  margin-left: 2px;
+}
+#opt-01-aurora .aw-new svg { width: 16px; height: 16px; }
+
+/* Toolbar */
+#opt-01-aurora .aw-toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+#opt-01-aurora .aw-nav { display: flex; align-items: center; gap: 2px; }
+#opt-01-aurora .aw-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+#opt-01-aurora .aw-btn.is-off { color: #C3C9D8; }
+#opt-01-aurora .aw-btn svg { width: 18px; height: 18px; }
+#opt-01-aurora .aw-omni {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px 0 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  min-width: 0;
+  max-width: 460px;
+  justify-self: center;
+  width: 100%;
+}
+#opt-01-aurora .aw-omni svg { width: 14px; height: 14px; color: var(--ink); }
+#opt-01-aurora .aw-url {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#opt-01-aurora .aw-url strong { color: var(--ink); font-weight: 600; }
+#opt-01-aurora .aw-star {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  margin-left: auto;
+}
+#opt-01-aurora .aw-star svg { width: 15px; height: 15px; }
+#opt-01-aurora .aw-right { display: flex; align-items: center; gap: 4px; }
+#opt-01-aurora .aw-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: #5563E8;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-left: 6px;
+}
+
+/* Bookmarks */
+#opt-01-aurora .aw-bookmarks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+#opt-01-aurora .aw-bm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--ink);
+}
+#opt-01-aurora .aw-bm .aw-dot { width: 8px; height: 8px; border-radius: 50%; }
+#opt-01-aurora .aw-bm-more { margin-left: auto; color: var(--muted); padding: 0 10px; }
+
+/* Content: new tab */
+#opt-01-aurora .aw-page {
+  position: relative;
+  padding: 44px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+}
+#opt-01-aurora .aw-wordmark {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin: 0 0 22px;
+}
+#opt-01-aurora .aw-wordmark span { color: var(--accent); }
+#opt-01-aurora .aw-search {
+  width: 100%;
+  max-width: 520px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 0 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 15px;
+}
+#opt-01-aurora .aw-search svg { width: 18px; height: 18px; color: var(--muted); }
+#opt-01-aurora .aw-search-go {
+  margin-left: auto;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+#opt-01-aurora .aw-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 30px;
+}
+#opt-01-aurora .aw-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+#opt-01-aurora .aw-tile-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+}
+#opt-01-aurora .aw-tile-ico.t1 { background: #7C8CFF; }
+#opt-01-aurora .aw-tile-ico.t2 { background: #232A3D; }
+#opt-01-aurora .aw-tile-ico.t3 { background: #E0525E; }
+#opt-01-aurora .aw-tile-ico.t4 { background: #3FB58A; }
+#opt-01-aurora .aw-tile-ico.t5 { background: #E9A23B; }
+#opt-01-aurora .aw-tile-ico.t6 { background: #5B8DEF; }
+#opt-01-aurora .aw-tile-ico svg { width: 16px; height: 16px; }
+#opt-01-aurora .aw-foot {
+  margin-top: 26px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+</style>
+
+<div class="aw-window">
+  <div class="aw-tabs">
+    <div class="aw-tab is-active">
+      <span class="aw-fav cindra">c</span>
+      <span class="aw-tab-title">Cindra</span>
+      <span class="aw-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="aw-tab">
+      <span class="aw-fav gh">G</span>
+      <span class="aw-tab-title">GitHub</span>
+      <span class="aw-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <div class="aw-tab">
+      <span class="aw-fav nf">N</span>
+      <span class="aw-tab-title">Netflix</span>
+      <span class="aw-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    </div>
+    <span class="aw-new" aria-label="Nuova scheda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </span>
+  </div>
+
+  <div class="aw-toolbar">
+    <div class="aw-nav">
+      <span class="aw-btn is-off" aria-label="Indietro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </span>
+      <span class="aw-btn" aria-label="Avanti">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </span>
+      <span class="aw-btn" aria-label="Ricarica">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>
+      </span>
+    </div>
+
+    <div class="aw-omni">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span class="aw-url"><strong>cindra.app</strong>/nuova-scheda</span>
+      <span class="aw-star" aria-label="Aggiungi ai segnalibri">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l2.3 4.7 5.2.8-3.75 3.65.89 5.15L12 16.3l-4.64 2.5.89-5.15L4.5 10l5.2-.8z"/></svg>
+      </span>
+    </div>
+
+    <div class="aw-right">
+      <span class="aw-btn" aria-label="Estensioni">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h4a2.5 2.5 0 0 1 5 0h3v4a2.5 2.5 0 0 1 0 5v4H5z"/></svg>
+      </span>
+      <span class="aw-avatar" aria-label="Profilo">MR</span>
+    </div>
+  </div>
+
+  <div class="aw-bookmarks">
+    <span class="aw-bm"><span class="aw-dot" style="background:#7C8CFF"></span>Progetti</span>
+    <span class="aw-bm"><span class="aw-dot" style="background:#3FB58A"></span>Lavoro</span>
+    <span class="aw-bm"><span class="aw-dot" style="background:#E9A23B"></span>Lettura</span>
+    <span class="aw-bm-more">Altri segnalibri</span>
+  </div>
+
+  <div class="aw-page">
+    <h1 class="aw-wordmark">cindra<span>.</span></h1>
+    <div class="aw-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <span>Cerca o digita un indirizzo</span>
+      <span class="aw-search-go">Cerca</span>
+    </div>
+
+    <div class="aw-tiles">
+      <div class="aw-tile">
+        <span class="aw-tile-ico t1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4.8 7.2l7.2 5.6 7.2-5.6"/></svg></span>Gmail
+      </div>
+      <div class="aw-tile">
+        <span class="aw-tile-ico t2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7.5L4.5 12l4 4.5M15.5 7.5l4 4.5-4 4.5M13.5 5.5l-3 13"/></svg></span>GitHub
+      </div>
+      <div class="aw-tile">
+        <span class="aw-tile-ico t3"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 19V5l9 14V5"/></svg></span>Netflix
+      </div>
+      <div class="aw-tile">
+        <span class="aw-tile-ico t4"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="13" rx="2.5"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg></span>Notizie
+      </div>
+      <div class="aw-tile">
+        <span class="aw-tile-ico t5"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="3.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg></span>YouTube
+      </div>
+      <div class="aw-tile">
+        <span class="aw-tile-ico t6"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5s5.5-4.8 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.7 5.5 9.5 5.5 9.5z"/><circle cx="12" cy="10" r="2"/></svg></span>Mappe
+      </div>
+    </div>
+
+    <div class="aw-foot">Veloce. Leggero. Tuo.</div>
+  </div>
+</div>
+</section>
