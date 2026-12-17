@@ -1,0 +1,24 @@
+# Chromium checkout (managed by depot_tools/gclient)
+/chromium/
+
+# Build output
+/out/
+
+# Agent scratch and session material
+/.superpowers/
+/sessions/
+
+# Credentials and certificates
+*.pfx
+*.p12
+*.pem
+secrets.*
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+
+# OS noise
+Thumbs.db
+desktop.ini
