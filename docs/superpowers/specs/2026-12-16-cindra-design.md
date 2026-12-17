@@ -112,7 +112,7 @@ Deciso dall'utente, tutto dentro la prima release:
 - Ad blocker installato ma off di default, attivabile nel setup iniziale.
 
 ### Milestone
-1. **M0** Ambiente: depot_tools, checkout Chromium su D:, prima build di prova.
+1. **M0** Ambiente: depot_tools, checkout Chromium su E:, prima build di prova.
 2. **M1** Chromium vanilla compilato con branding Cindra, funzionante.
 3. **M2** Strip di servizi e funzioni + tuning flags/processi.
 4. **M3** Benchmark vs Chrome e prima misurazione seria.
