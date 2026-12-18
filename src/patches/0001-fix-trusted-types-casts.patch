@@ -1,0 +1,175 @@
+diff --git a/chrome/browser/resources/ash/settings/ensure_lazy_loaded.ts b/chrome/browser/resources/ash/settings/ensure_lazy_loaded.ts
+index 934cfb6ab1..e20cffdd9c 100644
+--- a/chrome/browser/resources/ash/settings/ensure_lazy_loaded.ts
++++ b/chrome/browser/resources/ash/settings/ensure_lazy_loaded.ts
+@@ -18,7 +18,7 @@ export function ensureLazyLoaded(): Promise<void> {
+   if (!lazyLoadPromise) {
+     const script = document.createElement('script');
+     script.type = 'module';
+-    script.src = getTrustedScriptURL`./lazy_load.js`;
++    script.src = getTrustedScriptURL`./lazy_load.js` as unknown as string;
+     document.body.appendChild(script);
+ 
+     lazyLoadPromise = new Promise<void>((resolve) => {
+diff --git a/chrome/browser/resources/chromeos/login/oobe.ts b/chrome/browser/resources/chromeos/login/oobe.ts
+index bf4eddbcee..452fa86a5e 100644
+--- a/chrome/browser/resources/chromeos/login/oobe.ts
++++ b/chrome/browser/resources/chromeos/login/oobe.ts
+@@ -147,7 +147,7 @@ function lazyLoadOobe() {
+   document.addEventListener('oobe-screens-loaded', initAfterDomLoaded);
+   const script = document.createElement('script');
+   script.type = 'module';
+-  script.src = getTrustedScriptURL`./lazy_load_screens.js`;
++  script.src = getTrustedScriptURL`./lazy_load_screens.js` as unknown as string;
+   document.body.appendChild(script);
+ }
+ 
+diff --git a/chrome/browser/resources/drive_picker_host/untrusted/drive_picker_api_proxy.ts b/chrome/browser/resources/drive_picker_host/untrusted/drive_picker_api_proxy.ts
+index 2dcbba93e5..417c62162a 100644
+--- a/chrome/browser/resources/drive_picker_host/untrusted/drive_picker_api_proxy.ts
++++ b/chrome/browser/resources/drive_picker_host/untrusted/drive_picker_api_proxy.ts
+@@ -128,7 +128,7 @@ export class DrivePickerApiProxyImpl implements DrivePickerApiProxy {
+     if (!window.gapi) {
+       const script = document.createElement('script');
+       script.type = 'text/javascript';
+-      script.src = getTrustedScriptURL`https://apis.google.com/js/api.js`;
++      script.src = getTrustedScriptURL`https://apis.google.com/js/api.js` as unknown as string;
+       script.onerror = () => {
+         this.onError_();
+       };
+diff --git a/chrome/browser/resources/new_tab_page/window_proxy.ts b/chrome/browser/resources/new_tab_page/window_proxy.ts
+index e56196e064..6384bfa904 100644
+--- a/chrome/browser/resources/new_tab_page/window_proxy.ts
++++ b/chrome/browser/resources/new_tab_page/window_proxy.ts
+@@ -97,7 +97,7 @@ export class WindowProxy {
+     if (!lazyLoadPromise) {
+       const script = document.createElement('script');
+       script.type = 'module';
+-      script.src = getTrustedScriptURL`./lazy_load.js`;
++      script.src = getTrustedScriptURL`./lazy_load.js` as unknown as string;
+       document.body.appendChild(script);
+       lazyLoadPromise = new Promise<void>(resolve => {
+         script.onload = () => resolve();
+diff --git a/chrome/browser/resources/settings/ensure_lazy_loaded.ts b/chrome/browser/resources/settings/ensure_lazy_loaded.ts
+index b285da512c..5b9dcb203d 100644
+--- a/chrome/browser/resources/settings/ensure_lazy_loaded.ts
++++ b/chrome/browser/resources/settings/ensure_lazy_loaded.ts
+@@ -11,7 +11,7 @@ export function ensureLazyLoaded(): Promise<void> {
+   if (lazyLoadPromise === null) {
+     const script = document.createElement('script');
+     script.type = 'module';
+-    script.src = getTrustedScriptURL`./lazy_load.js`;
++    script.src = getTrustedScriptURL`./lazy_load.js` as unknown as string;
+     document.body.appendChild(script);
+ 
+     lazyLoadPromise = Promise
+diff --git a/chrome/browser/resources/signin/profile_picker/ensure_lazy_loaded.ts b/chrome/browser/resources/signin/profile_picker/ensure_lazy_loaded.ts
+index 10f842c0ea..954e4a7701 100644
+--- a/chrome/browser/resources/signin/profile_picker/ensure_lazy_loaded.ts
++++ b/chrome/browser/resources/signin/profile_picker/ensure_lazy_loaded.ts
+@@ -13,7 +13,7 @@ export function ensureLazyLoaded(): Promise<void> {
+   if (!lazyLoadPromise) {
+     const script = document.createElement('script');
+     script.type = 'module';
+-    script.src = getTrustedScriptURL`./lazy_load.js`;
++    script.src = getTrustedScriptURL`./lazy_load.js` as unknown as string;
+     document.body.appendChild(script);
+ 
+     lazyLoadPromise = Promise
+diff --git a/ui/webui/resources/cr_components/composebox/icons.html.ts b/ui/webui/resources/cr_components/composebox/icons.html.ts
+index 909c892daa..e52cbf8c9d 100644
+--- a/ui/webui/resources/cr_components/composebox/icons.html.ts
++++ b/ui/webui/resources/cr_components/composebox/icons.html.ts
+@@ -130,7 +130,7 @@ if (document.documentElement.hasAttribute('webui-rounded-icons') ||
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ } else {
+   div.innerHTML = getTrustedHTML`
+ <cr-iconset name="composebox">
+@@ -268,7 +268,7 @@ if (document.documentElement.hasAttribute('webui-rounded-icons') ||
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ }
+ 
+ const iconsets = div.querySelectorAll('cr-iconset');
+diff --git a/ui/webui/resources/cr_components/composebox/searchbox_config_icons.html.ts b/ui/webui/resources/cr_components/composebox/searchbox_config_icons.html.ts
+index 3361a62aa9..bb92aa1f33 100644
+--- a/ui/webui/resources/cr_components/composebox/searchbox_config_icons.html.ts
++++ b/ui/webui/resources/cr_components/composebox/searchbox_config_icons.html.ts
+@@ -91,7 +91,7 @@ if (document.documentElement.hasAttribute('webui-rounded-icons') ||
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ } else {
+   div.innerHTML = getTrustedHTML`
+ <cr-iconset name="searchbox_config">
+@@ -176,7 +176,7 @@ if (document.documentElement.hasAttribute('webui-rounded-icons') ||
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ }
+ 
+ // <if expr="_google_chrome">
+@@ -211,7 +211,7 @@ ptmToolDiv.innerHTML = getTrustedHTML`
+         href="//resources/cr_components/searchbox/icons/ptm_tool_dark.svg">
+     </image>
+   </g>
+-</svg>`;
++</svg>` as unknown as string;
+ div.querySelector('cr-iconset > svg > defs')!.appendChild(
+     ptmToolDiv.querySelector('g')!);
+ // </if>
+diff --git a/ui/webui/resources/cr_components/help_bubble/help_bubble_icons.html.ts b/ui/webui/resources/cr_components/help_bubble/help_bubble_icons.html.ts
+index 8038ce2879..90d167f15d 100644
+--- a/ui/webui/resources/cr_components/help_bubble/help_bubble_icons.html.ts
++++ b/ui/webui/resources/cr_components/help_bubble/help_bubble_icons.html.ts
+@@ -37,7 +37,7 @@ if (document.documentElement.hasAttribute('rounded-icons')) {
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ } else {
+   div.innerHTML = getTrustedHTML`
+ <cr-iconset name="iph" size="24">
+@@ -72,7 +72,7 @@ if (document.documentElement.hasAttribute('rounded-icons')) {
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ }
+ 
+ const iconsets = div.querySelectorAll('cr-iconset');
+diff --git a/ui/webui/resources/cr_elements/icons.html.ts b/ui/webui/resources/cr_elements/icons.html.ts
+index e9d68653d5..a6aa3d5015 100644
+--- a/ui/webui/resources/cr_elements/icons.html.ts
++++ b/ui/webui/resources/cr_elements/icons.html.ts
+@@ -219,7 +219,7 @@ if (document.documentElement.hasAttribute('webui-rounded-icons')) {
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ } else {
+   div.innerHTML = getTrustedHTML`
+ <cr-iconset name="cr20" size="20">
+@@ -510,7 +510,7 @@ if (document.documentElement.hasAttribute('webui-rounded-icons')) {
+       </g>
+     </defs>
+   </svg>
+-</cr-iconset>`;
++</cr-iconset>` as unknown as string;
+ }
+ 
+ const iconsets = div.querySelectorAll('cr-iconset');
