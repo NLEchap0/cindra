@@ -7,6 +7,17 @@
 param([switch]$SkipBrowser)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public static class Win32 {
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int cmd);
+  public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+}
+"@
 
 $root = Split-Path -Parent $PSScriptRoot
 $fail = 0
@@ -75,13 +86,51 @@ else {
   $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
   Check 'chrome.exe runs' ($null -ne $proc)
   if ($proc) {
-    $bmp = [System.Drawing.Bitmap]::new(1280, 800)
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-    $shot = Join-Path $root 'docs\ui-exploration\build-screenshot.png'
-    $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
-    $g.Dispose(); $bmp.Dispose()
-    "screenshot: $shot"
+    $h = [IntPtr]::Zero
+    for ($i = 0; $i -lt 20 -and $h -eq [IntPtr]::Zero; $i++) {
+      $proc.Refresh()
+      $h = $proc.MainWindowHandle
+      if ($h -eq [IntPtr]::Zero) { Start-Sleep -Seconds 1 }
+    }
+    Check 'chrome window handle' ($h -ne [IntPtr]::Zero)
+    if ($h -ne [IntPtr]::Zero) {
+      [Win32]::ShowWindow($h, 6) | Out-Null   # SW_MINIMIZE
+      Start-Sleep -Milliseconds 400
+      [Win32]::ShowWindow($h, 9) | Out-Null   # SW_RESTORE
+      [Win32]::SetForegroundWindow($h) | Out-Null
+      Start-Sleep -Milliseconds 900
+      $rect = New-Object 'Win32+RECT'
+      [Win32]::GetWindowRect($h, [ref]$rect) | Out-Null
+      $w = $rect.Right - $rect.Left
+      $ht = $rect.Bottom - $rect.Top
+      Check 'window rect sane' ($w -gt 200 -and $ht -gt 200) "${w}x${ht}"
+
+      # PrintWindow renders the window itself, independent of focus/z-order.
+      $bmp = [System.Drawing.Bitmap]::new($w, $ht)
+      $g = [System.Drawing.Graphics]::FromImage($bmp)
+      $hdc = $g.GetHdc()
+      $printed = [Win32]::PrintWindow($h, $hdc, 2)   # PW_RENDERFULLCONTENT
+      $g.ReleaseHdc($hdc)
+      $g.Dispose()
+      $colors = @{}
+      for ($x = 10; $x -lt $w - 10; $x += 97) {
+        for ($y = 10; $y -lt $ht - 10; $y += 61) {
+          $colors[$bmp.GetPixel($x, $y).ToArgb()] = $true
+        }
+      }
+      $distinct = $colors.Count
+      Check 'PrintWindow rendered content' ($printed -and $distinct -gt 3) "distinct colours=$distinct"
+      if (-not ($printed -and $distinct -gt 3)) {
+        # Fallback: plain screen capture of the rect.
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
+        $g.Dispose()
+      }
+      $shot = Join-Path $root 'docs\ui-exploration\build-window.png'
+      $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+      $bmp.Dispose()
+      "screenshot finestra: $shot"
+    }
     Stop-Process -Id $p.Id -Force
   }
 }
