@@ -1,0 +1,17 @@
+# Cindra PGO profile-use build - Windows x64, official, ThinLTO, phase 2.
+# Consumes out/pgo/profile.profdata collected by scripts/collect-pgo.ps1.
+is_debug = false
+is_component_build = false
+is_official_build = true
+use_thin_lto = true
+chrome_pgo_phase = 2
+pgo_data_path = "//out/pgo/profile.profdata"
+symbol_level = 1
+blink_symbol_level = 0
+target_cpu = "x64"
+target_os = "win"
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+enable_widevine = true
+dcheck_always_on = false
+is_cfi = false
