@@ -1,22 +1,26 @@
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index 71e68c9253..e898612758 100644
+index 71e68c9253..3ab7f15111 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
-@@ -130,6 +130,7 @@
+@@ -130,6 +130,8 @@
  #include "components/variations/service/variations_service.h"
  #include "components/variations/synthetic_trials_active_group_id_provider.h"
  #include "components/variations/variations_ids_provider.h"
 +#include "components/variations/variations_switches.h"
++#include "components/sync/base/command_line_switches.h"
  #include "content/public/browser/browser_thread.h"
  #include "content/public/browser/network_service_instance.h"
  #include "content/public/browser/network_service_util.h"
-@@ -1467,6 +1468,10 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1467,6 +1469,13 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
    // IsolateOrigins policy is taken care of through SiteIsolationPrefsObserver
    // (constructed and owned by BrowserProcessImpl).
  
 +  // Cindra: never fetch server-side variations seeds; use the local config.
 +  command_line->AppendSwitch(
 +      variations::switches::kDisableVariationsSeedFetch);
++
++  // Cindra: no account sync.
++  command_line->AppendSwitch(syncer::kDisableSync);
 +
    // We need to set the policy for data URLs since they can be created in
    // any process. The ChromeContentBrowserClient will take care of child
