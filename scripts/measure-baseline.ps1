@@ -1,17 +1,27 @@
-# Measures Cindra startup and idle RAM for the M2 baseline.
-# Usage: powershell -File scripts/measure-baseline.ps1 [-Runs 3] [-Tabs 10]
-param([int]$Runs = 3, [int]$Tabs = 10)
+# Measures startup and idle RAM for Cindra (default) or any Chromium-based browser.
+# Usage:
+#   powershell -File scripts/measure-baseline.ps1 [-Runs 3] [-Tabs 10] [-Exe <path>] [-Label name]
+param(
+  [int]$Runs = 3,
+  [int]$Tabs = 10,
+  [string]$Exe,
+  [string]$Label
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $root 'chromium\src\out\Dev\chrome.exe'
-$profile = 'E:\Tools\cindra-baseline-profile'
-if (-not (Test-Path $exe)) { throw "Missing $exe - build first." }
+if (-not $Exe) { $Exe = Join-Path $root 'chromium\src\out\Dev\chrome.exe' }
+if (-not $Label) { $Label = if ($Exe -like "*$root*") { 'cindra' } else { 'chrome' } }
+$profile = Join-Path 'E:\Tools' "measure-profile-$Label"
+if (-not (Test-Path $Exe)) { throw "Missing $Exe - build first." }
+$exeDir = Split-Path -Parent $Exe
 
 $urls = @('about:blank') * $Tabs
 $results = @()
 for ($i = 0; $i -lt $Runs; $i++) {
+  $procs = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$exeDir*" }
+  if ($procs) { throw "Close the running $Label instance first (or its processes)." }
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  $p = Start-Process $exe -ArgumentList (@("--user-data-dir=$profile", '--no-first-run', '--no-default-browser-check') + $urls) -PassThru
+  $p = Start-Process $Exe -ArgumentList (@("--user-data-dir=$profile", '--no-first-run', '--no-default-browser-check') + $urls) -PassThru
   $handle = [IntPtr]::Zero
   while ($sw.Elapsed.TotalSeconds -lt 90) {
     $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
@@ -20,19 +30,18 @@ for ($i = 0; $i -lt $Runs; $i++) {
   }
   $sw.Stop()
   Start-Sleep -Seconds 6
-  $procs = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$root*" }
+  $list = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$exeDir*" }
   $ram = 0
-  foreach ($c in $procs) { $gp = Get-Process -Id $c.ProcessId -ErrorAction SilentlyContinue; if ($gp) { $ram += $gp.WorkingSet64 } }
+  foreach ($c in $list) { $gp = Get-Process -Id $c.ProcessId -ErrorAction SilentlyContinue; if ($gp) { $ram += $gp.WorkingSet64 } }
   $results += [pscustomobject]@{
+    Browser = $Label
     Run = $i + 1
     StartupMs = [math]::Round($sw.Elapsed.TotalMilliseconds)
     IdleRamMB = [math]::Round($ram / 1MB)
-    Processes = ($procs | Measure-Object).Count
+    Processes = ($list | Measure-Object).Count
   }
   Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 3
 }
 $results | Format-Table -AutoSize
-$avgStart = [math]::Round(($results | Measure-Object StartupMs -Average).Average)
-$avgRam = [math]::Round(($results | Measure-Object IdleRamMB -Average).Average)
-"AVG startup ${avgStart} ms, ${avgRam} MB with $Tabs tabs"
+"AVG $Label startup $([math]::Round(($results | Measure-Object StartupMs -Average).Average)) ms, $([math]::Round(($results | Measure-Object IdleRamMB -Average).Average)) MB with $Tabs tabs"

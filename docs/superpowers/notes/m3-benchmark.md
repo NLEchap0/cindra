@@ -1,0 +1,39 @@
+# M3 benchmark - first Cindra vs Chrome comparison
+
+Measured 2026-12-19 on this laptop (Ryzen 5 7430U, 31 GB RAM), Windows 11.
+Harness: `scripts/measure-baseline.ps1` (startup = launch to main window handle;
+RAM = sum of working sets of the browser processes after 6 s idle).
+Tabs: 10 x `about:blank`. Runs: 2 per browser - variance is high, treat as a
+first signal, not a verdict.
+
+| Browser | Startup avg (ms) | Idle RAM avg (MB) | Processes |
+|---------|------------------|-------------------|-----------|
+| Cindra (M2 exit) | 484 | 1100 | 19-22 |
+| Chrome (stable) | 556 | 994 | 21-22 |
+
+Honest reading:
+- Startup is comparable (Cindra slightly faster, within noise).
+- Cindra uses ~10% MORE RAM than Chrome in this test - the -30% goal is not
+  met yet. This is the useful finding of the first benchmark.
+
+## What was tried after that comparison
+
+Memory Saver was disabled by default in the build (`kMemorySaverModeState =
+kDisabled` in `components/performance_manager/user_tuning/prefs.cc`), while
+Chrome enables it. Patch `0010-enable-memory-saver` flips the default to
+`kEnabled`. Re-measured Cindra: 746 ms / 1124 MB - no visible change with 10
+blank tabs, because Memory Saver only discards tabs that have been inactive
+for minutes, and blank tabs are tiny. Kept because it matches Chrome's default
+and helps with many real tabs; the effect must be measured with real pages.
+
+## Caveats
+
+- `about:blank` measures browser + per-tab overhead without page content.
+- Working-set sums double-count shared pages; use only for relative comparison.
+- 2 runs per browser: startup variance across runs was 386-1002 ms.
+
+## Next M3 steps
+
+- Real page set (news, video, a heavy web app), 10/20/50 tabs.
+- More runs and medians.
+- Then review process-model and discarding settings against the numbers.
