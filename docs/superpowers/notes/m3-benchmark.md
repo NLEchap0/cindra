@@ -56,3 +56,20 @@ order of suspicion:
 2. No PGO/LTO in this dev build (M4) - code size differs from official Chrome.
 3. Chrome receives server-tuned memory features via field trials; Cindra has
    them frozen (by design). Some may be worth enabling locally.
+
+### Follow-up: per-process breakdown (same URLs, 30 s wait)
+
+| Type | Cindra | Chrome |
+|------|--------|--------|
+| renderer | 15 proc, 1698 MB | 16 proc, 1669 MB |
+| browser | 203 MB | 184 MB |
+| gpu-process | 153 MB | 145 MB |
+| utility | 151 MB | 129 MB |
+| crashpad | 10 MB | 10 MB |
+| **total** | **~2215 MB** | **~2137 MB** |
+
+Correction: the +55% figure was NOT reproducible. This run puts Cindra at about
++4% over Chrome, and renderers dominate both. The first real-page numbers were
+noise (Chrome likely had background tabs frozen/lazily loaded at capture time).
+Conclusion so far: Cindra and Chrome are comparable on RAM with these pages;
+more runs with a fixed settle time are needed before quoting any delta.
