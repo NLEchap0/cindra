@@ -1,0 +1,30 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{ps1,psm1}]
+indent_style = space
+indent_size = 2
+
+[*.{py}]
+indent_style = space
+indent_size = 4
+
+[*.{js,ts,json,html,css,md,gn,gni}]
+indent_style = space
+indent_size = 2
+
+[*.patch]
+# Patch files are byte-exact; never normalize them.
+insert_final_newline = false
+trim_trailing_whitespace = false
+
+[*.{ico,png,woff2}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

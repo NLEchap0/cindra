@@ -23,7 +23,7 @@ _state = {'t': None, 'n': 0, 'rate': 0.0}
 
 
 def newest_log():
-    logs = glob.glob(os.path.join(ROOT, 'build-chrome*.log'))
+    logs = glob.glob(os.path.join(ROOT, 'build-*.log'))
     if not logs:
         return None
     return max(logs, key=os.path.getmtime)
