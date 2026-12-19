@@ -26,11 +26,16 @@ foreach ($s in $sizes) {
   $path.AddArc($s - $d, $s - $d, $d, $d, 0, 90)
   $path.AddArc(0, $s - $d, $d, $d, 90, 90)
   $path.CloseFigure()
-  $g.FillPath([System.Drawing.SolidBrush]::new($ground), $path)
+  $groundBrush = [System.Drawing.SolidBrush]::new($ground)
+  $g.FillPath($groundBrush, $path)
+  $groundBrush.Dispose()
 
   if ($s -ge 32) {
-    $g.DrawPath([System.Drawing.Pen]::new($line, [Math]::Max(1, $s / 64)), $path)
+    $linePen = [System.Drawing.Pen]::new($line, [Math]::Max(1, $s / 64))
+    $g.DrawPath($linePen, $path)
+    $linePen.Dispose()
   }
+  $path.Dispose()
 
   # warm halo
   $halo = $s * 24 / 64
@@ -41,6 +46,8 @@ foreach ($s in $sizes) {
   $pgb.CenterColor = [System.Drawing.Color]::FromArgb(70, $emberB)
   $pgb.SurroundColors = [System.Drawing.Color[]]@([System.Drawing.Color]::Transparent)
   $g.FillPath($pgb, $haloPath)
+  $pgb.Dispose()
+  $haloPath.Dispose()
 
   # open C ring
   $penW = [Math]::Max(1, $s * 5 / 64)
@@ -50,17 +57,20 @@ foreach ($s in $sizes) {
   $rr = $s * 13 / 64
   $ringRect = [System.Drawing.RectangleF]::new(($s / 2) - $rr, ($s / 2) - $rr, 2 * $rr, 2 * $rr)
   $g.DrawArc($pen, $ringRect, 46.5, 264.3)
+  $pen.Dispose()
 
   # ember core
   $dot = [Math]::Max(1.5, $s * 8 / 64)
   $dotRect = [System.Drawing.RectangleF]::new(($s - $dot) / 2, ($s - $dot) / 2, $dot, $dot)
   $lgb = [System.Drawing.Drawing2D.LinearGradientBrush]::new($dotRect, $emberA, $emberB, 45)
   $g.FillEllipse($lgb, $dotRect)
+  $lgb.Dispose()
 
   $g.Dispose()
   $ms = [System.IO.MemoryStream]::new()
   $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
   $pngs += , $ms.ToArray()
+  $ms.Dispose()
   $bmp.Dispose()
 }
 
@@ -81,4 +91,4 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 }
 foreach ($png in $pngs) { $bw.Write($png) }
 $bw.Dispose(); $fs.Dispose()
-"Scritto $out ($((Get-Item $out).Length) bytes, $($sizes -join '/') px)"
+Write-Host "Wrote $out ($((Get-Item $out).Length) bytes, $($sizes -join '/') px)"

@@ -19,6 +19,9 @@ if (-not (Test-Path $pngDir)) {
 }
 
 $bytes = [System.IO.File]::ReadAllBytes($icoPath)
+if ($bytes.Length -lt 6) {
+    throw "Truncated .ico file: $icoPath"
+}
 
 # ICONDIR: reserved (2), type (2, 1 = icon), count (2)
 $reserved = [BitConverter]::ToUInt16($bytes, 0)
@@ -26,6 +29,9 @@ $type     = [BitConverter]::ToUInt16($bytes, 2)
 $count    = [BitConverter]::ToUInt16($bytes, 4)
 if ($reserved -ne 0 -or $type -ne 1) {
     throw "Not a valid .ico file: $icoPath"
+}
+if ($bytes.Length -lt (6 + 16 * $count)) {
+    throw "Truncated .ico directory: $icoPath"
 }
 
 # ICONDIRENTRY is 16 bytes each, starting at offset 6
@@ -37,6 +43,9 @@ for ($i = 0; $i -lt $count; $i++) {
     $size   = [BitConverter]::ToUInt32($bytes, $o + 8)
     $offset = [BitConverter]::ToUInt32($bytes, $o + 12)
 
+    if ($size -lt $pngSignature.Length -or ([long]$offset + [long]$size) -gt $bytes.Length) {
+        throw "Entry $i ($w x $h) points past the end of $icoPath."
+    }
     $data = New-Object byte[] $size
     [Array]::Copy($bytes, [int]$offset, $data, 0, [int]$size)
 
