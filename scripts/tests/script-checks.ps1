@@ -92,5 +92,27 @@ try {
   Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+"== 8. apply-branding-icons.ps1 in a temp checkout =="
+$tmp = Join-Path $env:TEMP ("cindra-icons-test-" + [guid]::NewGuid().ToString('N'))
+try {
+  foreach ($d in 'chrome\app\theme\chromium\win\tiles', 'chrome\app\theme\chromium',
+                 'chrome\app\theme\default_100_percent\chromium', 'chrome\installer\mini_installer') {
+    New-Item -ItemType Directory -Force (Join-Path $tmp $d) | Out-Null
+  }
+  $r = Invoke-PsFile (Join-Path $root 'scripts\apply-branding-icons.ps1') @('-SrcRoot', $tmp)
+  $expected = @(
+    'chrome\app\theme\chromium\win\tiles\Logo.png',
+    'chrome\app\theme\chromium\win\tiles\SmallLogo.png',
+    'chrome\app\theme\chromium\product_logo_48.png',
+    'chrome\app\theme\default_100_percent\chromium\product_logo_16.png',
+    'chrome\app\theme\default_100_percent\chromium\product_logo_32.png',
+    'chrome\installer\mini_installer\mini_installer.ico'
+  )
+  $all = @($expected | Where-Object { (Test-Path (Join-Path $tmp $_)) -and (Get-Item (Join-Path $tmp $_)).Length -gt 0 })
+  Check 'apply-branding-icons writes all icons' ($r.Exit -eq 0 -and $all.Count -eq $expected.Count) "$($all.Count)/$($expected.Count)"
+} finally {
+  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 "== summary: $pass pass, $fail fail =="
 if ($fail -gt 0) { exit 1 }
