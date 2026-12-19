@@ -1,0 +1,30 @@
+# M2 baseline (before stripping and tuning)
+
+Measured on the M1 build (`chrome.exe` 162.0.8223.0, Cindra branding), 2026-12-19.
+
+Command:
+
+    powershell -File scripts/measure-baseline.ps1 -Runs 3 -Tabs 10
+
+| Run | Startup (ms) | Idle RAM, 10 tabs (MB) | Processes |
+|-----|--------------|------------------------|-----------|
+| 1   | 543          | 1105                   | 22        |
+| 2   | 474          | 1101                   | 20        |
+| 3   | 467          | 1085                   | 19        |
+| **avg** | **495**  | **1097**               | -         |
+
+Notes:
+- Tabs are `about:blank`: this measures browser + per-tab overhead without
+  network or page content. A real page set arrives with the M3 harness.
+- Idle RAM sums each process's working set, so shared pages are counted more
+  than once. Use it for relative comparisons only (same method before/after).
+- Startup is time from process launch to the main window handle.
+
+## First M2 changes applied after this baseline
+
+- `chrome/browser/background/extensions/background_mode_manager.cc`: the
+  background-mode pref default is now `false` (was `true`).
+- `chrome/browser/preloading/preloading_features.cc`: `kPrewarm` is now
+  `FEATURE_DISABLED_BY_DEFAULT` (was enabled).
+
+Re-measure with the same command after the build.
