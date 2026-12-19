@@ -266,6 +266,62 @@ reproducible.
 - **Field-trial parity**: Chrome receives server-side feature config; Cindra
   freezes defaults. Explicitly set the features that help (Memory Saver,
   BFCache controls, etc.) as local defaults instead of relying on server seeds.
+- **V8 build flags**: keep the security/smoothness defaults - pointer
+  compression (`v8_enable_pointer_compression` derived true), sandbox, static
+  roots, Maglev, Sparkplug, WebAssembly, i18n, external startup data. Do not
+  use lite mode. One free bonus of phase 2: `v8_enable_builtins_optimization`
+  resolves to true when `chrome_pgo_phase == 2` (`v8/gni/v8.gni:377-379`); it
+  uses V8 profiles if present and fails silently (no optimisation) otherwise.
+
+#### Concrete candidates from the checkout recon (exact defaults, 2026-12-20)
+
+Ordered by value/risk; all are patch-sized default flips. Measure each with the
+harness from 3.1, one batch at a time.
+
+| # | Change (current default -> candidate) | Location | Risk |
+|---|---|---|---|
+| 1 | Lazy profile keyed services: disabled -> enabled (avoids eager construction of many profile services at startup, including Optimization Guide) | `chrome/common/chrome_features.cc:1391` (`kLazyKeyedServiceInstantiation`) | Low-medium; test extensions, autofill, passwords, Safe Browsing |
+| 2 | Defer session-storage scavenging: disabled -> enabled (defers cleanup I/O ~1 min) | `content/public/common/content_features.cc:233-234` | Very low |
+| 3 | Restored-tab loading tuning: off (4/20 tabs, 150 MB reserve) -> enabled, min 2 / max 4-6, reserve 512 MB, max age 7 d; enable deferral during visible page loads | `chrome/browser/performance_manager/policies/policy_features.cc:142-180` | Low; big RAM/startup win with many restored tabs |
+| 4 | Memory Saver: Medium (4 h / 15 revisits) -> Aggressive (2 h / 15) and/or shorter times in policy (e.g. 2 h / 1 h / 30 min, revisits 5); optional `kMemorySaverMemoryCoordinatorPolicy` | `components/performance_manager/user_tuning/prefs.cc:47-49`; `chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc:244-266`; `components/performance_manager/features.cc:164-165` | Low-medium; test forms/extension tabs |
+| 5 | Preloaded top-chrome WebUI: enabled -> disabled (removes an extra WebUI renderer after first paint; Tab Search/organizer first open slower) | `chrome/browser/ui/ui_features.cc:319` (`kPreloadTopChromeWebUI`) | Low |
+| 6 | Process-per-site reuse: `kProcessPerSiteForDSE` enabled -> disabled (reuse applies to all sites, same-site only, site isolation preserved); threshold 2 -> 4; total limit 2 GiB -> 1 GiB | `chrome/common/chrome_features.cc:1798-1804`; `content/public/common/content_features.cc:1093-1095,1112-1114` | Medium; test DevTools/localhost/extensions |
+| 7 | BFCache: 6 entries / 600 s TTL -> 3-4 entries, optional `kBackForwardCacheSizeOnMemoryPressure` with 2, TTL 300 s | `content/browser/back_forward_cache/back_forward_cache_impl.cc:81-95,139` | Low-medium; back/forward less often instant |
+| 8 | Blink strong memory cache: enabled, 200 MB total / 100 MB per resource -> 32 MB / 8 MB or disabled | `third_party/blink/common/features.cc:1567-1596` | Medium; more resource re-decoding |
+| 9 | Spare renderer: kept at all times and respawned immediately -> enable `kKillSpareRenderOnMemoryPressure`, optionally 5 s delay for all URLs; max-RAM option disable `kSpareRendererForSitePerProcess` (slower first new-tab renderer) | `content/browser/renderer_host/spare_render_process_host_manager_impl.cc:36-37`; `chrome/browser/chrome_content_browser_client.cc:6170-6180`; `content/public/common/content_features.cc:1274-1277` | Low-medium |
+| 10 | Deferred startup layout: disabled -> enabled | `chrome/browser/ui/ui_features.cc:655-656` (`kDeferLayoutDuringBrowserStartup`) | Low; check first-window sizing |
+
+Other low/medium-risk extras:
+- Component updater: default initial delay is already 1 min; raise with
+  `--component-updater=initial-delay=300` appended in
+  `chrome/browser/chrome_browser_main.cc`, and enable
+  `kDeferComponentUpdatesDuringPageLoad` (`components/component_updater/component_updater_service.cc:91-102`).
+  Never pass `--disable-component-update` (breaks CRLSet/security data/Widevine).
+- Network prediction: `net.network_prediction_options` default is standard
+  preloading (`chrome/browser/preloading/preloading_prefs.cc:15-21`). Disabling
+  it (`kDisabled`) fits the spec's "prerender/prefetch off by default,
+  configurable"; tradeoff is slower perceived navigations. Also review search
+  prefetch (`chrome/browser/preloading/prefetch/search_prefetch/field_trial_settings.cc:45-46,96`)
+  and the remaining prerender triggers (`chrome/browser/browser_features.cc:101`
+  `kNewTabPageTriggerForPrerender2`; `:27-28` bookmark trigger).
+- Extension updater: `ExtensionUpdater::Start()` checks soon after startup
+  (`chrome/browser/extensions/updater/extension_updater.cc:210-226,268-281`);
+  delaying only the initial check (30-60 s) is low risk; external-provider scan
+  at `chrome/browser/extensions/extension_service.cc:410-412` could be
+  postponed carefully.
+- `kDeferExtensionServiceWorkerStartup` is disabled and its deferral hook
+  (`ArmServiceWorkerStartupDeferral`) has no non-test caller: enabling it
+  alone is a no-op, wiring it is medium/high extension-compat risk.
+- Windows-specific feature check: `kGpuInitOptimization` disabled
+  (`gpu/config/gpu_finch_features.cc:275`) and
+  `kUseCompositorClockVSyncInterval` disabled on Windows - only as measured
+  experiments, not defaults to flip blindly.
+
+Do **not** touch: site isolation (`kSitePerProcess`, `kSiteIsolationForCrossOriginOpenerPolicy`,
+origin isolation, `kIsolateSandboxedIframes`), sandbox/V8 sandbox, Safe
+Browsing, `kIntensiveWakeUpThrottling`, `kUseEcoQoSForBackgroundProcess`,
+native window occlusion, GPU raster/Graphite/VSync defaults, or
+`kInfiniteTabsFreezing`/`kStopInBackground` (timer/extension regressions).
 
 ### 3.4 Compatibility and stability risks in the current patch series
 
