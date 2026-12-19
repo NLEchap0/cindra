@@ -1,0 +1,8 @@
+
+Browser Run StartupMs IdleRamMB Processes
+------- --- --------- --------- ---------
+chrome    1       402      1322        20
+chrome    2       428      1743        23
+
+
+AVG chrome startup 415 ms, 1532 MB with 10 tabs
