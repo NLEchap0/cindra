@@ -43,3 +43,13 @@ runs) dominates the signal. The two changes are kept for their intent
 (background mode off, no prewarm) and are exported as patches 0006 and 0007.
 A meaningful M2/M3 comparison needs more runs and real pages, not about:blank.
 
+
+## M2 exit measurement (after 0006-0009)
+
+| Run | Startup (ms) | Idle RAM (MB) | Processes |
+|-----|--------------|---------------|-----------|
+| 1 | 473 | 1083 | 19 |
+| 2 | 440 | 1154 | 23 |
+| avg | 456 | 1118 | - |
+
+UI audit at exit: 23/23 pass. Startup improved slightly (495 -> 456 ms avg, within noise); RAM unchanged within noise. Extension/DevTools checklist sections requiring manual Web Store interaction are left for a human run.
