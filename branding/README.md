@@ -22,6 +22,14 @@ Visual identity direction: **Lava** - warm dark, ember accent, premium and calm.
 
 - `cindra-app-icon.svg` - app icon concept: an open "C" ring with an ember at its core.
 - `cindra-wordmark.svg` - wordmark lockup on the dark ground.
+- `cindra.ico` - multi-size Windows icon (16, 24, 32, 48, 64, 128, 256 px).
+- `favicon.ico` - 16/24/32/48 px favicon built from `cindra.ico`.
+- `png/cindra-<size>.png` - PNG exports used for tiles and web assets.
+- `fonts/InstrumentSans-var.woff2`, `fonts/JetBrainsMono-var.woff2` - bundled
+  OFL fonts (licence texts next to them); `chrome://` pages must not fetch
+  fonts from the network.
+- `make-icon.ps1` - regenerates `cindra.ico` from the Lava mark using GDI+.
+- `export-assets.ps1` - exports the PNG frames and builds `favicon.ico`.
 
 ## Rules of thumb
 

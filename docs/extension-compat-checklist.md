@@ -1,4 +1,4 @@
-# Cindra Extension and DevTools Compatibility Checklist
+﻿# Cindra Extension and DevTools Compatibility Checklist
 
 Run this checklist on every milestone build (M1 onward) before a build is marked as
 "compatible". Its purpose is to prove that Chrome compatibility has not regressed.
@@ -13,8 +13,10 @@ must be logged as a known regression, not silently accepted.
 ## 0. Test setup
 
 - Machine: Windows 11 x64, the reference box (Ryzen 5 7430U, 31 GB RAM).
-- Build under test: `cindra.exe` from the milestone build. Record the build ID,
-  Chromium base version, and the commit hash of this repo.
+- Build under test: `chrome.exe` from the Cindra milestone build (the
+  executable name is kept as `chrome.exe` for compatibility; the spec still
+  mentions `cindra.exe`). Record the build ID, Chromium base version, and the
+  commit hash of this repo.
 - Baseline: the same profile and the same steps run on stable Chrome on the same
   machine. Chrome is the reference for "expected behaviour".
 - Use a fresh profile for sections 1 to 3. Use a populated Chrome profile (a copy
@@ -31,9 +33,9 @@ must be logged as a known regression, not silently accepted.
 | ID    | Step                                                                                              | Pass condition                                                                                 |
 |-------|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | EXT-1 | Open the Web Store detail page of each test extension (section 1.3) and click "Add to Cindra".    | Install dialog shows the correct name, icon and permission list. No "unsupported browser" message. |
-| EXT-2 | Accept the install.                                                                               | Extension appears at `cindra://extensions` (or the equivalent page) enabled, with no error badge. |
+| EXT-2 | Accept the install.                                                                               | Extension appears at `chrome://extensions` (or the equivalent page) enabled, with no error badge. |
 | EXT-3 | Restart Cindra fully (exit from the tray too).                                                    | Extension is still installed and enabled after restart.                                        |
-| EXT-4 | Update one installed extension. Force the check with "Update" on `cindra://extensions`, or use an older version copy.  | Version number increases, the extension keeps its ID, and its storage data is still present afterwards. |
+| EXT-4 | Update one installed extension. Force the check with "Update" on `chrome://extensions`, or use an older version copy.  | Version number increases, the extension keeps its ID, and its storage data is still present afterwards. |
 | EXT-5 | Disable the extension, then enable it again.                                                      | After disable: no toolbar icon, no content script runs on a matching page (check in DevTools). After enable: all behaviour in 1.2 returns without a restart. |
 | EXT-6 | Remove the extension and reinstall it.                                                            | Clean install works. Removal asks for confirmation and clears the extension's storage.         |
 | EXT-7 | Turn on "Allow in Incognito" for one extension and open an incognito window.                      | Extension works in incognito only when allowed. Off by default, same as Chrome.                |
@@ -43,7 +45,7 @@ must be logged as a known regression, not silently accepted.
 
 For each extension, verify every item that applies to it:
 
-- **SW**: the service worker starts. In `cindra://extensions`, the "service worker" link
+- **SW**: the service worker starts. In `chrome://extensions`, the "service worker" link
   opens DevTools attached to it, with no uncaught error at startup. After 30 s idle
   the worker stops, and it wakes again when an event fires (click the toolbar icon or
   open a matching page).
@@ -192,7 +194,7 @@ a React or plain JS interaction.
 - DT-9 Extension DevTools: an extension's DevTools panel (React DevTools, 1.3 item 4)
   appears in the DevTools tab strip.
 - DT-10 Settings: DevTools settings (`F1`) save and survive a restart.
-- DT-11 Service worker DevTools: from `cindra://extensions`, the service worker link
+- DT-11 Service worker DevTools: from `chrome://extensions`, the service worker link
   opens DevTools on the worker and the Console receives its logs.
 - DT-12 Remote debugging: starting Cindra with `--remote-debugging-port=9222` serves
   `http://127.0.0.1:9222/json/version`. Open `chrome://inspect` on the same build and
@@ -206,7 +208,7 @@ Use a test Chrome profile with known data: at least 20 bookmarks in 2 folders, 3
 history entries, and 3 saved passwords for a test site. Record the counts before
 migration.
 
-- PM-1: `cindra://settings` (Import data) offers "Google Chrome" when Chrome is
+- PM-1: `chrome://settings` (Import data) offers "Google Chrome" when Chrome is
   installed. The source list matches the profile data that exists.
 - PM-2: Import bookmarks only. Count after import equals the source count, folder
   structure is preserved, and no duplicate entries are created.
@@ -300,7 +302,7 @@ traces and heap snapshots in the shared test store and link them in the table.
   if the page is logged in.
 - **Performance trace**: Export the `.json` trace from the Performance panel. Name
   `DT-7-trace-<page>.json`.
-- **Extension state**: Screenshot of `cindra://extensions` with the version numbers
+- **Extension state**: Screenshot of `chrome://extensions` with the version numbers
   visible, plus the output of the minimal test extension's logs.
 - **Native messaging**: Save the host's stdout/stdin log and the registry key export
   (`reg export` of the key only), named `NM-<n>-registry.reg`.
