@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { createServer as createHttpServer } from 'node:http';
-import { mkdtempSync, mkdirSync, rmSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -227,6 +227,10 @@ async function main() {
     process.exit(2);
   }
   const profileDir = mkdtempSync(join(tmpdir(), 'cindra-compat-'));
+  // Chromium writes indexed DNR rulesets into the loaded extension directory;
+  // load a throwaway copy so the tracked tests/ folder stays clean.
+  const extensionCopy = mkdtempSync(join(tmpdir(), 'cindra-compat-ext-'));
+  cpSync(EXTENSION, extensionCopy, { recursive: true });
   const { server, port: httpPort } = await createTestServer();
   const results = [];
   const check = (id, name, ok, detail = '') => {
@@ -237,7 +241,7 @@ async function main() {
   let cdp = null;
   try {
     const debugPort = await freePort();
-    child = await launchBrowser(args.exe, profileDir, debugPort, EXTENSION);
+    child = await launchBrowser(args.exe, profileDir, debugPort, extensionCopy);
     const connected = await connectBrowser(debugPort, child);
     cdp = connected.cdp;
     check('DT-12', 'remote debugging JSON served', Boolean(connected.version.Browser),
@@ -317,7 +321,7 @@ async function main() {
     cdp = null;
 
     // Restart the browser on the same profile: storage and extension must persist.
-    child = await launchBrowser(args.exe, profileDir, debugPort, EXTENSION);
+    child = await launchBrowser(args.exe, profileDir, debugPort, extensionCopy);
     const connected2 = await connectBrowser(debugPort, child);
     cdp = connected2.cdp;
     const worker2 = await findExtensionWorker(cdp);
@@ -332,6 +336,7 @@ async function main() {
     if (cdp) { try { await closeBrowser(cdp, child); } catch { /* ignore */ } }
   } finally {
     server.close();
+    try { rmSync(extensionCopy, { recursive: true, force: true }); } catch { /* ignore */ }
     if (!args.keepProfile) {
       try { rmSync(profileDir, { recursive: true, force: true }); } catch { /* ignore */ }
     } else {
