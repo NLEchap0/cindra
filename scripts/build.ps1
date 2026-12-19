@@ -1,4 +1,4 @@
-param([string]$Config = 'Dev')
+param([ValidateSet('Dev', 'Release', 'PgoGen', 'PgoUse')][string]$Config = 'Dev')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root 'chromium\src'

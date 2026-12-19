@@ -76,6 +76,8 @@ try {
     throw "No changes found in: $($Files -join ', ')"
   }
 
+  # Write the new patch before removing older files with the same number so a
+  # failed move never loses the existing patch.
   Move-Item -LiteralPath $tmp -Destination $target -Force
   if ($PSBoundParameters.ContainsKey('Number')) {
     Get-ChildItem -Path $patchDir -Filter "$prefix-*.patch" -File |

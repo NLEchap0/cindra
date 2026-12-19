@@ -1,0 +1,79 @@
+# Verification suite for repo scripts (quality standard: every script has a
+# verification command). Safe to run at any time: it never builds and never
+# modifies tracked files.
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/script-checks.ps1
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$pass = 0
+$fail = 0
+function Check([string]$name, [bool]$ok, [string]$detail = '') {
+  if ($ok) { $script:pass++; "PASS  $name $detail" }
+  else { $script:fail++; "FAIL  $name $detail" }
+}
+function Invoke-PsFile([string]$file, [string[]]$arguments = @()) {
+  # PS 5.1 turns redirected native stderr into a terminating error under Stop;
+  # scope the preference to the call so failing scripts are test results.
+  $eap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $file @arguments 2>&1 | Out-String
+  $code = $LASTEXITCODE
+  $ErrorActionPreference = $eap
+  return [pscustomobject]@{ Exit = $code; Output = $out }
+}
+
+"== 1. PowerShell syntax =="
+foreach ($file in Get-ChildItem (Join-Path $root 'scripts'), (Join-Path $root 'branding') -Recurse -Filter '*.ps1' -File) {
+  if ($file.FullName -like '*\scripts\tests\*') { continue }
+  $tokens = $null
+  $errors = $null
+  [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+  Check "syntax $($file.Name)" ($errors.Count -eq 0) $(if ($errors.Count -gt 0) { $errors[0].Message } else { '' })
+}
+
+"== 2. patch series reverse-applies cleanly =="
+$patchDir = Join-Path $root 'src\patches'
+$patches = @(Get-ChildItem $patchDir -Filter '*.patch' -File | Sort-Object Name)
+$src = Join-Path $root 'chromium\src'
+if (Test-Path -LiteralPath (Join-Path $src '.git')) {
+  $allReverse = $true
+  foreach ($p in $patches) {
+    & git -C $src apply --check --reverse $p.FullName 2>$null
+    if ($LASTEXITCODE -ne 0) { $allReverse = $false; "  reverse check failed: $($p.Name)" }
+  }
+  Check "all $($patches.Count) patches reverse-apply" $allReverse
+  if ($allReverse) {
+    $r = Invoke-PsFile (Join-Path $root 'scripts\apply-patches.ps1')
+    Check 'apply-patches.ps1 idempotent skip' ($r.Exit -eq 0 -and $r.Output -match '0 applied, 10 already applied')
+  }
+} else {
+  'SKIP  chromium checkout not present'
+}
+
+"== 3. build.ps1 rejects invalid -Config =="
+$r = Invoke-PsFile (Join-Path $root 'scripts\build.ps1') @('-Config', 'Bogus')
+Check 'build.ps1 ValidateSet' ($r.Exit -ne 0 -and $r.Output -match "Config")
+
+"== 4. ui-audit.ps1 offline checks =="
+$r = Invoke-PsFile (Join-Path $root 'scripts\ui-audit.ps1') @('-SkipBrowser')
+Check 'ui-audit assets + contrast' ($r.Exit -eq 0 -and $r.Output -match 'summary: \d+ pass, 0 fail')
+
+"== 5. progress-dashboard.py snapshot =="
+$dashboard = Join-Path $root 'scripts\progress-dashboard.py'
+$json = & python $dashboard --once 2>&1 | Out-String
+try {
+  $snap = $json | ConvertFrom-Json
+  Check 'dashboard json parses' ($null -ne $snap.ok) "ok=$($snap.ok)"
+} catch {
+  Check 'dashboard json parses' $false $_.Exception.Message
+}
+
+"== 6. branding/export-assets.ps1 deterministic =="
+$beforeFiles = @((Join-Path $root 'branding\favicon.ico')) + @(Get-ChildItem (Join-Path $root 'branding\png') -Filter '*.png' | ForEach-Object FullName)
+$hashBefore = @($beforeFiles | ForEach-Object { (Get-FileHash $_ -Algorithm SHA256).Hash })
+$r = Invoke-PsFile (Join-Path $root 'branding\export-assets.ps1')
+$hashAfter = @($beforeFiles | ForEach-Object { (Get-FileHash $_ -Algorithm SHA256).Hash })
+$same = ($hashBefore -join ',') -eq ($hashAfter -join ',')
+Check 'export-assets runs and output unchanged' ($r.Exit -eq 0 -and $same)
+
+"== summary: $pass pass, $fail fail =="
+if ($fail -gt 0) { exit 1 }
