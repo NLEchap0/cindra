@@ -75,5 +75,22 @@ $hashAfter = @($beforeFiles | ForEach-Object { (Get-FileHash $_ -Algorithm SHA25
 $same = ($hashBefore -join ',') -eq ($hashAfter -join ',')
 Check 'export-assets runs and output unchanged' ($r.Exit -eq 0 -and $same)
 
+"== 7. branding-strings.py on a temp copy =="
+$tmp = Join-Path $env:TEMP ("cindra-brand-test-" + [guid]::NewGuid().ToString('N'))
+try {
+  New-Item -ItemType Directory -Force (Join-Path $tmp 'chrome\app\resources') | Out-Null
+  Copy-Item (Join-Path $root 'chromium\src\chrome\app\chromium_strings.grd') (Join-Path $tmp 'chrome\app\') -ErrorAction SilentlyContinue
+  Copy-Item (Join-Path $root 'chromium\src\chrome\app\settings_chromium_strings.grdp') (Join-Path $tmp 'chrome\app\') -ErrorAction SilentlyContinue
+  Copy-Item (Join-Path $root 'chromium\src\chrome\app\resources\chromium_strings_it.xtb') (Join-Path $tmp 'chrome\app\resources\') -ErrorAction SilentlyContinue
+  $script = Join-Path $root 'scripts\branding-strings.py'
+  $dry = & python $script --root $tmp 2>&1 | Out-String
+  $apply = & python $script --root $tmp --apply 2>&1 | Out-String
+  $again = & python $script --root $tmp 2>&1 | Out-String
+  $ok = ($dry -match 'would change') -and ($apply -match 'write') -and ($again -match 'total: 0 occurrence')
+  Check 'branding-strings dry/apply/idempotent' $ok
+} finally {
+  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 "== summary: $pass pass, $fail fail =="
 if ($fail -gt 0) { exit 1 }
