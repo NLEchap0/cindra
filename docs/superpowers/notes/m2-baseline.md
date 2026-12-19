@@ -28,3 +28,18 @@ Notes:
   `FEATURE_DISABLED_BY_DEFAULT` (was enabled).
 
 Re-measure with the same command after the build.
+
+## After the first tuning batch (0006, 0007)
+
+| Run | Startup (ms) | Idle RAM, 10 tabs (MB) | Processes |
+|-----|--------------|------------------------|-----------|
+| 1   | 921          | 1103                   | 21        |
+| 2   | 511          | 1091                   | 20        |
+| 3   | 726          | 1125                   | 21        |
+| **avg** | **719**  | **1106**               | -         |
+
+Honest reading: no measurable improvement; startup variance (467-921 ms across
+runs) dominates the signal. The two changes are kept for their intent
+(background mode off, no prewarm) and are exported as patches 0006 and 0007.
+A meaningful M2/M3 comparison needs more runs and real pages, not about:blank.
+

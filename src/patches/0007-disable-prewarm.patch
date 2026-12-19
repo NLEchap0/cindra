@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/preloading/preloading_features.cc b/chrome/browser/preloading/preloading_features.cc
+index 87a63fa3b7..fb3b1759f7 100644
+--- a/chrome/browser/preloading/preloading_features.cc
++++ b/chrome/browser/preloading/preloading_features.cc
+@@ -6,7 +6,7 @@
+ 
+ namespace features {
+ 
+-BASE_FEATURE(kPrewarm, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kPrewarm, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kPrewarmZeroSuggestTrigger, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kPrewarmPageLoadAndTabSwitchAfterPaintTrigger,
+              base::FEATURE_DISABLED_BY_DEFAULT);
