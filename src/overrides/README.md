@@ -23,3 +23,13 @@ with the CSS and JS files, so the NTP loads only from `chrome://newtab/`
 
 The page is installed in the checkout by copying these files and patching
 `BUILD.gn`; it is then exported with `scripts/export-patch.ps1`.
+
+## theme/
+
+- `cindra_color_mixer.h` / `cindra_color_mixer.cc` - the Lava palette applied
+  as the last `ui::ColorProvider` mixer (window frame, tab strip, toolbar,
+  omnibox, bookmark bar, menus, bubbles, dialogs, text fields, status colors).
+- Installed as `chrome/browser/ui/color/cindra_color_mixer.{h,cc}`, added to
+  `chrome/browser/ui/color/BUILD.gn`, and called from
+  `AddChromeColorMixers()` in `chrome/browser/ui/color/chrome_color_mixers.cc`
+  after `AddNativeChromeColorMixer`.
