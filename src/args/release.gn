@@ -1,0 +1,15 @@
+# Cindra release build - Windows x64, ThinLTO, official settings.
+is_debug = false
+is_component_build = false
+is_official_build = true
+use_thin_lto = true
+chrome_pgo_phase = 0
+symbol_level = 1
+blink_symbol_level = 0
+target_cpu = "x64"
+target_os = "win"
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+enable_widevine = true
+dcheck_always_on = false
+is_cfi = false
