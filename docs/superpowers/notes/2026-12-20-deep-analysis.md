@@ -415,6 +415,89 @@ native window occlusion, GPU raster/Graphite/VSync defaults, or
 | P2 | M5 scaffolding: LICENSE, mini_installer build, Cindra installer identity/icon, versioning, release checklist; prepare signing scripts (certificate blocked) | Final milestone path; licence/identity work does not need the certificate |
 | P2 | Repo hygiene pass: script review fixes, README, plans/ledger, LICENSE, Gitflow branches, untracked files, rebase cadence stable pin, pc195 build fix | Maintainability and truthful documentation |
 
+### 4.1 Optimisation changes found by this analysis (Blocco O)
+
+Every item is a small default flip or script change in the patch series. Rule:
+one wave at a time, measure with the harness from 3.1 before/after, keep only
+changes with a reproducible win (or a spec-required behaviour change).
+
+**O0 - build/codegen (needs the PgoUse build)**
+- O0.1 PGO phase 2 per 3.2 (single merged `profile.profdata`, trained on
+  startup + NTP + real pages + settings). Also unlocks
+  `v8_enable_builtins_optimization` (`v8/gni/v8.gni:377-379`).
+- O0.2 `symbol_level=0` in the final release args (faster link; no runtime
+  cost).
+- O0.3 GN-level stripping of unneeded features to shrink `chrome.dll` (fewer
+  cold-start page faults, lower RSS): evaluate `enable_compose=false`,
+  `enable_supervised_users=false`, optimisation-guide/screen-AI/translate
+  build flags; confirm each flag exists in this tree and the build + extension
+  checklist stay green.
+
+**O1 - low-risk startup wave**
+- O1.1 `kLazyKeyedServiceInstantiation` -> enabled (`chrome/common/chrome_features.cc:1391`).
+- O1.2 `kDeferSessionStorageScavengingOnStartup` -> enabled (`content/public/common/content_features.cc:233-234`).
+- O1.3 `kPreloadTopChromeWebUI` -> disabled (`chrome/browser/ui/ui_features.cc:319`).
+- O1.4 `kDeferLayoutDuringBrowserStartup` -> enabled (`chrome/browser/ui/ui_features.cc:655-656`).
+- O1.5 component updater: append `--component-updater=initial-delay=300` in
+  `chrome/browser/chrome_browser_main.cc`; enable
+  `kDeferComponentUpdatesDuringPageLoad` (`components/component_updater/component_updater_service.cc:91-102`).
+  Never disable component updates.
+- O1.6 delay only the initial extension update check 30-60 s
+  (`chrome/browser/extensions/updater/extension_updater.cc:210-226,268-281`).
+
+**O2 - memory / tab lifecycle wave (measure at 10/20/50 tabs)**
+- O2.1 Memory Saver: default aggressiveness Medium -> Aggressive / shorter
+  discard times (`components/performance_manager/user_tuning/prefs.cc:47-49`;
+  `chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc:244-266`);
+  optionally `kMemorySaverMemoryCoordinatorPolicy`
+  (`components/performance_manager/features.cc:164-165`).
+- O2.2 background tab loading policy: enable `kBackgroundTabLoadingPolicyTuning`
+  with min 2 / max 4-6 tabs, 512 MB free-memory reserve, 7-day max age; enable
+  `kDeferBackgroundTabLoadsWhileVisiblePageLoads`
+  (`chrome/browser/performance_manager/policies/policy_features.cc:142-180`).
+- O2.3 process-per-site reuse: disable `kProcessPerSiteForDSE`
+  (`chrome/common/chrome_features.cc:1798-1804`), raise main-frame threshold
+  2 -> 4, lower total memory limit 2 GiB -> 1 GiB
+  (`content/public/common/content_features.cc:1093-1095,1112-1114`); site
+  isolation untouched.
+- O2.4 BFCache: `cache_size` 6 -> 3-4, enable
+  `kBackForwardCacheSizeOnMemoryPressure` (size 2), TTL 600 -> 300 s
+  (`content/browser/back_forward_cache/back_forward_cache_impl.cc:81-95,139`).
+- O2.5 Blink strong memory cache: 200/100 MB -> 32/8 MB or disable
+  (`third_party/blink/common/features.cc:1567-1596`).
+- O2.6 spare renderer: enable `kKillSpareRenderOnMemoryPressure`
+  (`content/browser/renderer_host/spare_render_process_host_manager_impl.cc:36-37`),
+  5 s delay for all URLs (`chrome/browser/chrome_content_browser_client.cc:6170-6180`);
+  optional max-RAM experiment disabling `kSpareRendererForSitePerProcess`
+  (`content/public/common/content_features.cc:1274-1277`).
+- O2.7 optional: `kTrackEmptyRendererProcessesForReuse` false
+  (`content/public/common/content_features.cc:1316-1327`); subframe process
+  shutdown delay 10 s -> 2-3 s (`:1628-1638`).
+
+**O3 - preloading/prerender compliance wave (spec: off by default, configurable)**
+- O3.1 network prediction pref default -> `NetworkPredictionOptions::kDisabled`
+  (`chrome/browser/preloading/preloading_prefs.cc:15-21`) so standard
+  preloading/prefetch is off unless the user re-enables it.
+- O3.2 disable search prefetch / navigation prefetch
+  (`chrome/browser/preloading/prefetch/search_prefetch/field_trial_settings.cc:45-46,96`).
+- O3.3 disable remaining prerender triggers:
+  `kNewTabPageTriggerForPrerender2` (`chrome/browser/browser_features.cc:101`),
+  bookmark prerender trigger (`:27-28`), `kOmniboxDuiPrerendering`
+  (`chrome/browser/preloading/preloading_features.cc:59`),
+  `kPrerender2FallbackPrefetchSpecRules` and `kPrerender2ReuseHost`
+  (`content/public/common/content_features.cc:896-905`).
+
+**O4 - experiments only (not defaults to flip blind)**
+- `kGpuInitOptimization` (`gpu/config/gpu_finch_features.cc:275`) and
+  `kUseCompositorClockVSyncInterval` (Windows 11 24H2+) as measured GPU startup
+  experiments.
+
+**Never change** (security/compatibility/smoothness): site isolation,
+sandbox/V8 sandbox, Safe Browsing, `kIntensiveWakeUpThrottling`,
+`kUseEcoQoSForBackgroundProcess`, native window occlusion, GPU
+raster/Graphite/VSync defaults, `kInfiniteTabsFreezing`, `kStopInBackground`,
+`kDeferExtensionServiceWorkerStartup` wiring without timer/alarm tests.
+
 ## 5. Research references
 
 - Chromium PGO docs and GN: `docs/pgo.md`, `build/config/compiler/pgo/pgo.gni`,
