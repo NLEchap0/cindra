@@ -6,7 +6,8 @@ param(
   [int]$Tabs = 10,
   [string]$Exe,
   [string]$Label,
-  [string[]]$Urls
+  [string[]]$Urls,
+  [int]$SettleSeconds = 6
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -35,7 +36,7 @@ for ($i = 0; $i -lt $Runs; $i++) {
     Start-Sleep -Milliseconds 50
   }
   $sw.Stop()
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds $SettleSeconds
   $list = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$exeDir*" }
   $ram = 0
   foreach ($c in $list) { $gp = Get-Process -Id $c.ProcessId -ErrorAction SilentlyContinue; if ($gp) { $ram += $gp.WorkingSet64 } }

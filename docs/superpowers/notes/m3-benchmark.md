@@ -73,3 +73,15 @@ Correction: the +55% figure was NOT reproducible. This run puts Cindra at about
 noise (Chrome likely had background tabs frozen/lazily loaded at capture time).
 Conclusion so far: Cindra and Chrome are comparable on RAM with these pages;
 more runs with a fixed settle time are needed before quoting any delta.
+
+### Medians (3 runs each, 45 s settle, same URLs)
+
+| Browser | Startup avg (ms) | Idle RAM avg (MB) | Processes |
+|---------|------------------|-------------------|-----------|
+| Cindra  | 489 | 1934 | 19 |
+| Chrome  | 391 | 1801 | 19 |
+
+Stable numbers now (run-to-run spread is small). Cindra is ~7% heavier on RAM
+and ~25% slower to start than Chrome. The -30% RAM goal is far; the real levers
+left are M4 (ThinLTO + PGO, which official Chrome has and we do not) and
+discarding/process-model tuning.
