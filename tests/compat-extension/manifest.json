@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Cindra Compatibility Smoke",
+  "version": "1.0.0",
+  "description": "Local MV3 smoke test extension for Cindra compatibility checks.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "declarativeNetRequest",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "sw.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cindra compat"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "cindra_rules",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
+}
