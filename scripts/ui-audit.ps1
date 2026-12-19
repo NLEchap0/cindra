@@ -1,10 +1,18 @@
-# Cindra UI audit - automated graphical checks.
+# Cindra UI audit - automated checks that need no human eye.
 # Parts:
 #   A. Brand assets: PNG/ICO/SVG integrity and dimensions.
-#   B. Lava palette contrast (WCAG) for every token pair that is used as text.
-#   C. Built browser: launch chrome.exe, screenshot, sample pixels against the Lava palette.
-# Usage: powershell -File scripts/ui-audit.ps1 [-SkipBrowser]
-param([switch]$SkipBrowser)
+#   B. Lava palette contrast (WCAG) for every text/indicator pair in the tokens.
+#   C. Built browser smoke check: launch the browser, verify the window paints
+#      non-trivial content, optionally capture the window to the exploration
+#      screenshot (only with -SaveScreenshot; never overwrites tracked files by
+#      default). The default executable is out/Release/chrome.exe when present,
+#      otherwise out/Dev/chrome.exe; pass -Exe to choose another build.
+# Usage: powershell -File scripts/ui-audit.ps1 [-SkipBrowser] [-Exe <path>] [-SaveScreenshot]
+param(
+  [switch]$SkipBrowser,
+  [string]$Exe,
+  [switch]$SaveScreenshot
+)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -58,17 +66,30 @@ function Ratio([string]$fg, [string]$bg) {
   if ($a -lt $b) { $t = $a; $a = $b; $b = $t }
   return [Math]::Round(($a + 0.05) / ($b + 0.05), 2)
 }
-$ground = '#16120F'; $panel = '#201A16'
+function Blend([string]$fg, [double]$alpha, [string]$bg) {
+  $fh = $fg.TrimStart('#'); $bh = $bg.TrimStart('#')
+  $parts = 0, 2, 4 | ForEach-Object {
+    $f = [Convert]::ToInt32($fh.Substring($_, 2), 16)
+    $b = [Convert]::ToInt32($bh.Substring($_, 2), 16)
+    '{0:X2}' -f [int][Math]::Round($alpha * $f + (1 - $alpha) * $b)
+  }
+  return '#' + ($parts -join '')
+}
+$ground = '#16120F'; $panel = '#201A16'; $panel2 = '#1A1512'; $ember = '#FF7A45'
 $pairs = @(
   @('ink on ground', '#F2E9E1', $ground, 4.5),
   @('ink on panel', '#F2E9E1', $panel, 4.5),
+  @('ink on panel-2', '#F2E9E1', $panel2, 4.5),
   @('muted on ground', '#9A8B7E', $ground, 4.5),
   @('muted on panel', '#9A8B7E', $panel, 4.5),
-  @('ember on ground', '#FF7A45', $ground, 3.0),
-  @('ground on ember', $ground, '#FF7A45', 4.5),
+  @('muted on panel-2', '#9A8B7E', $panel2, 4.5),
+  @('ember on ground', $ember, $ground, 3.0),
+  @('ember on panel', $ember, $panel, 3.0),
+  @('ground on ember', $ground, $ember, 4.5),
   @('danger on ground', '#E5533D', $ground, 3.0),
   @('warn on ground', '#E8A33D', $ground, 3.0),
-  @('ok on ground', '#8FBF7A', $ground, 3.0)
+  @('ok on ground', '#8FBF7A', $ground, 3.0),
+  @('focus ring on ground', (Blend $ember 0.85 $ground), $ground, 3.0)
 )
 foreach ($p in $pairs) {
   $r = Ratio $p[1] $p[2]
@@ -77,61 +98,81 @@ foreach ($p in $pairs) {
 
 # ---------- C. built browser ----------
 "== C. built browser =="
-$exe = Join-Path $root 'chromium\src\out\Dev\chrome.exe'
-if ($SkipBrowser) { 'SKIP  browser checks (-SkipBrowser)' }
-elseif (-not (Test-Path $exe)) { 'SKIP  chrome.exe non ancora costruito' }
-else {
-  $p = Start-Process $exe -ArgumentList '--user-data-dir=E:\Tools\cindra-audit-profile', '--no-first-run', '--no-default-browser-check', '--window-size=1280,800' -PassThru
-  Start-Sleep -Seconds 12
-  $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
-  Check 'chrome.exe runs' ($null -ne $proc)
-  if ($proc) {
-    $h = [IntPtr]::Zero
-    for ($i = 0; $i -lt 20 -and $h -eq [IntPtr]::Zero; $i++) {
-      $proc.Refresh()
-      $h = $proc.MainWindowHandle
-      if ($h -eq [IntPtr]::Zero) { Start-Sleep -Seconds 1 }
-    }
-    Check 'chrome window handle' ($h -ne [IntPtr]::Zero)
-    if ($h -ne [IntPtr]::Zero) {
-      [Win32]::ShowWindow($h, 6) | Out-Null   # SW_MINIMIZE
-      Start-Sleep -Milliseconds 400
-      [Win32]::ShowWindow($h, 9) | Out-Null   # SW_RESTORE
-      [Win32]::SetForegroundWindow($h) | Out-Null
-      Start-Sleep -Milliseconds 900
-      $rect = New-Object 'Win32+RECT'
-      [Win32]::GetWindowRect($h, [ref]$rect) | Out-Null
-      $w = $rect.Right - $rect.Left
-      $ht = $rect.Bottom - $rect.Top
-      Check 'window rect sane' ($w -gt 200 -and $ht -gt 200) "${w}x${ht}"
+if (-not $Exe) {
+  $release = Join-Path $root 'chromium\src\out\Release\chrome.exe'
+  $dev = Join-Path $root 'chromium\src\out\Dev\chrome.exe'
+  $Exe = if (Test-Path -LiteralPath $release) { $release } else { $dev }
+}
+if ($SkipBrowser) {
+  'SKIP  browser checks (-SkipBrowser)'
+} else {
+  Check 'built chrome.exe exists' (Test-Path -LiteralPath $Exe) $Exe
+}
+if (-not $SkipBrowser -and (Test-Path -LiteralPath $Exe)) {
+  $exeDir = Split-Path -Parent $Exe
+  $profile = Join-Path $env:TEMP 'cindra-audit-profile'
+  $p = $null
+  try {
+    $p = Start-Process $Exe -ArgumentList @("--user-data-dir=`"$profile`"", '--no-first-run', '--no-default-browser-check', '--window-size=1280,800') -PassThru
+    Start-Sleep -Seconds 12
+    $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+    Check 'chrome.exe runs' ($null -ne $proc)
+    if ($proc) {
+      $h = [IntPtr]::Zero
+      for ($i = 0; $i -lt 20 -and $h -eq [IntPtr]::Zero; $i++) {
+        $proc.Refresh()
+        $h = $proc.MainWindowHandle
+        if ($h -eq [IntPtr]::Zero) { Start-Sleep -Seconds 1 }
+      }
+      Check 'chrome window handle' ($h -ne [IntPtr]::Zero)
+      if ($h -ne [IntPtr]::Zero) {
+        [Win32]::ShowWindow($h, 6) | Out-Null   # SW_MINIMIZE
+        Start-Sleep -Milliseconds 400
+        [Win32]::ShowWindow($h, 9) | Out-Null   # SW_RESTORE
+        [Win32]::SetForegroundWindow($h) | Out-Null
+        Start-Sleep -Milliseconds 900
+        $rect = New-Object 'Win32+RECT'
+        [Win32]::GetWindowRect($h, [ref]$rect) | Out-Null
+        $w = $rect.Right - $rect.Left
+        $ht = $rect.Bottom - $rect.Top
+        Check 'window rect sane' ($w -gt 200 -and $ht -gt 200) "${w}x${ht}"
 
-      # PrintWindow renders the window itself, independent of focus/z-order.
-      $bmp = [System.Drawing.Bitmap]::new($w, $ht)
-      $g = [System.Drawing.Graphics]::FromImage($bmp)
-      $hdc = $g.GetHdc()
-      $printed = [Win32]::PrintWindow($h, $hdc, 2)   # PW_RENDERFULLCONTENT
-      $g.ReleaseHdc($hdc)
-      $g.Dispose()
-      $colors = @{}
-      for ($x = 10; $x -lt $w - 10; $x += 97) {
-        for ($y = 10; $y -lt $ht - 10; $y += 61) {
-          $colors[$bmp.GetPixel($x, $y).ToArgb()] = $true
-        }
-      }
-      $distinct = $colors.Count
-      Check 'PrintWindow rendered content' ($printed -and $distinct -gt 3) "distinct colours=$distinct"
-      if (-not ($printed -and $distinct -gt 3)) {
-        # Fallback: plain screen capture of the rect.
+        # PrintWindow renders the window itself, independent of focus/z-order.
+        $bmp = [System.Drawing.Bitmap]::new($w, $ht)
         $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
+        $hdc = $g.GetHdc()
+        $printed = [Win32]::PrintWindow($h, $hdc, 2)   # PW_RENDERFULLCONTENT
+        $g.ReleaseHdc($hdc)
         $g.Dispose()
+        $colors = @{}
+        for ($x = 10; $x -lt $w - 10; $x += 97) {
+          for ($y = 10; $y -lt $ht - 10; $y += 61) {
+            $colors[$bmp.GetPixel($x, $y).ToArgb()] = $true
+          }
+        }
+        $distinct = $colors.Count
+        Check 'PrintWindow rendered content' ($printed -and $distinct -gt 3) "distinct colours=$distinct"
+        if (-not ($printed -and $distinct -gt 3)) {
+          # Fallback: plain screen capture of the rect.
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
+          $g.Dispose()
+        }
+        if ($SaveScreenshot) {
+          $shot = Join-Path $root 'docs\ui-exploration\build-window.png'
+          $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+          "screenshot saved: $shot"
+        }
+        $bmp.Dispose()
       }
-      $shot = Join-Path $root 'docs\ui-exploration\build-window.png'
-      $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
-      $bmp.Dispose()
-      "screenshot finestra: $shot"
     }
-    Stop-Process -Id $p.Id -Force
+  } finally {
+    if ($p) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    # Stop any child processes started from this build directory so a failed
+    # check never leaves a browser running.
+    $children = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.ExecutablePath -like "$exeDir*" }
+    foreach ($c in $children) { Stop-Process -Id $c.ProcessId -Force -ErrorAction SilentlyContinue }
   }
 }
 

@@ -1,34 +1,107 @@
-# Measures startup and idle RAM for Cindra (default) or any Chromium-based browser.
+# Measures startup and idle memory for Cindra or any Chromium-based browser.
+#
+# StartupMs is launch-to-main-window time (the main-window handle appears
+# before first paint; use chrome://histograms/Startup for paint metrics).
+# PrivateMB sums each process's private commit (PROCESS_MEMORY_COUNTERS_EX.
+# PrivateUsage), which does not double-count shared DLL pages the way a
+# working-set sum does; WorkingSetMB is kept as a secondary, comparable with
+# older M3/M4 numbers.
+#
 # Usage:
-#   powershell -File scripts/measure-baseline.ps1 [-Runs 3] [-Tabs 10] [-Exe <path>] [-Label name]
+#   powershell -File scripts/measure-baseline.ps1 [-Runs 3] [-Tabs 10] [-Exe <path>]
+#       [-Label name] [-Urls url1,url2] [-SettleSeconds 6] [-ProfileDir <path>]
+#       [-FreshProfile] [-OutFile <csv>]
 param(
   [int]$Runs = 3,
   [int]$Tabs = 10,
   [string]$Exe,
   [string]$Label,
   [string[]]$Urls,
-  [int]$SettleSeconds = 6
+  [int]$SettleSeconds = 6,
+  [string]$ProfileDir,
+  [switch]$FreshProfile,
+  [string]$OutFile
 )
 $ErrorActionPreference = 'Stop'
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public static class CindraMem {
+  [StructLayout(LayoutKind.Sequential)]
+  private struct PROCESS_MEMORY_COUNTERS_EX {
+    public uint cb;
+    public uint PageFaultCount;
+    public UIntPtr PeakWorkingSetSize;
+    public UIntPtr WorkingSetSize;
+    public UIntPtr QuotaPeakPagedPoolUsage;
+    public UIntPtr QuotaPagedPoolUsage;
+    public UIntPtr QuotaPeakNonPagedPoolUsage;
+    public UIntPtr QuotaNonPagedPoolUsage;
+    public UIntPtr PagefileUsage;
+    public UIntPtr PeakPagefileUsage;
+    public UIntPtr PrivateUsage;
+  }
+  [DllImport("psapi.dll", SetLastError = true)]
+  private static extern bool GetProcessMemoryInfo(IntPtr hProcess, out PROCESS_MEMORY_COUNTERS_EX counters, uint cb);
+  public static long PrivateBytes(IntPtr handle) {
+    PROCESS_MEMORY_COUNTERS_EX counters;
+    uint size = (uint)Marshal.SizeOf(typeof(PROCESS_MEMORY_COUNTERS_EX));
+    if (!GetProcessMemoryInfo(handle, out counters, size)) return -1;
+    return (long)counters.PrivateUsage.ToUInt64();
+  }
+}
+"@
+
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $Exe) { $Exe = Join-Path $root 'chromium\src\out\Dev\chrome.exe' }
+if (-not $Exe) {
+  $release = Join-Path $root 'chromium\src\out\Release\chrome.exe'
+  $Exe = if (Test-Path -LiteralPath $release) { $release } else { Join-Path $root 'chromium\src\out\Dev\chrome.exe' }
+}
 if (-not $Label) { $Label = if ($Exe -like "*$root*") { 'cindra' } else { 'chrome' } }
-$profile = Join-Path 'E:\Tools' "measure-profile-$Label"
-if (-not (Test-Path $Exe)) { throw "Missing $Exe - build first." }
+if (-not $ProfileDir) { $ProfileDir = Join-Path $env:TEMP "cindra-measure\profile-$Label" }
+if (-not (Test-Path -LiteralPath $Exe)) { throw "Missing $Exe - build first." }
 $exeDir = Split-Path -Parent $Exe
+if ($FreshProfile -and (Test-Path -LiteralPath $ProfileDir)) {
+  Remove-Item -LiteralPath $ProfileDir -Recurse -Force
+}
+if (-not (Test-Path -LiteralPath $ProfileDir)) { New-Item -ItemType Directory -Force -Path $ProfileDir | Out-Null }
 
 $pages = @()
 for ($i = 0; $i -lt $Tabs; $i++) {
   if ($Urls -and $Urls.Count -gt 0) { $pages += $Urls[$i % $Urls.Count] } else { $pages += 'about:blank' }
 }
 
-$urls = $pages
+function Get-BrowserProcesses {
+  Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($exeDir, [StringComparison]::OrdinalIgnoreCase) }
+}
+
+function Stop-Browser {
+  param($MainProcess)
+  if ($MainProcess) { Stop-Process -Id $MainProcess.Id -Force -ErrorAction SilentlyContinue }
+  $deadline = (Get-Date).AddSeconds(15)
+  while ((Get-Date) -lt $deadline) {
+    $left = @(Get-BrowserProcesses)
+    if ($left.Count -eq 0) { return }
+    Start-Sleep -Milliseconds 250
+  }
+  foreach ($c in @(Get-BrowserProcesses)) { Stop-Process -Id $c.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+
+function Get-Median([double[]]$Values) {
+  $sorted = @($Values | Sort-Object)
+  if ($sorted.Count -eq 0) { return 0 }
+  $mid = [int][Math]::Floor($sorted.Count / 2)
+  if ($sorted.Count % 2 -eq 1) { return $sorted[$mid] }
+  return ($sorted[$mid - 1] + $sorted[$mid]) / 2
+}
+
 $results = @()
 for ($i = 0; $i -lt $Runs; $i++) {
-  $procs = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$exeDir*" }
-  if ($procs) { throw "Close the running $Label instance first (or its processes)." }
+  $running = @(Get-BrowserProcesses)
+  if ($running.Count -gt 0) { throw "Close the running $Label instance first (or its processes)." }
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  $p = Start-Process $Exe -ArgumentList (@("--user-data-dir=$profile", '--no-first-run', '--no-default-browser-check') + $urls) -PassThru
+  $p = Start-Process $Exe -ArgumentList (@("--user-data-dir=`"$ProfileDir`"", '--no-first-run', '--no-default-browser-check') + $pages) -PassThru
   $handle = [IntPtr]::Zero
   while ($sw.Elapsed.TotalSeconds -lt 90) {
     $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
@@ -37,18 +110,48 @@ for ($i = 0; $i -lt $Runs; $i++) {
   }
   $sw.Stop()
   Start-Sleep -Seconds $SettleSeconds
-  $list = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$exeDir*" }
-  $ram = 0
-  foreach ($c in $list) { $gp = Get-Process -Id $c.ProcessId -ErrorAction SilentlyContinue; if ($gp) { $ram += $gp.WorkingSet64 } }
+  $list = @(Get-BrowserProcesses)
+  $private = 0L
+  $working = 0L
+  $byType = @{}
+  foreach ($c in $list) {
+    $gp = Get-Process -Id $c.ProcessId -ErrorAction SilentlyContinue
+    if (-not $gp) { continue }
+    $working += $gp.WorkingSet64
+    $priv = -1L
+    try { $priv = [CindraMem]::PrivateBytes($gp.Handle) } catch { $priv = -1L }
+    if ($priv -lt 0) { $priv = $gp.PrivateMemorySize64 }
+    $private += $priv
+    $type = 'browser'
+    if ($c.CommandLine -match '--type=([a-z0-9-]+)') { $type = $Matches[1] }
+    if (-not $byType.ContainsKey($type)) { $byType[$type] = @{ Private = 0L; Count = 0 } }
+    $byType[$type].Private += $priv
+    $byType[$type].Count++
+  }
+  $breakdown = ($byType.Keys | Sort-Object | ForEach-Object { "$_=$([math]::Round($byType[$_].Private / 1MB))MBx$($byType[$_].Count)" }) -join '; '
   $results += [pscustomobject]@{
     Browser = $Label
     Run = $i + 1
     StartupMs = [math]::Round($sw.Elapsed.TotalMilliseconds)
-    IdleRamMB = [math]::Round($ram / 1MB)
-    Processes = ($list | Measure-Object).Count
+    PrivateMB = [math]::Round($private / 1MB)
+    WorkingSetMB = [math]::Round($working / 1MB)
+    Processes = $list.Count
+    Renderers = if ($byType.ContainsKey('renderer')) { $byType['renderer'].Count } else { 0 }
+    Breakdown = $breakdown
   }
-  Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 3
+  Stop-Browser -MainProcess $p
+  Start-Sleep -Seconds 2
 }
-$results | Format-Table -AutoSize
-"AVG $Label startup $([math]::Round(($results | Measure-Object StartupMs -Average).Average)) ms, $([math]::Round(($results | Measure-Object IdleRamMB -Average).Average)) MB with $Tabs tabs"
+
+$display = $results | Select-Object Browser, Run, StartupMs, PrivateMB, WorkingSetMB, Processes, Renderers
+$display | Format-Table -AutoSize
+if ($OutFile) {
+  $results | Export-Csv -LiteralPath $OutFile -NoTypeInformation -Encoding UTF8
+  "raw runs saved: $OutFile"
+}
+$startup = @($results | ForEach-Object { [double]$_.StartupMs })
+$privateVals = @($results | ForEach-Object { [double]$_.PrivateMB })
+$wsVals = @($results | ForEach-Object { [double]$_.WorkingSetMB })
+$med = { param($v) [math]::Round((Get-Median $v)) }
+"MEDIAN $Label startup $(& $med $startup) ms (min $(($startup | Measure-Object -Minimum).Minimum), max $(($startup | Measure-Object -Maximum).Maximum)), private $(& $med $privateVals) MB, working set $(& $med $wsVals) MB with $Tabs tabs"
+"AVG    $Label startup $([math]::Round(($startup | Measure-Object -Average).Average)) ms, private $([math]::Round(($privateVals | Measure-Object -Average).Average)) MB, working set $([math]::Round(($wsVals | Measure-Object -Average).Average)) MB with $Tabs tabs"
