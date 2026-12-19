@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Cindra build progress dashboard.
 
-Serves a small live page on 127.0.0.1:8137 that parses the newest
-chromium/build-chrome*.log for [done/total] progress, estimates the rate and
-ETA, and shows machine state (compiler processes, disk free).
-Read-only: it never touches the build.
+Serves a small read-only page on 127.0.0.1:8137 that parses the newest
+chromium/build-*.log for [done/total] progress, estimates the compiler rate and
+ETA, and shows machine state (compiler processes, disk free) plus the latest
+lines of the execution ledger. It never touches the build.
+
+Usage:
+    python scripts/progress-dashboard.py [--port 8137] [--once]
+`--once` prints the current JSON snapshot and exits (useful for tests).
 """
+from __future__ import annotations
+
+import argparse
 import glob
 import http.server
 import json
@@ -13,28 +20,47 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
+from pathlib import Path
+from typing import Any
 
-ROOT = r'E:\Repositories\cindra\chromium'
+ROOT = Path(__file__).resolve().parents[1] / 'chromium'
 PORT = 8137
 TAIL_BYTES = 400_000
+STEP_RE = re.compile(r'\[(\d+)/(\d+)\]')
 
-_state = {'t': None, 'n': 0, 'rate': 0.0}
+
+class RateTracker:
+    """Smoothed build rate estimator carried across JSON requests."""
+
+    def __init__(self) -> None:
+        self.last_time: float | None = None
+        self.last_done: int = 0
+        self.rate: float = 0.0
+
+    def update(self, done: int, now: float) -> float:
+        if self.last_time is not None and done >= self.last_done and now > self.last_time:
+            instant = (done - self.last_done) / (now - self.last_time)
+            self.rate = instant if self.rate == 0 else 0.7 * self.rate + 0.3 * instant
+        self.last_time = now
+        self.last_done = done
+        return self.rate
 
 
-def newest_log():
+def newest_log() -> str | None:
     logs = glob.glob(os.path.join(ROOT, 'build-*.log'))
     if not logs:
         return None
     return max(logs, key=os.path.getmtime)
 
 
-def read_tail(path, nbytes):
-    """Read the tail of a file written by PowerShell Tee (UTF-16) or plain UTF-8."""
+def read_tail(path: str, nbytes: int) -> str:
+    """Read the tail of a PowerShell Tee log (UTF-16) or a plain UTF-8 file."""
     size = os.path.getsize(path)
-    with open(path, 'rb') as f:
-        f.seek(max(0, size - nbytes))
-        data = f.read()
+    with open(path, 'rb') as handle:
+        handle.seek(max(0, size - nbytes))
+        data = handle.read()
     if data[:2] in (b'\xff\xfe', b'\xfe\xff'):
         return data.decode('utf-16', 'replace')
     if data.count(b'\x00') > len(data) // 4:
@@ -42,59 +68,68 @@ def read_tail(path, nbytes):
     return data.decode('utf-8', 'replace')
 
 
-LEDGER = r'E:\Repositories\cindra\.superpowers\sdd\2026-12-17-m0-environment-and-repo\progress.md'
+def ledger_path() -> Path | None:
+    override = os.environ.get('CINDRA_LEDGER')
+    if override:
+        return Path(override)
+    ledgers = glob.glob(str(ROOT.parent / '.superpowers' / 'sdd' / '*' / 'progress.md'))
+    if not ledgers:
+        return None
+    return Path(max(ledgers, key=os.path.getmtime))
 
 
-def agent_progress():
-    """Recent lines of the execution ledger: what the agent is doing."""
+def agent_progress() -> dict[str, Any]:
+    """Recent non-empty lines of the execution ledger."""
+    path = ledger_path()
+    if path is None or not path.exists():
+        return {'ok': False, 'lines': ['no ledger found']}
     try:
-        text = read_tail(LEDGER, 12000)
-        lines = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith('#')]
+        text = read_tail(str(path), 12000)
+        lines = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith('#')]
         return {'ok': True, 'lines': lines[-14:]}
-    except Exception as e:  # the ledger is optional
-        return {'ok': False, 'lines': [str(e)]}
+    except OSError as exc:
+        return {'ok': False, 'lines': [str(exc)]}
 
 
-def progress():
+def snapshot(tracker: RateTracker) -> dict[str, Any]:
     log = newest_log()
     if not log:
         return {'ok': False, 'error': 'no build log found'}
     data = read_tail(log, TAIL_BYTES)
-    matches = re.findall(r'\[(\d+)/(\d+)\]', data)
-    n, m = (int(matches[-1][0]), int(matches[-1][1])) if matches else (0, 0)
-    now = time.time()
-    if _state['t'] is not None and n >= _state['n'] and now > _state['t']:
-        inst = (n - _state['n']) / (now - _state['t'])
-        _state['rate'] = inst if _state['rate'] == 0 else 0.7 * _state['rate'] + 0.3 * inst
-    _state.update(t=now, n=n)
-
-    rate = _state['rate']
-    eta_s = int((m - n) / rate) if rate > 0 and m > n else None
-    done = bool(re.search(r'FAILED:|build stopped', data)) is False and m > 0 and n >= m
+    matches = STEP_RE.findall(data)
+    done, total = (int(matches[-1][0]), int(matches[-1][1])) if matches else (0, 0)
+    rate = tracker.update(done, time.time())
+    eta_s = int((total - done) / rate) if rate > 0 and total > done else None
     failed = 'FAILED:' in data or 'build stopped' in data
-    last = [l for l in data.splitlines() if l.strip()][-1] if data.splitlines() else ''
-    free = shutil.disk_usage('E:\\').free
+    finished = not failed and total > 0 and done >= total
+    lines = [line for line in data.splitlines() if line.strip()]
+    last = lines[-1] if lines else ''
+    drive = os.path.splitdrive(str(ROOT))[0] or os.path.sep
+    try:
+        free = shutil.disk_usage(drive).free
+    except OSError:
+        free = 0
     try:
         cp = subprocess.run(
             ['powershell', '-NoProfile', '-Command',
-             "(Get-Process clang-cl -ErrorAction SilentlyContinue | Measure-Object).Count"],
+             '(Get-Process clang-cl -ErrorAction SilentlyContinue | Measure-Object).Count'],
             capture_output=True, text=True, timeout=10)
         procs = int((cp.stdout or '0').strip() or 0)
-    except Exception:
+    except (OSError, ValueError, subprocess.SubprocessError):
         procs = -1
     return {
-        'ok': True, 'log': os.path.basename(log), 'n': n, 'm': m,
-        'pct': round(100 * n / m, 1) if m else 0,
+        'ok': True, 'log': os.path.basename(log), 'n': done, 'm': total,
+        'pct': round(100 * done / total, 1) if total else 0,
         'rate': round(rate, 2), 'eta_s': eta_s,
         'free_gb': round(free / 1e9, 1), 'procs': procs,
-        'done': done, 'failed': failed, 'last': last.strip(),
+        'done': finished, 'failed': failed, 'last': last.strip(),
         'updated': time.strftime('%H:%M:%S'),
         'agent': agent_progress(),
     }
 
 
 PAGE = """<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title>Cindra build</title>
+<html lang="en"><head><meta charset="utf-8"><title>Cindra build</title>
 <style>
   :root { --ground:#16120F; --panel:#201A16; --ink:#F2E9E1; --muted:#9A8B7E; --ember:#FF7A45; --line:#33291F; }
   * { box-sizing:border-box; }
@@ -106,7 +141,7 @@ PAGE = """<!DOCTYPE html>
   .big { font-size:42px; font-weight:600; letter-spacing:-0.03em; }
   .big small { font-size:16px; color:var(--muted); font-weight:400; }
   .bar { height:10px; border-radius:999px; background:var(--ground); border:1px solid var(--line); overflow:hidden; margin:14px 0 8px; }
-  .fill { height:100%; background:linear-gradient(90deg,#C25B33,var(--ember)); width:0%; }
+  .fill { height:100%; background:var(--ember); width:0%; }
   .row { display:flex; gap:18px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; margin-top:10px; }
   .row b { color:var(--ink); font-weight:500; }
   .last { margin-top:18px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-family:ui-monospace,Consolas,monospace; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -128,14 +163,14 @@ PAGE = """<!DOCTYPE html>
   <div class="bar"><div class="fill" id="fill"></div></div>
   <div class="row">
     <span class="st"><span class="dot" id="dot"></span><span id="status">-</span></span>
-    <span>velocità <b id="rate">-</b></span>
+    <span>rate <b id="rate">-</b></span>
     <span>ETA <b id="eta">-</b></span>
-    <span>compilatori <b id="procs">-</b></span>
-    <span>disco <b id="disk">-</b></span>
+    <span>compilers <b id="procs">-</b></span>
+    <span>disk free <b id="disk">-</b></span>
   </div>
   <div class="last" id="last"></div>
   <div class="agent">
-    <div class="agent-h">progressi agente</div>
+    <div class="agent-h">agent progress</div>
     <ul id="agent"></ul>
   </div>
 </div>
@@ -150,7 +185,7 @@ async function tick() {
     var r = await fetch('json', {cache: 'no-store'});
     var d = await r.json();
     if (!d.ok) { document.getElementById('sub').textContent = d.error; return; }
-    document.getElementById('sub').textContent = d.log + ' · aggiornato ' + d.updated;
+    document.getElementById('sub').textContent = d.log + ' - updated ' + d.updated;
     document.getElementById('pct').textContent = d.pct + '%';
     document.getElementById('count').textContent = '  ' + d.n.toLocaleString() + ' / ' + d.m.toLocaleString();
     document.getElementById('fill').style.width = d.pct + '%';
@@ -159,9 +194,9 @@ async function tick() {
     document.getElementById('procs').textContent = d.procs;
     document.getElementById('disk').textContent = d.free_gb + ' GB';
     var st = document.getElementById('status'), dot = document.getElementById('dot');
-    if (d.failed) { st.textContent = 'errore nella build'; dot.className = 'dot bad'; }
-    else if (d.done) { st.textContent = 'completata'; dot.className = 'dot ok'; }
-    else { st.textContent = 'in corso'; dot.className = 'dot'; }
+    if (d.failed) { st.textContent = 'build failed'; dot.className = 'dot bad'; }
+    else if (d.done) { st.textContent = 'completed'; dot.className = 'dot ok'; }
+    else { st.textContent = 'running'; dot.className = 'dot'; }
     document.getElementById('last').textContent = d.last;
     var ul = document.getElementById('agent');
     if (d.agent && d.agent.lines) {
@@ -173,17 +208,19 @@ async function tick() {
       });
     }
   } catch (e) {
-    document.getElementById('sub').textContent = 'server non raggiungibile';
+    document.getElementById('sub').textContent = 'server not reachable';
   }
 }
 tick(); setInterval(tick, 3000);
 </script></body></html>"""
 
 
-class Handler(http.server.BaseHTTPRequestHandler):
-    def do_GET(self):
+class DashboardHandler(http.server.BaseHTTPRequestHandler):
+    tracker: RateTracker
+
+    def do_GET(self) -> None:  # noqa: N802 (http.server API)
         if self.path.startswith('/json'):
-            body = json.dumps(progress()).encode()
+            body = json.dumps(snapshot(self.tracker)).encode()
             ctype = 'application/json'
         else:
             body = PAGE.encode()
@@ -195,11 +232,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, *a):
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
 
-if __name__ == '__main__':
-    with http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler) as srv:
-        print('dashboard on http://127.0.0.1:%d' % PORT, flush=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description='Cindra build progress dashboard')
+    parser.add_argument('--port', type=int, default=PORT)
+    parser.add_argument('--once', action='store_true', help='print one JSON snapshot and exit')
+    args = parser.parse_args(argv)
+    tracker = RateTracker()
+    if args.once:
+        print(json.dumps(snapshot(tracker)))
+        return 0
+    handler = type('BoundDashboardHandler', (DashboardHandler,), {'tracker': tracker})
+    with http.server.ThreadingHTTPServer(('127.0.0.1', args.port), handler) as srv:
+        print(f'dashboard on http://127.0.0.1:{args.port}', flush=True)
         srv.serve_forever()
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
