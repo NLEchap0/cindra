@@ -17,7 +17,7 @@
   --c-muted: #9A8B7E;
   --c-ember: #FF7A45;
   --c-ember-soft: rgba(255,122,69,.14);
-  --c-focus: rgba(255,122,69,.45);
+  --c-focus: rgba(255,122,69,.85);
   --c-danger: #E5533D;
   --c-warn: #E8A33D;
   --c-ok: #8FBF7A;
@@ -179,9 +179,9 @@ section > h2 {
   align-items: center;
   gap: 8px;
   height: 30px;
-  min-width: 156px;
-  max-width: 200px;
-  padding: 0 8px 0 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 36px 0 12px;
   border: 1px solid transparent;
   border-bottom: none;
   border-radius: var(--r-md) var(--r-md) 0 0;
@@ -210,8 +210,16 @@ section > h2 {
 }
 .tab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
 .tab-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-wrap {
+  position: relative;
+  display: flex;
+  min-width: 156px;
+  max-width: 200px;
+}
+.tabs { display: flex; align-items: flex-end; gap: 4px; }
 .tab-close {
-  width: 20px; height: 20px; display: grid; place-items: center;
+  position: absolute; top: 3px; right: 7px;
+  width: 24px; height: 24px; display: grid; place-items: center;
   border: none; border-radius: var(--r-sm); background: transparent;
   color: var(--c-muted); cursor: pointer; padding: 0;
 }
@@ -385,7 +393,11 @@ section > h2 {
   stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
 }
 .menu-item .kbd { margin-left: auto; font: 400 11px/16px var(--font-mono); color: var(--c-muted); }
-.menu-item .check { margin-left: auto; width: 14px; height: 14px; stroke: var(--c-ember); }
+.menu-item .check {
+  flex: none; width: 14px; height: 14px; fill: none; stroke: var(--c-ember);
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; visibility: hidden;
+}
+.menu-item[aria-checked="true"] .check { visibility: visible; }
 .menu-item:hover:not(:disabled) { background: rgba(242,233,225,.06); }
 .menu-item[aria-checked="true"], .menu-item[aria-selected="true"] {
   background: var(--c-ember-soft);
@@ -443,6 +455,10 @@ footer .status-dot {
   .icon-grid { grid-template-columns: repeat(5, 1fr); }
   .type-row { grid-template-columns: 1fr; gap: 6px; }
   .label-row { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
 }
 </style>
 </head>
@@ -550,20 +566,28 @@ footer .status-dot {
   <div class="panel">
     <div class="label-row">
       <span class="micro">Tab strip</span>
-      <div class="tabstrip" role="tablist" aria-label="Tabs">
-        <button class="tab" role="tab" aria-selected="true" data-tab="0">
-          <span class="fav ember">c</span><span class="tab-title">Cindra</span>
-          <span class="tab-close" role="button" aria-label="Close tab"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>
-        </button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="1">
-          <span class="fav light">G</span><span class="tab-title">GitHub</span>
-          <span class="tab-close" role="button" aria-label="Close tab"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>
-        </button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="2">
-          <span class="fav clay">N</span><span class="tab-title">Netflix</span>
-          <span class="tab-close" role="button" aria-label="Close tab"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>
-        </button>
-        <button class="newtab" aria-label="New tab"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+      <div class="tabstrip">
+        <div class="tabs" role="tablist" aria-label="Tabs">
+          <div class="tab-wrap">
+            <button class="tab" role="tab" id="tab-0" aria-selected="true" tabindex="0" data-tab="0">
+              <span class="fav ember" aria-hidden="true">c</span><span class="tab-title">Cindra</span>
+            </button>
+            <button class="tab-close" aria-label="Close Cindra tab"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+          </div>
+          <div class="tab-wrap">
+            <button class="tab" role="tab" id="tab-1" aria-selected="false" tabindex="-1" data-tab="1">
+              <span class="fav light" aria-hidden="true">G</span><span class="tab-title">GitHub</span>
+            </button>
+            <button class="tab-close" aria-label="Close GitHub tab"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+          </div>
+          <div class="tab-wrap">
+            <button class="tab" role="tab" id="tab-2" aria-selected="false" tabindex="-1" data-tab="2">
+              <span class="fav clay" aria-hidden="true">N</span><span class="tab-title">Netflix</span>
+            </button>
+            <button class="tab-close" aria-label="Close Netflix tab"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+          </div>
+        </div>
+        <button class="newtab" aria-label="New tab"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10"/></svg></button>
       </div>
     </div>
     <p class="omni-caption">Click a tab to select it. Hover the inactive tabs to see the hover fill; Tab key shows the focus ring.</p>
@@ -573,27 +597,27 @@ footer .status-dot {
     <div class="label-row">
       <span class="micro">Toolbar</span>
       <div class="toolbar">
-        <button class="btn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button class="btn" aria-label="Forward" disabled><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="btn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg></button>
+        <button class="btn" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="btn" aria-label="Forward" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="btn" aria-label="Reload"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg></button>
         <div class="omni" id="omni" data-state="idle">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
           <span class="url"><b>github.com</b>/cindra-browser/cindra/pulls</span>
           <input class="field" id="omni-field" type="text" aria-label="Address" placeholder="Search or enter an address" autocomplete="off" spellcheck="false">
           <span class="hint" id="omni-hint">Ctrl K</span>
         </div>
-        <button class="btn ext" aria-label="Extensions"><svg viewBox="0 0 24 24"><path d="M9 6V4.5a2.5 2.5 0 0 1 5 0V6h3.5A1.5 1.5 0 0 1 18 7.5V11h-1.5a2.5 2.5 0 0 0 0 5H18v3.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5V16h1.5a2.5 2.5 0 0 0 0-5H4V7.5A1.5 1.5 0 0 1 5.5 6z"/></svg><span class="ext-dot"></span></button>
-        <button class="btn" aria-label="Downloads"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button>
-        <button class="btn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button class="btn ext" aria-label="Extensions, update available"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6V4.5a2.5 2.5 0 0 1 5 0V6h3.5A1.5 1.5 0 0 1 18 7.5V11h-1.5a2.5 2.5 0 0 0 0 5H18v3.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5V16h1.5a2.5 2.5 0 0 0 0-5H4V7.5A1.5 1.5 0 0 1 5.5 6z"/></svg><span class="ext-dot" aria-hidden="true"></span></button>
+        <button class="btn" aria-label="Downloads"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button>
+        <button class="btn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <span class="avatar" aria-hidden="true">M</span>
       </div>
     </div>
     <div class="label-row">
       <span class="micro">Toolbar - muted</span>
       <div class="row">
-        <button class="btn muted" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button>
-        <button class="btn muted" aria-label="Pin"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg></button>
-        <button class="btn muted" aria-label="Mute" disabled><svg viewBox="0 0 24 24"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/></svg></button>
+        <button class="btn muted" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button>
+        <button class="btn muted" aria-label="Pin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg></button>
+        <button class="btn muted" aria-label="Mute" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/></svg></button>
         <span class="omni-caption">hover, press, Tab for focus; the disabled button ignores all three</span>
       </div>
     </div>
@@ -618,15 +642,15 @@ footer .status-dot {
     <div class="label-row">
       <span class="micro">Menu</span>
       <div class="row" style="align-items:flex-start">
-        <ul class="menu" role="menu" id="menu">
-          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="0"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>New tab<span class="kbd">Ctrl T</span></button></li>
-          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="true" data-choice="1"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>Bookmark page<span class="kbd">Ctrl D</span></button></li>
-          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="2"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>Downloads<span class="kbd">Ctrl J</span></button></li>
+        <ul class="menu" role="menu" aria-label="Browser menu" id="menu">
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" tabindex="-1" data-choice="0"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>New tab<span class="kbd">Ctrl T</span><svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="true" tabindex="0" data-choice="1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>Bookmark page<span class="kbd">Ctrl D</span><svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" tabindex="-1" data-choice="2"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>Downloads<span class="kbd">Ctrl J</span><svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
           <li class="menu-sep" role="separator"></li>
-          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="3" disabled><svg viewBox="0 0 24 24"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/></svg>Mute site</button></li>
-          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" data-choice="4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>Settings<span class="kbd">Ctrl ,</span></button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" tabindex="-1" data-choice="3" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h4L13 5.5v13L8 14.5H4z"/></svg>Mute site</button></li>
+          <li role="none"><button class="menu-item" role="menuitemradio" aria-checked="false" tabindex="-1" data-choice="4"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>Settings<span class="kbd">Ctrl ,</span><svg class="check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>
         </ul>
-        <div class="omni-caption" id="menu-status">Selected: Bookmark page</div>
+        <div class="omni-caption" id="menu-status" aria-live="polite">Selected: Bookmark page</div>
       </div>
     </div>
   </div>
@@ -653,9 +677,26 @@ footer .status-dot {
 <script>
 (function () {
   var tabs = document.querySelectorAll('[role="tab"]');
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+  function selectTab(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectTab(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var next = {
+        ArrowRight: (i + 1) % tabs.length,
+        ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      selectTab(tabs[next]);
+      tabs[next].focus();
     });
   });
 
@@ -683,12 +724,28 @@ footer .status-dot {
   });
   omni.addEventListener('click', function () { field.focus(); });
 
-  var menuItems = document.querySelectorAll('.menu-item');
+  var menuItems = Array.prototype.slice.call(document.querySelectorAll('.menu-item:not(:disabled)'));
   var status = document.getElementById('menu-status');
-  menuItems.forEach(function (item) {
+  function focusMenuItem(item) {
+    menuItems.forEach(function (m) { m.tabIndex = m === item ? 0 : -1; });
+    item.focus();
+  }
+  menuItems.forEach(function (item, i) {
     item.addEventListener('click', function () {
       menuItems.forEach(function (m) { m.setAttribute('aria-checked', m === item ? 'true' : 'false'); });
+      focusMenuItem(item);
       status.textContent = 'Selected: ' + item.textContent.replace(/Ctrl .*$/, '').trim();
+    });
+    item.addEventListener('keydown', function (e) {
+      var next = {
+        ArrowDown: (i + 1) % menuItems.length,
+        ArrowUp: (i - 1 + menuItems.length) % menuItems.length,
+        Home: 0,
+        End: menuItems.length - 1
+      }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      focusMenuItem(menuItems[next]);
     });
   });
 })();

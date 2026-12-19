@@ -25,7 +25,7 @@ is not a pixel spec - the M1 plan turns it into work.
 | `--c-muted`      | `#9A8B7E`              | secondary text, URL, micro-labels           |
 | `--c-ember`      | `#FF7A45`              | active tab, focus, accent dot              |
 | `--c-ember-soft` | `rgba(255,122,69,.14)`  | active/hover fills, selection             |
-| `--c-focus`      | `rgba(255,122,69,.45)`  | 2px focus ring                             |
+| `--c-focus`      | `rgba(255,122,69,.85)` | 2px focus ring (≥3:1 over the ground)       |
 | `--c-danger`     | `#E5533D`              | destructive actions                        |
 | `--c-warn`       | `#E8A33D`              | warnings                                   |
 | `--c-ok`         | `#8FBF7A`              | success, secure indicator                  |
