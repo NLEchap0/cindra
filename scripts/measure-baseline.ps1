@@ -5,7 +5,8 @@ param(
   [int]$Runs = 3,
   [int]$Tabs = 10,
   [string]$Exe,
-  [string]$Label
+  [string]$Label,
+  [string[]]$Urls
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -15,7 +16,12 @@ $profile = Join-Path 'E:\Tools' "measure-profile-$Label"
 if (-not (Test-Path $Exe)) { throw "Missing $Exe - build first." }
 $exeDir = Split-Path -Parent $Exe
 
-$urls = @('about:blank') * $Tabs
+$pages = @()
+for ($i = 0; $i -lt $Tabs; $i++) {
+  if ($Urls -and $Urls.Count -gt 0) { $pages += $Urls[$i % $Urls.Count] } else { $pages += 'about:blank' }
+}
+
+$urls = $pages
 $results = @()
 for ($i = 0; $i -lt $Runs; $i++) {
   $procs = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.ExecutablePath -like "$exeDir*" }

@@ -37,3 +37,22 @@ and helps with many real tabs; the effect must be measured with real pages.
 - Real page set (news, video, a heavy web app), 10/20/50 tabs.
 - More runs and medians.
 - Then review process-model and discarding settings against the numbers.
+
+## Real-page run (10 real sites, 2 runs each)
+
+Same harness, `-Urls` with: it.wikipedia.org, github.com, rsi.ch,
+developer.mozilla.org, google.com, youtube.com, stackoverflow.com,
+netflix.com, mail.google.com, webdevinnovations.ch.
+
+| Browser | Startup avg (ms) | Idle RAM avg (MB) | Processes |
+|---------|------------------|-------------------|-----------|
+| Cindra  | 476 | 2378 | 26-27 |
+| Chrome  | 415 | 1532 | 20-23 |
+
+Cindra uses ~55% more RAM than Chrome on real pages. Leads to investigate, in
+order of suspicion:
+1. More processes in Cindra (26 vs 20) - measure per-process working sets and
+   list process types.
+2. No PGO/LTO in this dev build (M4) - code size differs from official Chrome.
+3. Chrome receives server-tuned memory features via field trials; Cindra has
+   them frozen (by design). Some may be worth enabling locally.
