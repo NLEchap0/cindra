@@ -32,6 +32,13 @@ premium and calm.
 
 Lava screenshot: `docs/ui-exploration/build-window.png`.
 
+Measured results (see `docs/evidence/`): 10 tabs / 45 s settle: private RAM
+992 MB vs Chrome stable 990 MB, startup median 394 ms vs 409 ms; 20 tabs
+after 7 min idle with the default Aggressive Memory Saver: **1125 MB private
+vs Chrome stable 2129 MB (-47%)**, working set 2306 vs 3660 MB (-37%) -
+the -30% RAM target is met in that scenario (background tabs reload on
+click).
+
 ## UI
 
 The Lava design system is in

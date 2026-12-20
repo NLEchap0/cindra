@@ -73,3 +73,10 @@ the -30% RAM target is NOT met at 10 tabs with the current default set. The
 next tuning batch (Memory Saver aggressiveness, background tab loading,
 BFCache caps, process-per-site reuse, Memory Coordinator) and 20/50-tab tests
 are what must move that number; smoothness is still unmeasured.
+
+Update (batch 2, later on 2026-12-20): after tuning defaults and making the
+default Aggressive Memory Saver discard inactive tabs after 5 minutes (plus
+releasing empty/DSE renderers), the 20-tab test after 7 minutes idle measured
+1125 MB private RAM / 2306 MB working set vs Chrome stable 2129 / 3660 MB
+(-47% / -37%); at 45 s settle both are equal. Details and raw runs in
+`docs/evidence/batch2/`.
