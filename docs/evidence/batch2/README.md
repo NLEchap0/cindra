@@ -11,7 +11,7 @@ no compiler running during the final captures.
 | Check | Result | Evidence |
 |---|---|---|
 | `scripts/tests/script-checks.ps1` | 22 pass / 0 fail | repo suite |
-| `node scripts/ui-smoke.mjs` (lang it) | 11 pass / 0 fail | `ui-smoke.json` |
+| `node scripts/ui-smoke.mjs` (lang it) | 12 pass / 0 fail | `ui-smoke.json` |
 | `powershell scripts/ui-audit.ps1 -CheckLavaUi -SaveScreenshot` | 30 pass / 0 fail | `docs/ui-exploration/build-window.png` |
 | `node scripts/compat-smoke.mjs` | 12 pass / 0 fail | `compat-smoke.json` |
 | `node scripts/startup-metrics.mjs` | FirstPaint 270 ms, Display 241 ms | `startup-histograms.json` |
@@ -53,11 +53,21 @@ Reddit, LinkedIn, Instagram, Twitch, Spotify, Booking, Quora):
 | Build | Startup median (ms) | Private median (MB) | Working set median (MB) | Processes / renderers |
 |---|---|---|---|---|
 | Cindra batch 2 | 485 | 2291 | 3898 | 36-38 / 29-31 |
+| Chrome stable 159 | 445 | 2279 | 3851 | 39-40 / 31-33 |
 
-Raw: `benchmark-20tabs.csv`. A Chrome stable 20-tab reference could not be
-captured automatically because the user's Chrome instance was running; it is
-pending. The -30% RAM target at 20 tabs is therefore not yet measurable; the
-absolute number is recorded as the first 20-tab baseline for Cindra.
+Raw: `benchmark-20tabs.csv`, `benchmark-20tabs-chrome.csv`. The harness was
+updated to track only the launched browser's process tree, so the Chrome
+reference could be captured with the user's own Chrome window left untouched.
+
+Reading: at 20 tabs / 45 s settle Cindra is within +0.5% private RAM and
++1.2% working set of Chrome stable (fewer processes/renderers), and +40 ms
+startup median. The **-30% RAM target is not met** at this settle time:
+Memory Saver's discard timer (Aggressive = 2 h in upstream
+`memory_saver_mode_policy.cc`) does not fire inside 45 s, unique sites do not
+benefit from process-per-site reuse, and the fixed page set has no BFCache
+history. The viable next lever is a shorter discard/freeze policy (with a
+reload trade-off that must be measured against smoothness) plus longer-settle
+tests.
 
 ## Fixes found during verification
 

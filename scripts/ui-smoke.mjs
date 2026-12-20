@@ -112,6 +112,12 @@ async function openNtp(cdp) {
   return sessionId;
 }
 
+async function openTarget(cdp, url) {
+  const { targetId } = await cdp.send('Target.createTarget', { url });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  return sessionId;
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!existsSync(args.exe)) {
@@ -200,6 +206,15 @@ async function main() {
     })`));
     check('setup completion persists to profile pref', setup2.hidden === true,
       `hidden=${setup2.hidden}`);
+
+    const versionSession = await openTarget(cdp, 'chrome://version/');
+    const versionText = await waitFor(async () => {
+      const text = await evaluate(cdp, versionSession,
+        "document.body ? document.body.innerText : ''");
+      return text.includes('Cindra') ? text : null;
+    }, 15000, 250, 'chrome://version page');
+    check('chrome://version shows Cindra build', versionText.includes('Cindra'),
+      versionText.split('\n').find((l) => l.includes('Cindra')) || '');
   } catch (err) {
     check('harness completed', false, err.message);
   } finally {

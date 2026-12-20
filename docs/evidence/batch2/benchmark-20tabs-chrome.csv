@@ -1,0 +1,4 @@
+﻿"Browser","Run","StartupMs","PrivateMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"chrome-20","1","445","2279","3896","40","33","crashpad-handler=3MBx1; gpu-process=129MBx1; renderer=2007MBx33; utility=140MBx5"
+"chrome-20","2","469","2233","3804","39","31","crashpad-handler=3MBx1; gpu-process=157MBx1; renderer=1932MBx31; utility=142MBx6"
+"chrome-20","3","444","2284","3851","39","31","crashpad-handler=3MBx1; gpu-process=151MBx1; renderer=1989MBx31; utility=141MBx6"

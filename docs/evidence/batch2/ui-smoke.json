@@ -56,8 +56,13 @@
       "name": "setup completion persists to profile pref",
       "ok": true,
       "detail": "hidden=true"
+    },
+    {
+      "name": "chrome://version shows Cindra build",
+      "ok": true,
+      "detail": "Cindra\t162.0.8223.0 (Build ufficiale) (a 64 bit) "
     }
   ],
-  "passed": 11,
+  "passed": 12,
   "failed": 0
 }
