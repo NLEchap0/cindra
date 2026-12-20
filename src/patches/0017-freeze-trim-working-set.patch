@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
-index 74b118f412..d9491d0271 100644
+index 74b118f412..3230aa5174 100644
 --- a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
 +++ b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
 @@ -12,6 +12,7 @@
@@ -37,7 +37,7 @@ index 74b118f412..d9491d0271 100644
  #if BUILDFLAG(IS_CHROMEOS)
  #include "base/allocator/buildflags.h"
  #include "chrome/browser/performance_manager/policies/oom_score_policy_chromeos.h"
-@@ -132,6 +141,54 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
+@@ -132,6 +141,71 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
  
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -63,10 +63,27 @@ index 74b118f412..d9491d0271 100644
 +  // performance_manager::PageNodeObserver:
 +  void OnPageLifecycleStateChanged(
 +      const performance_manager::PageNode* page_node) override {
-+    if (page_node->GetLifecycleState() !=
++    if (page_node->GetLifecycleState() ==
 +        performance_manager::PageNode::LifecycleState::kFrozen) {
-+      return;
++      TrimPageRenderer(page_node);
 +    }
++  }
++  void OnIsVisibleChanged(const performance_manager::PageNode* page_node) override {
++    if (!page_node->IsVisible()) {
++      TrimPageRenderer(page_node);
++    }
++  }
++  void OnTypeChanged(const performance_manager::PageNode* page_node,
++                     performance_manager::PageType previous_type) override {
++    if (previous_type == performance_manager::PageType::kUnknown &&
++        page_node->GetType() == performance_manager::PageType::kTab &&
++        !page_node->IsVisible()) {
++      TrimPageRenderer(page_node);
++    }
++  }
++
++ private:
++  void TrimPageRenderer(const performance_manager::PageNode* page_node) {
 +    content::WebContents* web_contents = page_node->GetWebContents().get();
 +    if (!web_contents) {
 +      return;
@@ -92,7 +109,7 @@ index 74b118f412..d9491d0271 100644
  }  // namespace
  
  ChromeBrowserMainExtraPartsPerformanceManager::
-@@ -235,6 +292,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
+@@ -235,6 +309,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
    graph->PassToGraph(std::make_unique<performance_manager::FreezingPolicy>(
        std::make_unique<FreezingDiscarder>(),
        std::move(freezing_opt_out_checker)));
