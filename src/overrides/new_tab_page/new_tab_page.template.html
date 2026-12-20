@@ -11,6 +11,30 @@
   </head>
   <body>
     <main class="ntp">
+      <section class="setup" id="setup" hidden aria-labelledby="setup-title">
+        <p class="setup-micro" data-i18n="setupMicro">Primo avvio</p>
+        <h2 id="setup-title" data-i18n="setupTitle">Benvenuto in Cindra</h2>
+        <p class="setup-lead" data-i18n="setupLead">Un browser calmo e veloce. Scegli come iniziare.</p>
+        <label class="setup-row" for="setup-default">
+          <input id="setup-default" type="checkbox" checked>
+          <span>
+            <strong data-i18n="setupDefaultTitle">Imposta Cindra come browser predefinito</strong>
+            <em data-i18n="setupDefaultHint">Puoi cambiarlo in qualsiasi momento dalle impostazioni di Windows.</em>
+          </span>
+        </label>
+        <label class="setup-row" for="setup-adblock">
+          <input id="setup-adblock" type="checkbox">
+          <span>
+            <strong data-i18n="setupAdblockTitle">Abilita il blocco annunci</strong>
+            <em data-i18n="setupAdblockHint">Disattivato di default. Potrai attivarlo o disattivarlo dalle impostazioni.</em>
+          </span>
+        </label>
+        <div class="setup-actions">
+          <button id="setup-start" class="btn-primary" type="button" data-i18n="setupStart">Inizia</button>
+          <a class="btn-ghost" href="chrome://settings/importData" data-i18n="setupImport">Importa da Chrome</a>
+        </div>
+      </section>
+
       <header class="hero">
         <div class="glow" aria-hidden="true"></div>
         <h1 class="wordmark" aria-label="Cindra">
@@ -87,6 +111,7 @@
         <span id="clock" class="clock"></span>
       </footer>
     </main>
+    <script src="chrome://resources/js/load_time_data.js"></script>
     <script type="module" src="cindra_ntp.js"></script>
   </body>
 </html>

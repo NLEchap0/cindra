@@ -12,6 +12,15 @@ interface CindraStrings {
   searchPlaceholder: string;
   tilesLabel: string;
   footer: string;
+  setupMicro: string;
+  setupTitle: string;
+  setupLead: string;
+  setupDefaultTitle: string;
+  setupDefaultHint: string;
+  setupAdblockTitle: string;
+  setupAdblockHint: string;
+  setupStart: string;
+  setupImport: string;
 }
 
 const STRINGS: Record<'it' | 'en', CindraStrings> = {
@@ -22,6 +31,15 @@ const STRINGS: Record<'it' | 'en', CindraStrings> = {
     searchPlaceholder: 'Cerca con Google',
     tilesLabel: 'Collegamenti rapidi',
     footer: 'Cindra',
+    setupMicro: 'Primo avvio',
+    setupTitle: 'Benvenuto in Cindra',
+    setupLead: 'Un browser calmo e veloce. Scegli come iniziare.',
+    setupDefaultTitle: 'Imposta Cindra come browser predefinito',
+    setupDefaultHint: 'Puoi cambiarlo in qualsiasi momento dalle impostazioni di Windows.',
+    setupAdblockTitle: 'Abilita il blocco annunci',
+    setupAdblockHint: 'Disattivato di default. Potrai attivarlo o disattivarlo dalle impostazioni.',
+    setupStart: 'Inizia',
+    setupImport: 'Importa da Chrome',
   },
   en: {
     title: 'New tab',
@@ -30,6 +48,15 @@ const STRINGS: Record<'it' | 'en', CindraStrings> = {
     searchPlaceholder: 'Search with Google',
     tilesLabel: 'Quick links',
     footer: 'Cindra',
+    setupMicro: 'First run',
+    setupTitle: 'Welcome to Cindra',
+    setupLead: 'A calm, fast browser. Choose how to start.',
+    setupDefaultTitle: 'Set Cindra as your default browser',
+    setupDefaultHint: 'You can change this any time in Windows settings.',
+    setupAdblockTitle: 'Enable ad blocking',
+    setupAdblockHint: 'Off by default. You can turn it on or off in settings.',
+    setupStart: 'Get started',
+    setupImport: 'Import from Chrome',
   },
 };
 
@@ -100,3 +127,36 @@ function updateClock(): void {
 }
 updateClock();
 setInterval(updateClock, 30000);
+
+// First-run setup card: shown while the browser-side pref says setup is
+// pending (new_tab_page_ui.cc injects `cindraSetupPending` into load time
+// data). Completing it sends the two choices to the browser and hides the card.
+interface CindraLoadTimeData {
+  getBoolean(name: string): boolean;
+}
+interface CindraChromeSend {
+  send(name: string, args: unknown[]): void;
+}
+
+const loadTimeData =
+  (globalThis as unknown as { loadTimeData?: CindraLoadTimeData }).loadTimeData;
+const setupPending = loadTimeData ? loadTimeData.getBoolean('cindraSetupPending') : false;
+const setupSection = document.getElementById('setup');
+
+if (setupPending && setupSection) {
+  setupSection.hidden = false;
+  const defaultBox = document.getElementById('setup-default') as HTMLInputElement | null;
+  const adblockBox = document.getElementById('setup-adblock') as HTMLInputElement | null;
+  const startButton = document.getElementById('setup-start');
+  if (startButton) {
+    startButton.addEventListener('click', () => {
+      const makeDefault = defaultBox ? defaultBox.checked : false;
+      const adblock = adblockBox ? adblockBox.checked : false;
+      const chromeApi = (window as unknown as { chrome?: CindraChromeSend }).chrome;
+      if (chromeApi) {
+        chromeApi.send('cindraCompleteSetup', [makeDefault, adblock]);
+      }
+      setupSection.hidden = true;
+    });
+  }
+}

@@ -13,11 +13,18 @@ Lava new tab page replacing Chromium's stock NTP HTML for Cindra:
 - `cindra_ntp.css` - Lava tokens, Instrument Sans / JetBrains Mono, focus
   rings, reduced-motion support, responsive tiles.
 - `cindra_ntp.ts` - Italian/English strings, `/` to focus search, Escape to
-  clear, clock in the footer. No `innerHTML` so it is Trusted Types safe. It
-  is installed as `chrome/browser/resources/new_tab_page/cindra_ntp.ts`,
-  added to `all_ts_files` in `new_tab_page.gni` and to
-  `optimize_webui_in_files` in `BUILD.gn` so the bundle is served as
-  `cindra_ntp.js` (CSP: script-src 'self').
+  clear, clock in the footer, and the first-run setup card. No `innerHTML` so
+  it is Trusted Types safe. It is installed as
+  `chrome/browser/resources/new_tab_page/cindra_ntp.ts`, added to
+  `all_ts_files` in `new_tab_page.gni` and to `optimize_webui_in_files` in
+  `BUILD.gn` so the bundle is served as `cindra_ntp.js` (CSP: script-src
+  'self'). The card is shown when load-time data has
+  `cindraSetupPending = true`; its button sends
+  `chrome.send('cindraCompleteSetup', [makeDefault, adblock])`, handled in
+  `new_tab_page_ui.cc` (sets profile prefs `cindra.setup_complete` /
+  `cindra.adblock_enabled`, and asks Windows to set Cindra as default browser
+  when requested). The "Import from Chrome" link opens
+  `chrome://settings/importData`.
 - `chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc` gets `data:` in
   its font-src CSP so the inline data-URI fonts load; styles are inline in
   the HTML (style-src 'unsafe-inline' is already allowed for WebUI).

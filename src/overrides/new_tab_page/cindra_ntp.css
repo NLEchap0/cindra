@@ -54,6 +54,133 @@ body {
   position: relative;
 }
 
+.setup {
+  width: min(620px, 100%);
+  padding: 20px;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  background: var(--c-panel);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setup[hidden] { display: none; }
+
+.setup-micro {
+  margin: 0;
+  color: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 12px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.setup h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.setup-lead {
+  margin: 0 0 4px;
+  color: var(--c-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.setup-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.setup-row:hover { border-color: var(--c-line-strong); background: var(--c-panel-2); }
+
+.setup-row input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--c-ember);
+  cursor: pointer;
+}
+
+.setup-row input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.setup-row strong {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.setup-row em {
+  display: block;
+  margin-top: 2px;
+  color: var(--c-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-style: normal;
+}
+
+.setup-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.btn-primary {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--c-ember);
+  color: var(--c-ground);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover { background: #FF8C5C; }
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.btn-ghost {
+  color: var(--c-ember);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 4px 2px;
+}
+
+.btn-ghost:hover { text-decoration: underline; }
+
+.btn-ghost:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
 .hero {
   position: relative;
   text-align: center;
