@@ -34,10 +34,10 @@ index 721cb586c2..4898b8ef8e 100644
      key.custom_theme->AddColorMixers(provider, key);
 diff --git a/chrome/browser/ui/color/cindra_color_mixer.cc b/chrome/browser/ui/color/cindra_color_mixer.cc
 new file mode 100644
-index 0000000000..f5750972fb
+index 0000000000..a9d6761542
 --- /dev/null
 +++ b/chrome/browser/ui/color/cindra_color_mixer.cc
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,225 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -73,6 +73,13 @@ index 0000000000..f5750972fb
 +void AddCindraColorMixer(ui::ColorProvider* provider,
 +                         const ui::ColorProviderKey& key) {
 +  ui::ColorMixer& mixer = provider->AddMixer();
++
++  // System accent/focus colors used by Views focus rings (omnibox border,
++  // buttons, dialogs): replace Google blue with the Lava ember accent.
++  mixer[ui::kColorSysPrimary] = {kEmber};
++  mixer[ui::kColorSysStateFocusRing] = {kEmber};
++  mixer[ui::kColorSysStateFocusRingInverse] = {kEmber};
++  mixer[ui::kColorFocusableBorderFocused] = {kEmber};
 +
 +  // Window frame, tab strip ground and surfaces.
 +  mixer[ui::kColorFrameActive] = {kGround};

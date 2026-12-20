@@ -34,6 +34,13 @@ void AddCindraColorMixer(ui::ColorProvider* provider,
                          const ui::ColorProviderKey& key) {
   ui::ColorMixer& mixer = provider->AddMixer();
 
+  // System accent/focus colors used by Views focus rings (omnibox border,
+  // buttons, dialogs): replace Google blue with the Lava ember accent.
+  mixer[ui::kColorSysPrimary] = {kEmber};
+  mixer[ui::kColorSysStateFocusRing] = {kEmber};
+  mixer[ui::kColorSysStateFocusRingInverse] = {kEmber};
+  mixer[ui::kColorFocusableBorderFocused] = {kEmber};
+
   // Window frame, tab strip ground and surfaces.
   mixer[ui::kColorFrameActive] = {kGround};
   mixer[ui::kColorFrameInactive] = {kGround};
