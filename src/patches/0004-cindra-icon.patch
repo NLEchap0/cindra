@@ -3630,41 +3630,6 @@ zO4;RtukP^dtu5CQi58O&*?qFhKu0WFwT0d6E6dakZ??9CozdG_Ds34zW!l=Loh!`}
 zTy&z>G4Jm=aHTA==;xP@?UsSF8SeD<{a9Lm+0EpLL+eHtU{Er6y85}Sb4q9e0I6!a
 A^Z)<=
 
-diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
-index a6d969df56..3fdb497445 100644
---- a/chrome/install_static/chromium_install_modes.h
-+++ b/chrome/install_static/chromium_install_modes.h
-@@ -21,7 +21,7 @@ inline constexpr wchar_t kCompanyPathName[] = L"";
- 
- // The brand-specific product name to be included as a component of the install
- // and user data directory paths.
--inline constexpr wchar_t kProductPathName[] = L"Chromium";
-+inline constexpr wchar_t kProductPathName[] = L"Cindra";
- 
- // The brand-specific safe browsing client name.
- inline constexpr char kSafeBrowsingName[] = "chromium";
-@@ -54,15 +54,15 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
-         .logo_suffix = L"",  // No logo suffix for the primary install mode.
-         .app_guid =
-             L"",  // Empty app_guid since no integration with Google Update.
--        .base_app_name = L"Chromium",              // A distinct base_app_name.
--        .base_app_id = L"Chromium",                // A distinct base_app_id.
--        .browser_prog_id_prefix = L"ChromiumHTM",  // Browser ProgID prefix.
-+        .base_app_name = L"Cindra",                // A distinct base_app_name.
-+        .base_app_id = L"Cindra",                  // A distinct base_app_id.
-+        .browser_prog_id_prefix = L"CindraHTM",  // Browser ProgID prefix.
-         .browser_prog_id_description =
--            L"Chromium HTML Document",  // Browser ProgID description.
-+            L"Cindra HTML Document",  // Browser ProgID description.
-         .direct_launch_url_scheme = "chromium",
--        .pdf_prog_id_prefix = L"ChromiumPDF",  // PDF ProgID prefix.
-+        .pdf_prog_id_prefix = L"CindraPDF",  // PDF ProgID prefix.
-         .pdf_prog_id_description =
--            L"Chromium PDF Document",  // PDF ProgID description.
-+            L"Cindra PDF Document",  // PDF ProgID description.
-         .active_setup_guid =
-             L"{7D2B3E1D-D096-4594-9D8F-A6667F12E0AC}",  // Active Setup
-                                                         // GUID.
 diff --git a/chrome/installer/mini_installer/mini_installer.ico b/chrome/installer/mini_installer/mini_installer.ico
 index d3988add6db4049862cf2054b0579ac8449c1669..80f4b3a0149f59c1398fb81defa861e652919196 100644
 GIT binary patch
