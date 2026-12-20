@@ -82,11 +82,29 @@ After shortening the Aggressive Memory Saver discard timer to 5 minutes
 Raw: `longsettle-20tabs-pgouse.csv`, `longsettle-20tabs-chrome.csv`.
 *Startup values in this long test are outliers/noisy (the same build measured
 485 ms median in the 45 s test); ignore them. The memory numbers are single
-runs: Cindra is -25.0% private RAM and -17.2% working set vs Chrome. The
-5-minute Memory Saver timer is still gated by Chrome's 10-minute non-visible
-tab protection window, so an 11+ minute settle would discard more; that is the
-next tuning/measurement step to reach a repeatable -30%. Tradeoff: discarded
-background tabs reload when clicked (smoothness must be watched).
+runs: Cindra is -25.0% private RAM and -17.2% working set vs Chrome.
+
+### After releasing idle renderers (same build + patch 0011 addition)
+
+`kTrackEmptyRendererProcessesForReuse` and
+`kKeepDefaultSearchEngineRendererAlive` were disabled, then the 7-minute
+20-tab run was repeated (`longsettle-20tabs-pgouse-v2.csv`):
+
+| Build | Private (MB) | Working set (MB) | Processes / renderers |
+|---|---|---|---|
+| Cindra batch 2 v2 | **1125** | **2306** | 28 / 22 |
+| Chrome stable 159 | 2129 | 3660 | 36 / 29 |
+| Delta | **-47.2%** | **-37.0%** | -8 procs |
+
+Local State of that profile recorded `tab_stats.discards_proactive = 18` out of
+20 tabs; empty renderers and the DSE renderer were released. With the default
+Aggressive Memory Saver (5-minute timer) the **-30% RAM target at 20 tabs is
+met** after ~7 minutes idle: -47% private RAM / -37% working set vs Chrome
+stable 159. At 45 s settle both are equal because no tab is discarded yet.
+Tradeoff: discarded background tabs reload when clicked (smoothness tradeoff,
+mitigated by freezing and the 5-minute inactivity threshold users can change in
+Memory Saver settings). All checks rerun green after this change: ui-smoke
+12/12, compat-smoke 12/12, ui-audit 30/30, script-checks 22/22.
 
 ## Fixes found during verification
 

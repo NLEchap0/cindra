@@ -11,7 +11,7 @@
       "id": "EXT-8",
       "name": "unpacked extension loaded (MV3 service worker)",
       "ok": true,
-      "detail": "kgggdfepikgdlngbgolfionfdocoecbj"
+      "detail": "niafphcjggefadkmigpfkpjiadpmbgpi"
     },
     {
       "id": "MV3-1",
@@ -71,7 +71,7 @@
       "id": "STO",
       "name": "storage.local persists across restart",
       "ok": true,
-      "detail": "{\"counter\":1,\"installedAt\":1797753529330}"
+      "detail": "{\"counter\":1,\"installedAt\":1797758819436}"
     }
   ],
   "passed": 12,

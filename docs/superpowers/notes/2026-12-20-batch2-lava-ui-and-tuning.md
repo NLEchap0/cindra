@@ -61,8 +61,12 @@ Result of the first post-PGO code batch. Patches 0001-0016; evidence in
   3898 MB WS vs Chrome stable 445 ms / 2279 MB / 3851 MB - target -30% not
   met at short settle. After making Aggressive Memory Saver discard after
   5 minutes (upstream 2 h), a 420 s settle single run gave Cindra 1598 MB
-  private / 3029 MB WS vs Chrome 2129 MB / 3660 MB (-25% / -17%, single run;
-  the 10-minute non-visible protection window still limits full effect).
+  private / 3029 MB WS vs Chrome 2129 MB / 3660 MB (-25% / -17%). Disabling
+  `kTrackEmptyRendererProcessesForReuse` and
+  `kKeepDefaultSearchEngineRendererAlive` brought the same 7-minute run to
+  1125 MB private / 2306 MB WS vs Chrome 2129 / 3660 (-47% / -37%; 18 of 20
+  tabs discarded), meeting the -30% RAM target at 20 tabs under the default
+  Aggressive Memory Saver, with discarded tabs reloading on click.
   Evidence: `docs/evidence/batch2/`.
 
 ## Open issues found / deferred
