@@ -1,0 +1,4 @@
+﻿"Browser","Run","StartupMs","PrivateMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"cindra-prefreeze-v3","1","1413","2199","3801","38","32","crashpad-handler=3MBx1; gpu-process=144MBx1; renderer=1963MBx32; utility=90MBx4"
+"cindra-prefreeze-v3","2","640","2129","3648","36","29","crashpad-handler=5MBx2; gpu-process=163MBx1; renderer=1879MBx29; utility=82MBx4"
+"cindra-prefreeze-v3","3","571","2117","3660","35","29","crashpad-handler=2MBx1; gpu-process=160MBx1; renderer=1875MBx29; utility=81MBx4"

@@ -83,6 +83,10 @@ function Get-ProcessTree([int]$RootPid) {
     $byParent[$ppid] += $proc
   }
   $result = @()
+  # Include the launched browser process itself (it has no --type switch), not
+  # only its children, so browser-process memory is part of the sum.
+  $root = $all | Where-Object { [int]$_.ProcessId -eq $RootPid } | Select-Object -First 1
+  if ($root) { $result += $root }
   $queue = [System.Collections.Generic.Queue[int]]::new()
   $queue.Enqueue($RootPid)
   $seen = @{}

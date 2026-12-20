@@ -106,6 +106,30 @@ mitigated by freezing and the 5-minute inactivity threshold users can change in
 Memory Saver settings). All checks rerun green after this change: ui-smoke
 12/12, compat-smoke 12/12, ui-audit 30/30, script-checks 22/22.
 
+## Pre-freeze memory pass (20 tabs, 45 s settle, 3 runs each)
+
+Harness fixed to include the launched browser process itself in the process
+tree (earlier runs sometimes omitted it). Additional pre-freeze levers applied
+in patch 0011/0010: spare renderer disabled, Blink strong memory cache 8/2 MB
+(was 32/8, upstream 200/100), subframe process shutdown 2 s (was 10 s),
+`kMemoryPurgeOnFreeze` + limit enabled, process-per-site reuse threshold 8
+(was 2 upstream), `kMemorySaverMemoryCoordinatorPolicy` enabled, plus the
+earlier service/preloading removals.
+
+| Build | Startup median (ms) | Private median (MB) | Working set median (MB) | Processes (median) | Renderers |
+|---|---|---|---|---|---|
+| Cindra (pre-freeze) | 575 | **2235** | **3783** | 35 | 27-31 |
+| Chrome stable 159 | 558 | 2389 | 4005 | 38 | 29-32 |
+| Delta | +17 ms | **-6.4%** | **-5.5%** | -3 | -2 |
+
+Raw: `prefreeze-20tabs-cindra-acc.csv`, `prefreeze-20tabs-chrome-acc.csv`.
+This is the honest "before any freeze/discard" improvement: ~6% less RAM and
+three fewer processes than Chrome stable, not a dramatic win - the active
+pages' renderer heaps dominate and cannot be compressed without discarding or
+freezing. With the default Aggressive Memory Saver the long-settle result
+above reaches -47% private RAM after the 5-minute discard timer; with
+`kMemoryPurgeOnFreeze` the frozen tabs purge caches without being discarded.
+
 ## UI polish pass (after feedback)
 
 - First-run NTP compact layout: setup card + compact wordmark + Lava search
