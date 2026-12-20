@@ -19,6 +19,20 @@
 
 * { box-sizing: border-box; }
 
+/* First-run card layout: compact hero and no tiles so the card, the wordmark
+ * and the Lava search field fit one viewport on a laptop screen. */
+body.setup-open .ntp {
+  justify-content: flex-start;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+body.setup-open .hero { margin-bottom: 0; }
+body.setup-open .wordmark { font-size: 30px; line-height: 34px; }
+body.setup-open .wordmark .mark { width: 30px; height: 30px; }
+body.setup-open .tagline { display: none; }
+body.setup-open .tiles { display: none; }
+
 html, body {
   height: 100%;
   margin: 0;

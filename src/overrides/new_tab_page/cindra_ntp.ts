@@ -144,6 +144,7 @@ const setupPending = loadTimeData ? loadTimeData.getBoolean('cindraSetupPending'
 const setupSection = document.getElementById('setup');
 
 if (setupPending && setupSection) {
+  document.body.classList.add('setup-open');
   setupSection.hidden = false;
   const defaultBox = document.getElementById('setup-default') as HTMLInputElement | null;
   const adblockBox = document.getElementById('setup-adblock') as HTMLInputElement | null;
@@ -157,6 +158,7 @@ if (setupPending && setupSection) {
         chromeApi.send('cindraCompleteSetup', [makeDefault, adblock]);
       }
       setupSection.hidden = true;
+      document.body.classList.remove('setup-open');
     });
   }
 }

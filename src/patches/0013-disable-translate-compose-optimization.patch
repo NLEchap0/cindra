@@ -1,3 +1,18 @@
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc b/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
+index 907bc2b9c5..d397bb0c76 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
++++ b/chrome/browser/ui/views/omnibox/omnibox_placeholder_util.cc
+@@ -121,7 +121,9 @@ bool ShouldShowPlaceholderText(const OmniboxController& controller,
+   // are met:
+   if (!aim_button_visible ||
+       AreAimHintImpressionLimitsReached(controller, aim_hint_currently_shown)) {
+-    return false;
++    // Cindra: without the AI Mode hint, keep the default-search placeholder
++    // visible even while the omnibox is focused and empty.
++    return controller.edit_model()->keyword_placeholder().empty();
+   }
+ 
+   // Hide the AIM placeholder when the AIM button is focused.
 diff --git a/components/compose/core/browser/compose_features.cc b/components/compose/core/browser/compose_features.cc
 index a3a4aec0f6..4be4940f64 100644
 --- a/components/compose/core/browser/compose_features.cc

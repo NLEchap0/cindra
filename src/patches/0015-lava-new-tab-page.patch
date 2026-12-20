@@ -13,10 +13,10 @@ index a126e50d59..c2f78970a6 100644
    commerce::RegisterProfilePrefs(registry);
    context_hub::prefs::RegisterProfilePrefs(registry);
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.html b/chrome/browser/resources/new_tab_page/new_tab_page.html
-index fdc88660c2..124927ac90 100644
+index fdc88660c2..1a36c43e9c 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.html
 +++ b/chrome/browser/resources/new_tab_page/new_tab_page.html
-@@ -1,43 +1,615 @@
+@@ -1,43 +1,631 @@
  <!doctype html>
 -<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{roundedIconsAttribute} $i18n{webuiRoundedIconsAttribute}>
 +<html lang="it">
@@ -72,6 +72,20 @@ index fdc88660c2..124927ac90 100644
 +}
 +
 +* { box-sizing: border-box; }
++
++/* First-run card layout: compact hero and no tiles so the card, the wordmark
++ * and the Lava search field fit one viewport on a laptop screen. */
++body.setup-open .ntp {
++  justify-content: flex-start;
++  gap: 16px;
++  padding-top: 20px;
++}
++
++body.setup-open .hero { margin-bottom: 0; }
++body.setup-open .wordmark { font-size: 30px; line-height: 34px; }
++body.setup-open .wordmark .mark { width: 30px; height: 30px; }
++body.setup-open .tagline { display: none; }
++body.setup-open .tiles { display: none; }
 +
 +html, body {
 +  height: 100%;
@@ -648,6 +662,7 @@ index fdc88660c2..124927ac90 100644
 +const setupPending = loadTimeData ? loadTimeData.getBoolean('cindraSetupPending') : false;
 +const setupSection = document.getElementById('setup');
 +if (setupPending && setupSection) {
++    document.body.classList.add('setup-open');
 +    setupSection.hidden = false;
 +    const defaultBox = document.getElementById('setup-default');
 +    const adblockBox = document.getElementById('setup-adblock');
@@ -661,13 +676,14 @@ index fdc88660c2..124927ac90 100644
 +                chromeApi.send('cindraCompleteSetup', [makeDefault, adblock]);
 +            }
 +            setupSection.hidden = true;
++            document.body.classList.remove('setup-open');
 +        });
 +    }
 +}</script>
    </body>
  </html>
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-index 72f891fb74..63018cd34a 100644
+index 72f891fb74..f6cd0305ca 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 @@ -19,6 +19,7 @@
@@ -718,7 +734,7 @@ index 72f891fb74..63018cd34a 100644
 +  source->OverrideContentSecurityPolicy(
 +      network::mojom::CSPDirectiveName::ScriptSrc,
 +      "script-src chrome://resources chrome://webui-test 'self' "
-+      "'sha256-xyvF0uJE3kKHgOQaLCt7rWgx7gMW911LH+AYmZY12HE=';");
++      "'sha256-4Brs3YpT5orcAwllJb7QD77/W4ExTfoFGU49JLkHims=';");
 +
    return source;
  }

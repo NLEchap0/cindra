@@ -244,10 +244,21 @@ index c83134b9fb..66d0400588 100644
  BASE_FEATURE_PARAM(base::TimeDelta,
                     kDeferComponentUpdatesRetryInterval,
 diff --git a/components/performance_manager/features.cc b/components/performance_manager/features.cc
-index 80156a69b4..5f3f2329e1 100644
+index 80156a69b4..30dd9779af 100644
 --- a/components/performance_manager/features.cc
 +++ b/components/performance_manager/features.cc
-@@ -345,13 +345,10 @@ BASE_FEATURE(kUnimportantFramesPriority, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -161,8 +161,9 @@ BASE_FEATURE(kUnthrottledTabProcessReporting, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ #endif
+ 
++// Cindra: while Memory Saver is on, cap stateful memory consumers as well.
+ BASE_FEATURE(kMemorySaverMemoryCoordinatorPolicy,
+-             base::FEATURE_DISABLED_BY_DEFAULT);
++             base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kLevelDBSiteDataStoreBestEffort,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -345,13 +346,10 @@ BASE_FEATURE(kUnimportantFramesPriority, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kThrottleUnimportantFrameRate, base::FEATURE_DISABLED_BY_DEFAULT);
  
