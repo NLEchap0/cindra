@@ -1,52 +1,17 @@
-diff --git a/chrome/browser/performance_manager/policies/discard_eligibility_policy.h b/chrome/browser/performance_manager/policies/discard_eligibility_policy.h
-index 28c259e6cd..7c42b534e8 100644
---- a/chrome/browser/performance_manager/policies/discard_eligibility_policy.h
-+++ b/chrome/browser/performance_manager/policies/discard_eligibility_policy.h
-@@ -29,15 +29,10 @@ namespace performance_manager::policies {
- namespace internal {
- // kNonVisiblePagesUrgentProtectionTime is encapsulated in CanDiscard(). This is
- // only accessible to testing code.
--#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
-+// Cindra: no protection window for hidden tabs - they become eligible for
-+// freezing and discarding immediately when hidden.
- inline constexpr base::TimeDelta kNonVisiblePagesUrgentProtectionTime =
-     base::TimeDelta();
--#else
--// Time during which non visible pages are protected from urgent discarding
--// (not on ChromeOS).
--inline constexpr base::TimeDelta kNonVisiblePagesUrgentProtectionTime =
--    base::Minutes(10);
--#endif
- 
- }  // namespace internal
- 
-diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-index d72a02ce2a..90fb9f56ce 100644
---- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-+++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-@@ -249,7 +249,11 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
-     case MemorySaverModeAggressiveness::kMedium:
-       return base::Hours(4);
-     case MemorySaverModeAggressiveness::kAggressive:
--      return base::Hours(2);
-+      // Cindra default mode: discard inactive tabs right after they are hidden
-+      // (a two-second delay lets a freshly created frame exist so the discard
-+      // is allowed; freeze + memory purge happen immediately). Tabs reload
-+      // when the user switches back.
-+      return base::Seconds(2);
-   }
-   NOTREACHED();
- }
 diff --git a/components/performance_manager/user_tuning/prefs.cc b/components/performance_manager/user_tuning/prefs.cc
-index 296e1a3a1f..7d285bcd54 100644
+index 296e1a3a1f..89810c52d9 100644
 --- a/components/performance_manager/user_tuning/prefs.cc
 +++ b/components/performance_manager/user_tuning/prefs.cc
-@@ -43,10 +43,10 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+@@ -42,11 +42,15 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+   registry->RegisterIntegerPref(
        kMemorySaverModeTimeBeforeDiscardInMinutes,
        kDefaultMemorySaverModeTimeBeforeDiscardInMinutes);
++  // Cindra: automatic tab discarding is off by default so page sessions are
++  // never thrown away; background freezes and memory purges reclaim RAM while
++  // keeping every tab alive. Memory Saver can be enabled in settings and uses
++  // the Aggressive profile when turned on.
    registry->RegisterIntegerPref(
--      kMemorySaverModeState, static_cast<int>(MemorySaverModeState::kDisabled));
-+      kMemorySaverModeState, static_cast<int>(MemorySaverModeState::kEnabled));
+       kMemorySaverModeState, static_cast<int>(MemorySaverModeState::kDisabled));
    registry->RegisterIntegerPref(
        kMemorySaverModeAggressiveness,
 -      static_cast<int>(MemorySaverModeAggressiveness::kMedium));
