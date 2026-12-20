@@ -166,6 +166,8 @@ async function main() {
         tiles: document.querySelectorAll('.tile').length
       })`);
       const parsed = JSON.parse(raw);
+      const jsReady = await ev("document.body.classList.contains('setup-open')");
+      if (!jsReady) return null;
       parsed.fonts = await ev(
         "document.fonts.ready.then(() => document.fonts.check('12px \"Instrument Sans\"') && document.fonts.check('12px \"JetBrains Mono\"'))");
       return parsed.title === expected.title ? parsed : null;
