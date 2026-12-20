@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
-index 74b118f412..3230aa5174 100644
+index 74b118f412..eb3d969f6f 100644
 --- a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
 +++ b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
 @@ -12,6 +12,7 @@
@@ -37,7 +37,7 @@ index 74b118f412..3230aa5174 100644
  #if BUILDFLAG(IS_CHROMEOS)
  #include "base/allocator/buildflags.h"
  #include "chrome/browser/performance_manager/policies/oom_score_policy_chromeos.h"
-@@ -132,6 +141,71 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
+@@ -132,6 +141,76 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
  
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -96,7 +96,12 @@ index 74b118f412..3230aa5174 100644
 +    if (!render_process_host) {
 +      return;
 +    }
-+    const base::Process& process = render_process_host->GetProcess();
++    // Open a dedicated handle with the rights needed by
++    // SetProcessWorkingSetSize; the handle stored in RenderProcessHost may not
++    // carry PROCESS_SET_QUOTA.
++    base::Process process = base::Process::OpenWithAccess(
++        render_process_host->GetProcess().Pid(),
++        PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION);
 +    if (!process.IsValid()) {
 +      return;
 +    }
@@ -109,7 +114,7 @@ index 74b118f412..3230aa5174 100644
  }  // namespace
  
  ChromeBrowserMainExtraPartsPerformanceManager::
-@@ -235,6 +309,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
+@@ -235,6 +314,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
    graph->PassToGraph(std::make_unique<performance_manager::FreezingPolicy>(
        std::make_unique<FreezingDiscarder>(),
        std::move(freezing_opt_out_checker)));
