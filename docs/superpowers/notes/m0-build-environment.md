@@ -160,6 +160,23 @@ Status of verification: the ledger deferred `scripts\sync.ps1` and
 exercised by the builds recorded in the ledger; rerun it once to confirm the
 current version.
 
+## Update 2026-12-20
+
+- Windows SDK 10.0.28000.0 is installed on the build machine; the local
+  deviations in `build/config/win/BUILD.gn` (NTDDI) and
+  `build/toolchain/win/setup_toolchain.py` (SDK version) have been reverted to
+  upstream values. The checkout now differs from upstream only by the applied
+  patch series.
+- `scripts/sync.ps1` now refuses dirty trees (with `-AllowDirty`/`-Force`
+  overrides), keeps TLS verification on unless `-InsecureTls` is passed, and
+  restores environment variables afterwards. It still does not run
+  `gclient runhooks` (hooks need CIPD, unavailable here).
+- `scripts/build.ps1 -Config` accepts `Dev`, `Release`, `PgoGen`, `PgoUse`.
+- `scripts/tests/script-checks.ps1` is the verification command for the repo
+  scripts (syntax, patch reverse-apply, idempotent apply-patches, ui-audit
+  offline, dashboard snapshot, branding scripts, NTP build/type-check).
+- Patch 0001/0002 were regenerated as LF so the series reverse-applies cleanly.
+
 ## 5. Commands
 
 Sync (incremental, after the initial shallow sync):

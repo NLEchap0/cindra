@@ -39,7 +39,9 @@ Standing rules for every artifact in this repo (code, UI, docs). User directive,
 - PowerShell: `$ErrorActionPreference = 'Stop'`, quoted paths, exit codes
   checked, no secrets in output. Python: stdlib first, type-honest, no globals.
 - Tests or a verification command for every script and every build-affecting
-  change.
+  change. Repo scripts and patch integrity: `scripts/tests/script-checks.ps1`;
+  browser compatibility smoke: `scripts/compat-smoke.mjs`; startup and memory
+  checks: `scripts/measure-baseline.ps1`, `scripts/startup-metrics.mjs`.
 
 ## Process
 
