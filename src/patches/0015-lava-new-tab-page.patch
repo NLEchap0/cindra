@@ -13,10 +13,10 @@ index a126e50d59..c2f78970a6 100644
    commerce::RegisterProfilePrefs(registry);
    context_hub::prefs::RegisterProfilePrefs(registry);
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.html b/chrome/browser/resources/new_tab_page/new_tab_page.html
-index fdc88660c2..d4b9aceab4 100644
+index fdc88660c2..124927ac90 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.html
 +++ b/chrome/browser/resources/new_tab_page/new_tab_page.html
-@@ -1,43 +1,613 @@
+@@ -1,43 +1,615 @@
  <!doctype html>
 -<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{roundedIconsAttribute} $i18n{webuiRoundedIconsAttribute}>
 +<html lang="it">
@@ -540,8 +540,10 @@ index fdc88660c2..d4b9aceab4 100644
 +        <span id="clock" class="clock"></span>
 +      </footer>
 +    </main>
-+    <script src="chrome://resources/js/load_time_data.js"></script>
-+    <script>"use strict";
++    <script type="module" src="strings.m.js"></script>
++    <script type="module">import {loadTimeData as __cindraLoadTimeData} from 'chrome://resources/js/load_time_data.js';
++if (!globalThis.loadTimeData) { globalThis.loadTimeData = __cindraLoadTimeData; }
++"use strict";
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -665,7 +667,7 @@ index fdc88660c2..d4b9aceab4 100644
    </body>
  </html>
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-index 72f891fb74..2647610ce9 100644
+index 72f891fb74..63018cd34a 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 @@ -19,6 +19,7 @@
@@ -716,7 +718,7 @@ index 72f891fb74..2647610ce9 100644
 +  source->OverrideContentSecurityPolicy(
 +      network::mojom::CSPDirectiveName::ScriptSrc,
 +      "script-src chrome://resources chrome://webui-test 'self' "
-+      "'sha256-TJw6OitQP5rx/0Mx4jAvQ9tt6NpnIdxWHofolUoeJFU=';");
++      "'sha256-xyvF0uJE3kKHgOQaLCt7rWgx7gMW911LH+AYmZY12HE=';");
 +
    return source;
  }

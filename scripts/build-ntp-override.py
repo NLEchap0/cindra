@@ -52,7 +52,15 @@ def transpile_ts(ts_path: Path) -> str:
         js = js_file.read_text(encoding='utf-8')
     # Strip a trailing sourceMappingURL comment if present.
     lines = [line for line in js.splitlines() if not line.startswith('//# sourceMappingURL=')]
-    return '\n'.join(lines).rstrip('\n')
+    js = '\n'.join(lines).rstrip('\n')
+    # The inline script is an ES module: strings.m.js loads the localized data
+    # into the shared load_time_data module, and this import exposes the same
+    # instance to the page logic below.
+    prelude = (
+        "import {loadTimeData as __cindraLoadTimeData} from "
+        "'chrome://resources/js/load_time_data.js';\n"
+        "if (!globalThis.loadTimeData) { globalThis.loadTimeData = __cindraLoadTimeData; }\n")
+    return prelude + js
 
 
 def build_outputs() -> tuple[str, str]:
