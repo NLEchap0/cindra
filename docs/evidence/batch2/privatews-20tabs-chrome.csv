@@ -1,0 +1,4 @@
+﻿"Browser","Run","StartupMs","PrivateMB","PrivateWSMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"chrome-stable","1","1152","2487","1997","4261","42","34","browser=119MBx1; crashpad-handler=3MBx1; gpu-process=145MBx1; renderer=2082MBx34; utility=139MBx5"
+"chrome-stable","2","984","2372","1891","4070","40","31","browser=119MBx1; crashpad-handler=3MBx1; gpu-process=174MBx1; renderer=1933MBx31; utility=143MBx6"
+"chrome-stable","3","865","2430","1951","4105","40","31","browser=118MBx1; crashpad-handler=3MBx1; gpu-process=171MBx1; renderer=1997MBx31; utility=142MBx6"

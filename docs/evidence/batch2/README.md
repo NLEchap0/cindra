@@ -175,3 +175,42 @@ background tab is reloaded when activated.
 - `new_tab_page_ui.cc` uses `base::ListValue` for message callbacks in this
   Chromium version; load-time data must be loaded as an ES module
   (`strings.m.js` + inline module under CSP hash), patch 0015.
+
+## Final session-preserving RAM pass (2026-12-20)
+
+Memory Saver automatic discarding is off by default (patch 0010), so tabs are
+never reloaded or discarded on activation. Instead patch 0017 adds
+`CindraWorkingSetTrimPolicy`, a Performance Manager policy that every 10 s
+trims the working set of renderer processes hosting only hidden (>= 5 s),
+loaded, non-audible tabs via `SetProcessWorkingSetSize`; visible, loading,
+audio, PiP, capture and device-connected tabs are protected. Freeze on hide
+and purge on freeze remain active. Sessions stay alive: DOM, input and JS
+state survive and pages fault back in on return.
+
+Harness change: `measure-baseline.ps1` now also reports `PrivateWSMB`
+(private working set, comparable to Task Manager) alongside private commit
+and total working set.
+
+20 real sites, 45 s settle, 3 runs each
+(`privatews-20tabs-cindra.csv`, `privatews-20tabs-chrome.csv`):
+
+| Metric (median) | Cindra final | Chrome stable 159 | Delta |
+|---|---|---|---|
+| Startup (ms) | 944 | 984 | -40 ms |
+| Private commit (MB) | 2316 | 2430 | -4.7% |
+| Private working set (MB) | **525** | 1951 | **-73.1%** |
+| Total working set (MB) | **1081** | 4105 | **-73.7%** |
+| Processes / renderers | 36 / 28 | 40 / 31 | -4 / -3 |
+
+Before the trim, Cindra freeze+purge at 20 tabs was 2286 MB private commit /
+3899 MB working set (`freeze-20tabs-cindra.csv`). Private commit stays flat
+because trimmed pages remain committed (standby/pagefile); resident physical
+RAM drops sharply. Startup medians in the final pair were measured under
+elevated system load right after each other and are comparable within the
+pair, not to earlier lighter-load runs.
+
+Checks: ui-smoke 12/12, compat-smoke 12/12, ui-audit -CheckLavaUi 30/30,
+session-smoke 9/9 (`session-smoke.json`, three hidden tabs kept for 25 s keep
+DOM values and JS state with `wasDiscarded=false`), script-checks 22/22.
+This supersedes the earlier immediate freeze/discard mode (-62% private
+commit with tab reloads), which the user rejected for sacrificing sessions.

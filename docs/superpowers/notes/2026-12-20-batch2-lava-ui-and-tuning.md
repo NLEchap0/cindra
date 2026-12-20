@@ -92,5 +92,52 @@ Result of the first post-PGO code batch. Patches 0001-0016; evidence in
   162 unbranded has no Chrome importer (bookmarks HTML/Firefox/IE/Edge only);
   implementing a Chrome importer remains open.
 - M5 installer/signing/updater still pending; `mini_installer` not built yet.
+- Earlier freeze/discard attempts with event-triggered working-set trimming
+  were unreliable: tabs opened in the background from the command line never
+  transition through hide/type callbacks, so the trim rarely fired.
+  Replaced by the periodic process scan below.
 - 20/50-tab RAM and frame-drop smoothness measurements still missing.
 - More AI features may need disabling (search for remaining AI UI strings).
+
+## Final session-preserving RAM pass (supersedes immediate discard)
+
+User constraint: save RAM **without sacrificing page sessions** (no reload or
+discard on tab switch). Changes:
+
+- Patch 0010: Memory Saver default `kDisabled` (Aggressive profile kept when
+  the user enables it in settings); no automatic tab discarding.
+- Patch 0017: `CindraWorkingSetTrimPolicy` runs on the Performance Manager
+  graph every 10 s and calls `SetProcessWorkingSetSize(-1, -1)` on renderer
+  processes whose frames all belong to hidden (>= 5 s), loaded, non-audible
+  tabs (visible, loading, audio, PiP, capture and device-connected tabs are
+  protected). The browser opens the renderer with
+  `PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION`; the sandboxed renderer
+  cannot trim itself. Pages remain mapped and alive; they fault back in on
+  return.
+- Freeze on hide (0 s protection) and `kMemoryPurgeOnFreeze` remain enabled.
+- Harness now reports `PrivateWSMB` (private working set, same as Task
+  Manager's "Memory (private working set)") in addition to private commit and
+  total working set.
+
+20 real-site tabs, 45 s settle, 3 runs, fresh profile
+(`privatews-20tabs-cindra.csv`, `privatews-20tabs-chrome.csv`):
+
+| Metric | Cindra freeze+purge (no trim, `freeze-20tabs-cindra.csv`) | Cindra final | Chrome stable 159 |
+|---|---|---|---|
+| Startup median (ms) | 557 | 944 | 984 |
+| Private commit median (MB) | 2286 | 2316 | 2430 |
+| Private working set median (MB) | not measured | **525** | 1951 |
+| Total working set median (MB) | 3899 | **1081** | 4105 |
+| Processes / renderers | 36 / 28 | 36 / 28 | 40 / 31 |
+
+Paired final run: -4.7% private commit, **-73.1% private working set**,
+-73.7% total working set vs Chrome stable. Startup medians in the final pair
+are both higher than earlier runs (system load); compare within the pair.
+Private commit stays flat because trimming moves resident pages out of the
+working set (standby/pagefile) rather than freeing the address space; the
+physical RAM used by Cindra drops sharply.
+
+Verification: `session-smoke` 9/9 (three hidden tabs kept for 25 s keep DOM
+inputs, JS globals, single navigation, `wasDiscarded=false`), `ui-smoke`
+12/12, `compat-smoke` 12/12, `ui-audit -CheckLavaUi` 30/30, `script-checks`
+22/22. Evidence: `privatews-20tabs-*.csv`, `session-smoke.json`.

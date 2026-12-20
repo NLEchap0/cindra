@@ -1,0 +1,4 @@
+﻿"Browser","Run","StartupMs","PrivateMB","PrivateWSMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"cindra-trim","1","944","2344","529","1149","38","30","browser=116MBx1; crashpad-handler=3MBx1; gpu-process=131MBx1; renderer=1992MBx30; utility=103MBx5"
+"cindra-trim","2","864","2316","525","1081","36","28","browser=142MBx1; crashpad-handler=5MBx2; gpu-process=157MBx1; renderer=1930MBx28; utility=82MBx4"
+"cindra-trim","3","966","2259","471","1035","36","27","browser=114MBx1; crashpad-handler=5MBx2; gpu-process=155MBx1; renderer=1904MBx27; utility=82MBx4"

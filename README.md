@@ -14,11 +14,13 @@ premium and calm.
   all 81 translations rebranded to Cindra.
 - M2 strip and tune: done for defaults - background mode/prewarm/AI Mode/Lens
   off, sync/sign-in/GCM disabled, metrics/UKM/crash upload and Translate/
-  Compose/Optimization Guide off, Memory Saver enabled (Aggressive) plus
-  startup/memory tuning defaults (patches 0006-0014).
-- M3 benchmark harness: `scripts/measure-baseline.ps1` (private and
-  working-set memory, medians), `scripts/startup-metrics.mjs` (Startup.*
-  histograms) and evidence in `docs/evidence/`.
+  Compose/Optimization Guide off, Memory Saver automatic tab discarding off by
+  default, periodic working-set trim of hidden renderers (sessions stay
+  alive), plus startup/memory tuning defaults (patches 0006-0011, 0017).
+- M3 benchmark harness: `scripts/measure-baseline.ps1` (private commit,
+  private working set and total working set, medians),
+  `scripts/startup-metrics.mjs` (Startup.* histograms), `scripts/session-smoke.mjs`
+  (live-session preservation) and evidence in `docs/evidence/`.
 - M4 official ThinLTO + PGO phase 2 build: built and measured
   (`out/PgoUse`, 288.8 MB chrome.dll).
 - Lava UI: Lava new tab page with bundled fonts, Lava color mixer for native
@@ -33,14 +35,15 @@ premium and calm.
 Lava screenshot: `docs/ui-exploration/build-window.png`.
 
 Measured results (see `docs/evidence/`): 10 tabs / 45 s settle: private RAM
-992 MB vs Chrome stable 990 MB, startup median 394 ms vs 409 ms; 20 tabs
-before any freeze/discard (45 s, fixed harness including the browser
-process): **2235 MB private vs Chrome stable 2389 MB (-6.4%)**, working set
-3783 vs 4005 MB (-5.5%), 35 vs 38 processes; with minimum-RAM defaults
-(freeze immediately on hide, discard 2 s after hiding, visible/audio tabs
-protected): 20 tabs / 45 s -> **907 MB private vs Chrome 2389 MB (-62%)**,
-working set 2009 vs 4005 MB (-49.8%), 26-28 vs 38 processes; background tabs
-reload when activated (default tradeoff).
+992 MB vs Chrome stable 990 MB, startup median 394 ms vs 409 ms. 20 tabs /
+45 s settle, 3 runs, **session-preserving** (no tab is discarded or reloaded):
+Cindra 2316 MB private commit vs Chrome stable 2430 MB (-4.7%), **private
+working set 525 vs 1951 MB (-73.1%)**, total working set 1081 vs 4105 MB
+(-73.7%), 36 vs 40 processes; paired startup median 944 vs 984 ms (elevated
+by system load during both runs). Hidden tabs stay alive - DOM, input and JS
+state are preserved and pages fault back in when the tab is shown again
+(`scripts/session-smoke.mjs` 9/9). An earlier immediate freeze/discard mode
+reached -62% private commit but reloaded background tabs and was rejected.
 
 ## UI
 
@@ -87,6 +90,7 @@ Checks:
     powershell -File scripts/measure-baseline.ps1 -Urls ... -Runs 3
     node scripts/compat-smoke.mjs                      # extensions/DNR/SW/storage smoke
     node scripts/ui-smoke.mjs                          # Lava NTP + first-run card checks
+    node scripts/session-smoke.mjs                     # page sessions survive background trim
     node scripts/startup-metrics.mjs --urls ...        # Startup.* histograms
 
 ## Architecture in brief
