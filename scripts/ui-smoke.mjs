@@ -181,7 +181,15 @@ async function main() {
     check('default-browser checkbox on by default', setup.makeDefault === true, '');
     check('ad blocker off by default', setup.adblock === false, `checked=${setup.adblock}`);
 
-    await ev("document.getElementById('setup-adblock').click(); document.getElementById('setup-start').click(); true");
+    // Uncheck "set as default" so the smoke test never changes the machine's
+    // default browser, then enable the ad blocker choice and complete.
+    await ev(`(() => {
+      const d = document.getElementById('setup-default');
+      if (d.checked) d.click();
+      document.getElementById('setup-adblock').click();
+      document.getElementById('setup-start').click();
+      return true;
+    })()`);
     const hiddenAfter = await waitFor(async () =>
       (await ev("document.getElementById('setup').hidden")) === true, 5000, 150, 'card hidden');
     check('setup card hides after Get started', hiddenAfter === true, '');
