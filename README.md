@@ -68,6 +68,8 @@ Checks:
     powershell -File scripts/tests/script-checks.ps1   # script and patch suite
     powershell -File scripts/ui-audit.ps1              # assets, contrast, launch
     powershell -File scripts/measure-baseline.ps1 -Urls ... -Runs 3
+    node scripts/compat-smoke.mjs                      # extensions/DNR/SW/storage smoke
+    node scripts/startup-metrics.mjs --urls ...        # Startup.* histograms
 
 ## Architecture in brief
 
