@@ -1,0 +1,104 @@
+diff --git a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
+index 74b118f412..d9491d0271 100644
+--- a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
++++ b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
+@@ -12,6 +12,7 @@
+ #include "base/functional/bind.h"
+ #include "base/memory/ptr_util.h"
+ #include "base/memory/weak_ptr.h"
++#include "base/process/process.h"
+ #include "base/power_monitor/battery_state_sampler.h"
+ #include "base/power_monitor/power_monitor_buildflags.h"
+ #include "base/system/sys_info.h"
+@@ -52,6 +53,7 @@
+ #include "components/performance_manager/public/decorators/process_metrics_decorator.h"
+ #include "components/performance_manager/public/features.h"
+ #include "components/performance_manager/public/graph/graph.h"
++#include "components/performance_manager/public/graph/page_node.h"
+ #include "components/performance_manager/public/metrics/page_resource_monitor.h"
+ #include "components/performance_manager/public/performance_manager.h"
+ #include "components/performance_manager/public/priority/priority_voting_system.h"
+@@ -60,11 +62,18 @@
+ #include "components/prefs/pref_service.h"
+ #include "content/public/browser/browser_task_traits.h"
+ #include "content/public/browser/browser_thread.h"
++#include "content/public/browser/render_frame_host.h"
++#include "content/public/browser/render_process_host.h"
+ #include "content/public/browser/storage_partition.h"
++#include "content/public/browser/web_contents.h"
+ #include "content/public/common/content_features.h"
+ #include "content/public/common/content_switches.h"
+ #include "extensions/buildflags/buildflags.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>  // For SetProcessWorkingSetSize().
++#endif
++
+ #if BUILDFLAG(IS_CHROMEOS)
+ #include "base/allocator/buildflags.h"
+ #include "chrome/browser/performance_manager/policies/oom_score_policy_chromeos.h"
+@@ -132,6 +141,54 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
+ 
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
++#if BUILDFLAG(IS_WIN)
++// Cindra: when a tab is frozen, return its renderer's resident pages to the OS
++// while keeping the page and its session alive (pages fault back in on
++// resume). The sandboxed renderer cannot reliably trim its own working set, so
++// the browser process trims the child process.
++class CindraWorkingSetTrimPolicy : public performance_manager::GraphOwned,
++                                   public performance_manager::PageNodeObserver {
++ public:
++  CindraWorkingSetTrimPolicy() = default;
++  ~CindraWorkingSetTrimPolicy() override = default;
++
++  // performance_manager::GraphOwned:
++  void OnPassedToGraph(performance_manager::Graph* graph) override {
++    graph->AddPageNodeObserver(this);
++  }
++  void OnTakenFromGraph(performance_manager::Graph* graph) override {
++    graph->RemovePageNodeObserver(this);
++  }
++
++  // performance_manager::PageNodeObserver:
++  void OnPageLifecycleStateChanged(
++      const performance_manager::PageNode* page_node) override {
++    if (page_node->GetLifecycleState() !=
++        performance_manager::PageNode::LifecycleState::kFrozen) {
++      return;
++    }
++    content::WebContents* web_contents = page_node->GetWebContents().get();
++    if (!web_contents) {
++      return;
++    }
++    content::RenderFrameHost* main_frame = web_contents->GetPrimaryMainFrame();
++    if (!main_frame) {
++      return;
++    }
++    content::RenderProcessHost* render_process_host = main_frame->GetProcess();
++    if (!render_process_host) {
++      return;
++    }
++    const base::Process& process = render_process_host->GetProcess();
++    if (!process.IsValid()) {
++      return;
++    }
++    ::SetProcessWorkingSetSize(process.Handle(), static_cast<SIZE_T>(-1),
++                               static_cast<SIZE_T>(-1));
++  }
++};
++#endif  // BUILDFLAG(IS_WIN)
++
+ }  // namespace
+ 
+ ChromeBrowserMainExtraPartsPerformanceManager::
+@@ -235,6 +292,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
+   graph->PassToGraph(std::make_unique<performance_manager::FreezingPolicy>(
+       std::make_unique<FreezingDiscarder>(),
+       std::move(freezing_opt_out_checker)));
++#if BUILDFLAG(IS_WIN)
++  graph->PassToGraph(std::make_unique<CindraWorkingSetTrimPolicy>());
++#endif
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
+   graph->PassToGraph(
