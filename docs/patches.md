@@ -28,7 +28,7 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0007-disable-prewarm` | Prewarm and omnibox DUI prerendering off by default |
 | `0008-disable-google-services` | Disable variations seed fetch, sync and delay component updates |
 | `0009-skip-gcm-driver` | Skip the browser-level GCM driver (profile GCM for Web Push kept) |
-| `0010-enable-memory-saver` | Memory Saver on by default, aggressiveness Aggressive |
+| `0010-enable-memory-saver` | Memory Saver on by default, aggressiveness Aggressive, 5-minute discard timer |
 | `0011-performance-defaults` | Startup/memory tuning defaults (lazy keyed services, defer layout/scavenging, background tab loading policy, process-per-site reuse, BFCache, Blink memory cache, spare renderer, preloading off, delayed extension update check) |
 | `0012-disable-metrics-and-ukm` | Disable UMA/UKM/crash reporting and upload |
 | `0013-disable-translate-compose-optimization` | Disable Translate, Compose and Optimization Guide features |

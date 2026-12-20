@@ -69,6 +69,25 @@ history. The viable next lever is a shorter discard/freeze policy (with a
 reload trade-off that must be measured against smoothness) plus longer-settle
 tests.
 
+## Long-settle 20-tab test (420 s settle, single run each)
+
+After shortening the Aggressive Memory Saver discard timer to 5 minutes
+(patch 0010), one long-settle run per browser was captured:
+
+| Build | Startup (ms, outlier) | Private (MB) | Working set (MB) | Processes / renderers |
+|---|---|---|---|---|
+| Cindra batch 2 | 6140* | 1598 | 3029 | 31 / 24 |
+| Chrome stable 159 | 707* | 2129 | 3660 | 36 / 29 |
+
+Raw: `longsettle-20tabs-pgouse.csv`, `longsettle-20tabs-chrome.csv`.
+*Startup values in this long test are outliers/noisy (the same build measured
+485 ms median in the 45 s test); ignore them. The memory numbers are single
+runs: Cindra is -25.0% private RAM and -17.2% working set vs Chrome. The
+5-minute Memory Saver timer is still gated by Chrome's 10-minute non-visible
+tab protection window, so an 11+ minute settle would discard more; that is the
+next tuning/measurement step to reach a repeatable -30%. Tradeoff: discarded
+background tabs reload when clicked (smoothness must be watched).
+
 ## Fixes found during verification
 
 - `BackgroundTabLoadingPolicy` constructor CHECK failed until the static

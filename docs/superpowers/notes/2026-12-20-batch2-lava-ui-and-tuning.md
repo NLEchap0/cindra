@@ -57,6 +57,13 @@ Result of the first post-PGO code batch. Patches 0001-0016; evidence in
   warm FirstPaint 270 ms (278 before), private RAM 992 MB (991 before), WS
   1775 MB (1782 before). Chrome stable reference: 409 ms / 990 MB / 1795 MB
   (version skew noted).
+- 20-tab benchmark: 45 s settle (3 runs): Cindra 485 ms / 2291 MB private /
+  3898 MB WS vs Chrome stable 445 ms / 2279 MB / 3851 MB - target -30% not
+  met at short settle. After making Aggressive Memory Saver discard after
+  5 minutes (upstream 2 h), a 420 s settle single run gave Cindra 1598 MB
+  private / 3029 MB WS vs Chrome 2129 MB / 3660 MB (-25% / -17%, single run;
+  the 10-minute non-visible protection window still limits full effect).
+  Evidence: `docs/evidence/batch2/`.
 
 ## Open issues found / deferred
 

@@ -1,0 +1,2 @@
+﻿"Browser","Run","StartupMs","PrivateMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"cindra-batch2-long","1","6140","1598","3029","31","24","crashpad-handler=5MBx2; gpu-process=74MBx1; renderer=1445MBx24; utility=74MBx4"
