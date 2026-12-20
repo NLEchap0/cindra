@@ -21,18 +21,19 @@ index 28c259e6cd..7c42b534e8 100644
  }  // namespace internal
  
 diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-index d72a02ce2a..47307cbb04 100644
+index d72a02ce2a..90fb9f56ce 100644
 --- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
 +++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-@@ -249,7 +249,10 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
+@@ -249,7 +249,11 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
      case MemorySaverModeAggressiveness::kMedium:
        return base::Hours(4);
      case MemorySaverModeAggressiveness::kAggressive:
 -      return base::Hours(2);
-+      // Cindra default mode: discard inactive tabs immediately when they are
-+      // hidden (the freeze + memory purge happen at the same time) to keep RAM
-+      // minimal. Tabs reload when the user switches back.
-+      return base::TimeDelta();
++      // Cindra default mode: discard inactive tabs right after they are hidden
++      // (a two-second delay lets a freshly created frame exist so the discard
++      // is allowed; freeze + memory purge happen immediately). Tabs reload
++      // when the user switches back.
++      return base::Seconds(2);
    }
    NOTREACHED();
  }
