@@ -114,5 +114,15 @@ try {
   Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+"== 9. build-ntp-override.py =="
+$out = Join-Path $env:TEMP ("cindra-ntp-" + [guid]::NewGuid().ToString('N') + '.html')
+try {
+  $r = & python (Join-Path $root 'scripts\build-ntp-override.py') --out $out 2>&1 | Out-String
+  $html = Get-Content -LiteralPath $out -Raw -ErrorAction SilentlyContinue
+  Check 'NTP html has inlined fonts and script' ($LASTEXITCODE -eq 0 -and $html -match 'data:font/woff2;base64' -and $html -match 'cindra_ntp\.js' -and $html -match '--c-ground')
+} finally {
+  Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue
+}
+
 "== summary: $pass pass, $fail fail =="
 if ($fail -gt 0) { exit 1 }

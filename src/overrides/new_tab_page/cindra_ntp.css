@@ -1,21 +1,6 @@
 /* Cindra Lava new tab page. Tokens follow the Lava design system
- * (docs/superpowers/specs/2026-12-17-lava-ui-design-system.md). */
-
-@font-face {
-  font-family: 'Instrument Sans';
-  src: url('cindra-instrument-sans.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('cindra-jetbrains-mono.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
+ * (docs/superpowers/specs/2026-12-17-lava-ui-design-system.md).
+ * Fonts are injected by scripts/build-ntp-override.py as data: URIs. */
 
 :root {
   --c-ground: #16120F;

@@ -7,22 +7,25 @@ captured as patches (the checkout itself is never committed).
 
 Lava new tab page replacing Chromium's stock NTP HTML for Cindra:
 
-- `new_tab_page.html` - replaces
-  `chromium/src/chrome/browser/resources/new_tab_page/new_tab_page.html`.
+- `new_tab_page.template.html` - HTML shell; `scripts/build-ntp-override.py`
+  inlines `cindra_ntp.css` and the bundled fonts (base64 `data:` fonts) and
+  writes the final `new_tab_page.html` for the checkout.
 - `cindra_ntp.css` - Lava tokens, Instrument Sans / JetBrains Mono, focus
   rings, reduced-motion support, responsive tiles.
-- `cindra_ntp.js` - Italian/English strings, `/` to focus search, Escape to
-  clear, clock in the footer. No `innerHTML` so it is Trusted Types safe.
+- `cindra_ntp.ts` - Italian/English strings, `/` to focus search, Escape to
+  clear, clock in the footer. No `innerHTML` so it is Trusted Types safe. It
+  is installed as `chrome/browser/resources/new_tab_page/cindra_ntp.ts`,
+  added to `all_ts_files` in `new_tab_page.gni` and to
+  `optimize_webui_in_files` in `BUILD.gn` so the bundle is served as
+  `cindra_ntp.js` (CSP: script-src 'self').
+- `chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc` gets `data:` in
+  its font-src CSP so the inline data-URI fonts load; styles are inline in
+  the HTML (style-src 'unsafe-inline' is already allowed for WebUI).
 
-Fonts (`branding/fonts/InstrumentSans-var.woff2` and
-`JetBrainsMono-var.woff2`) are copied next to the pages as
-`cindra-instrument-sans.woff2` and `cindra-jetbrains-mono.woff2` and listed in
-`static_files` of `chrome/browser/resources/new_tab_page/BUILD.gn`, together
-with the CSS and JS files, so the NTP loads only from `chrome://newtab/`
-(CSP: script-src 'self', font-src 'self').
-
-The page is installed in the checkout by copying these files and patching
-`BUILD.gn`; it is then exported with `scripts/export-patch.ps1`.
+The page is installed in the checkout by running
+`python scripts/build-ntp-override.py --out <checkout>/chrome/browser/resources/new_tab_page/new_tab_page.html`,
+copying `cindra_ntp.ts`, and patching `new_tab_page.gni`, `BUILD.gn` and
+`new_tab_page_ui.cc`; it is then exported with `scripts/export-patch.ps1`.
 
 ## theme/
 
