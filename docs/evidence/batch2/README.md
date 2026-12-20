@@ -1,0 +1,58 @@
+# Batch 2 evidence - Lava UI, branding completion, tuning defaults (2026-12-20)
+
+Build: `chromium/src/out/PgoUse/chrome.exe` built incrementally from the M4
+PGO build with patches 0001-0016 (official + ThinLTO + PGO phase 2 +
+performance/tuning defaults + Lava NTP/colour mixer + full Cindra branding).
+Chromium base 162.0.8223.0. Machine: Ryzen 5 7430U, 31 GB RAM, Windows 11;
+no compiler running during the final captures.
+
+## Automated checks
+
+| Check | Result | Evidence |
+|---|---|---|
+| `scripts/tests/script-checks.ps1` | 22 pass / 0 fail | repo suite |
+| `node scripts/ui-smoke.mjs` (lang it) | 11 pass / 0 fail | `ui-smoke.json` |
+| `powershell scripts/ui-audit.ps1 -CheckLavaUi -SaveScreenshot` | 30 pass / 0 fail | `docs/ui-exploration/build-window.png` |
+| `node scripts/compat-smoke.mjs` | 12 pass / 0 fail | `compat-smoke.json` |
+| `node scripts/startup-metrics.mjs` | FirstPaint 270 ms, Display 241 ms | `startup-histograms.json` |
+
+What `ui-smoke` verified on the real build: Lava NTP title/tagline/placeholder
+in Italian (`Nuova scheda`, `Calmo, veloce, tuo.`, `Cerca con Google`), body
+background `rgb(22, 18, 15)`, 6 quick tiles, bundled Instrument Sans + JetBrains
+Mono loaded, first-run setup card visible on a fresh profile, default-browser
+checkbox on, ad blocker checkbox off, card hides after "Inizia", and the choice
+persists (second new-tab load no longer shows the card).
+
+What `ui-audit -CheckLavaUi` verified: toolbar surface average rgb(26,21,18)
+(panel #201A16), content area dark, 30/30 asset/contrast/browser checks; the
+window screenshot shows Lava tab strip/toolbar/omnibox, the first-run card and
+the Lava NTP. The blue Google focus ring and the AI Mode omnibox hint visible
+in the first pass were removed by the `kColorSysPrimary`/`kColorFocusableBorderFocused`
+ember overrides and disabling the AI Mode/Lens omnibox prefs.
+
+## Benchmark v2 (10 real URLs, 45 s settle, 3 runs, fresh profile)
+
+| Build | Startup median (ms) | Private median (MB) | Working set median (MB) |
+|---|---|---|---|
+| Cindra PgoUse (M4, before batch 2) | 404 | 991 | 1782 |
+| **Cindra batch 2** | **394** | **992** | **1775** |
+| Chrome stable 159 (M4 reference) | 409 | 990 | 1795 |
+
+Raw: `benchmark-10tabs.csv`. Reading: startup median improved ~10 ms and warm
+FirstPaint from 278 to 270 ms; RAM at 10 tabs and 45 s settle is flat (process
+reuse reduced renderers to 11-12 in two runs, but the workload loads 10 unique
+sites and Memory Saver's 2 h threshold does not kick in within 45 s). The
+-30% RAM target still requires many-tab/longer-settle tests (20/50 tabs) and
+is not demonstrated yet.
+
+## Fixes found during verification
+
+- `BackgroundTabLoadingPolicy` constructor CHECK failed until the static
+  constants in `background_tab_loading_policy.h` matched the new feature
+  parameter defaults (patch 0011).
+- `chrome/browser/ui/color/cindra_color_mixer.cc` needed
+  `ui/color/color_recipe.h` and an ember override for the Views focus-ring
+  system colours (patch 0016).
+- `new_tab_page_ui.cc` uses `base::ListValue` for message callbacks in this
+  Chromium version; load-time data must be loaded as an ES module
+  (`strings.m.js` + inline module under CSP hash), patch 0015.

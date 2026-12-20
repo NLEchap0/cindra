@@ -1,0 +1,63 @@
+{
+  "exe": "E:\\Repositories\\cindra\\chromium\\src\\out\\PgoUse\\chrome.exe",
+  "lang": "it",
+  "results": [
+    {
+      "name": "NTP title",
+      "ok": true,
+      "detail": "Nuova scheda"
+    },
+    {
+      "name": "NTP tagline",
+      "ok": true,
+      "detail": "Calmo, veloce, tuo."
+    },
+    {
+      "name": "NTP search placeholder",
+      "ok": true,
+      "detail": "Cerca con Google"
+    },
+    {
+      "name": "NTP Lava ground colour",
+      "ok": true,
+      "detail": "rgb(22, 18, 15)"
+    },
+    {
+      "name": "NTP quick tiles",
+      "ok": true,
+      "detail": "6 tiles"
+    },
+    {
+      "name": "bundled fonts loaded",
+      "ok": true,
+      "detail": "fonts=true"
+    },
+    {
+      "name": "first-run setup card shown",
+      "ok": true,
+      "detail": "hidden=false"
+    },
+    {
+      "name": "default-browser checkbox on by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ad blocker off by default",
+      "ok": true,
+      "detail": "checked=false"
+    },
+    {
+      "name": "setup card hides after Get started",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "setup completion persists to profile pref",
+      "ok": true,
+      "detail": "hidden=true"
+    }
+  ],
+  "passed": 11,
+  "failed": 0
+}

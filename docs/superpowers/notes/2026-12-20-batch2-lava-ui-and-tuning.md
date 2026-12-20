@@ -1,0 +1,70 @@
+# Batch 2 - Lava UI, branding completion, tuning defaults (2026-12-20)
+
+Result of the first post-PGO code batch. Patches 0001-0016; evidence in
+`docs/evidence/batch2/`.
+
+## Shipped in this batch
+
+- **Lava new tab page (patch 0015)**: `new_tab_page.html` replaced by a
+  self-contained Lava page (warm dark ground `#16120F`, Instrument Sans /
+  JetBrains Mono bundled as data URIs, ember glow only behind the wordmark,
+  6 quick tiles, Italian/English strings). Behaviour is a TypeScript module
+  transpiled by `scripts/build-ntp-override.py`, inlined under a strict CSP
+  SHA-256 hash; fonts allowed via `font-src data:`. Localisation uses
+  `strings.m.js` + an inline ES module.
+- **First-run setup card (patch 0015)**: shown while pref
+  `cindra.setup_complete` is false. Default browser checkbox on, ad blocker
+  checkbox **off** by default, "Import from Chrome" link, "Inizia" button
+  sends `chrome.send('cindraCompleteSetup', [makeDefault, adblock])` to
+  `NewTabPageUI::HandleCindraCompleteSetup`, which stores
+  `cindra.setup_complete` / `cindra.adblock_enabled` and calls
+  `shell_integration::SetAsDefaultBrowser()` only when requested. The
+  ad-blocker choice is stored; bundling/installing the blocker extension is
+  still open.
+- **Lava color mixer (patch 0016)**: `AddCindraColorMixer` called last in
+  `AddChromeColorMixers` maps frame/tab strip/toolbar/omnibox/bookmarks/menus/
+  bubbles/dialogs/toolbars to Lava tokens and overrides the system focus
+  colours (`kColorSysPrimary`, `kColorStateFocusRing`,
+  `kColorFocusableBorderFocused`) to ember so Views focus rings are Lava
+  instead of Google blue.
+- **Branding completion**: `branding-strings.py` replaced 50,536 occurrences
+  of Chromium across `chromium_strings.grd`, `settings_chromium_strings.grdp`
+  and 81 `.xtb` locales; icons (tiles Logo/SmallLogo, product_logo_48/32/16,
+  mini_installer.ico) replaced from Lava assets; ProgID prefixes/descriptions
+  use Cindra.
+- **Tuning defaults (patch 0011 + 0007/0010 regenerated)**: lazy keyed
+  services, defer session-storage scavenging and startup layout, preload top
+  chrome WebUI off, background tab loading tuning (min 2 / max 6 / 512 MB free
+  / 7 days, defer during visible loads) with matching static constants,
+  process-per-site reuse for all sites (threshold 4, 1 GiB limit), BFCache 4
+  entries / 300 s TTL / 2 on memory pressure, Blink strong memory cache
+  32/8 MB, spare renderer kill on memory pressure + 5 s delay, preloading/
+  prerender/search prefetch/omnibox prerender off, component-updater delay
+  300 s + defer during page loads, first extension update check delayed 45 s,
+  Memory Saver default Aggressive.
+- **Service/AI removal defaults**: metrics/UKM/crash upload forced off; sign-in
+  disabled by default; Translate, Compose, Optimization Guide features off;
+  AI Mode / Google Lens omnibox entries off (patch 0013 extended).
+
+## Verification
+
+- `ui-smoke` 11/11 pass on `out/PgoUse`.
+- `ui-audit -CheckLavaUi` 30/30 pass; Lava toolbar average rgb(26,21,18);
+  screenshot refreshed at `docs/ui-exploration/build-window.png`.
+- `compat-smoke` 12/12 pass.
+- `script-checks` 22/22 pass.
+- Benchmark (10 real URLs, 45 s, 3 runs): startup median 394 ms (404 before),
+  warm FirstPaint 270 ms (278 before), private RAM 992 MB (991 before), WS
+  1775 MB (1782 before). Chrome stable reference: 409 ms / 990 MB / 1795 MB
+  (version skew noted).
+
+## Open issues found / deferred
+
+- Ad blocker is only a preference + toggle today; the extension itself is not
+  bundled/installed yet.
+- "Import from Chrome" links to `chrome://settings/importData`, but Chromium
+  162 unbranded has no Chrome importer (bookmarks HTML/Firefox/IE/Edge only);
+  implementing a Chrome importer remains open.
+- M5 installer/signing/updater still pending; `mini_installer` not built yet.
+- 20/50-tab RAM and frame-drop smoothness measurements still missing.
+- More AI features may need disabling (search for remaining AI UI strings).
