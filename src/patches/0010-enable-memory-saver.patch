@@ -1,15 +1,38 @@
+diff --git a/chrome/browser/performance_manager/policies/discard_eligibility_policy.h b/chrome/browser/performance_manager/policies/discard_eligibility_policy.h
+index 28c259e6cd..7c42b534e8 100644
+--- a/chrome/browser/performance_manager/policies/discard_eligibility_policy.h
++++ b/chrome/browser/performance_manager/policies/discard_eligibility_policy.h
+@@ -29,15 +29,10 @@ namespace performance_manager::policies {
+ namespace internal {
+ // kNonVisiblePagesUrgentProtectionTime is encapsulated in CanDiscard(). This is
+ // only accessible to testing code.
+-#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
++// Cindra: no protection window for hidden tabs - they become eligible for
++// freezing and discarding immediately when hidden.
+ inline constexpr base::TimeDelta kNonVisiblePagesUrgentProtectionTime =
+     base::TimeDelta();
+-#else
+-// Time during which non visible pages are protected from urgent discarding
+-// (not on ChromeOS).
+-inline constexpr base::TimeDelta kNonVisiblePagesUrgentProtectionTime =
+-    base::Minutes(10);
+-#endif
+ 
+ }  // namespace internal
+ 
 diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-index d72a02ce2a..81b6c59b87 100644
+index d72a02ce2a..47307cbb04 100644
 --- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
 +++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-@@ -249,7 +249,9 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
+@@ -249,7 +249,10 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
      case MemorySaverModeAggressiveness::kMedium:
        return base::Hours(4);
      case MemorySaverModeAggressiveness::kAggressive:
 -      return base::Hours(2);
-+      // Cindra default mode: discard inactive tabs after 1 minute (on top of
-+      // the 30-second freeze + memory purge) to keep RAM minimal.
-+      return base::Minutes(1);
++      // Cindra default mode: discard inactive tabs immediately when they are
++      // hidden (the freeze + memory purge happen at the same time) to keep RAM
++      // minimal. Tabs reload when the user switches back.
++      return base::TimeDelta();
    }
    NOTREACHED();
  }

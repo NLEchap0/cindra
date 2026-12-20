@@ -244,7 +244,7 @@ index c83134b9fb..66d0400588 100644
  BASE_FEATURE_PARAM(base::TimeDelta,
                     kDeferComponentUpdatesRetryInterval,
 diff --git a/components/performance_manager/features.cc b/components/performance_manager/features.cc
-index 80156a69b4..c5d424fc20 100644
+index 80156a69b4..642b87aefd 100644
 --- a/components/performance_manager/features.cc
 +++ b/components/performance_manager/features.cc
 @@ -161,8 +161,9 @@ BASE_FEATURE(kUnthrottledTabProcessReporting, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -258,28 +258,29 @@ index 80156a69b4..c5d424fc20 100644
  
  BASE_FEATURE(kLevelDBSiteDataStoreBestEffort,
               base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -238,16 +239,18 @@ BASE_FEATURE_PARAM(double,
+@@ -238,16 +239,19 @@ BASE_FEATURE_PARAM(double,
                     &kCPUMeasurementInFreezingPolicy,
                     "freezing_high_cpu_proportion",
                     0.05);
-+// Cindra: freeze and purge background tabs much sooner (30 s of inactivity
-+// instead of 5 minutes) to minimise RAM; audible pages remain protected.
++// Cindra: freeze and purge background tabs immediately when they become
++// hidden (no protection delay) to minimise RAM; audible pages remain
++// protected while they are playing audio.
  BASE_FEATURE_PARAM(base::TimeDelta,
                     kFreezingVisibleProtectionTime,
                     &kCPUMeasurementInFreezingPolicy,
                     "freezing_visible_protection_time",
 -                   base::Minutes(5));
-+                   base::Seconds(30));
++                   base::TimeDelta());
  BASE_FEATURE_PARAM(base::TimeDelta,
                     kFreezingAudioProtectionTime,
                     &kCPUMeasurementInFreezingPolicy,
                     "freezing_audio_protection_time",
 -                   base::Minutes(5));
-+                   base::Seconds(30));
++                   base::TimeDelta());
  
  BASE_FEATURE(kFreezingFollowsDiscardOptOut, base::FEATURE_ENABLED_BY_DEFAULT);
  
-@@ -345,13 +348,10 @@ BASE_FEATURE(kUnimportantFramesPriority, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -345,13 +349,10 @@ BASE_FEATURE(kUnimportantFramesPriority, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kThrottleUnimportantFrameRate, base::FEATURE_DISABLED_BY_DEFAULT);
  
