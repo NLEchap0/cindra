@@ -9,21 +9,28 @@ premium and calm.
 
 **Status (2026-12-20):**
 - M0 environment and repository: done.
-- M1 branding: Cindra name, window title, Lava icon and `%LOCALAPPDATA%\Cindra`
-  user data directory verified; full string/translation and icon coverage is
-  still in progress.
-- M2 strip and tune: background mode off, prewarm off, sync and GCM disabled,
-  Memory Saver enabled by default; the remaining strip/tuning items are being
-  implemented.
-- M3 benchmark harness: `scripts/measure-baseline.ps1` (startup, private and
-  working-set memory, medians) and notes in `docs/superpowers/notes/`.
-- M4 official ThinLTO build: built and verified (`out/Release`); PGO phase 1
-  collected, phase 2 (`out/PgoUse`) building.
-- Lava UI, first-run setup, ad blocker and Chrome profile import: not
-  implemented yet; see the gap analysis in
-  `docs/superpowers/notes/2026-12-20-deep-analysis.md`.
-- M5 installer, signing and updater: planned, not started (signing needs a
-  certificate).
+- M1 branding: Cindra name, window title, Lava icons, ProgIDs and
+  `%LOCALAPPDATA%\Cindra` user data directory verified; product strings and
+  all 81 translations rebranded to Cindra.
+- M2 strip and tune: done for defaults - background mode/prewarm/AI Mode/Lens
+  off, sync/sign-in/GCM disabled, metrics/UKM/crash upload and Translate/
+  Compose/Optimization Guide off, Memory Saver enabled (Aggressive) plus
+  startup/memory tuning defaults (patches 0006-0014).
+- M3 benchmark harness: `scripts/measure-baseline.ps1` (private and
+  working-set memory, medians), `scripts/startup-metrics.mjs` (Startup.*
+  histograms) and evidence in `docs/evidence/`.
+- M4 official ThinLTO + PGO phase 2 build: built and measured
+  (`out/PgoUse`, 288.8 MB chrome.dll).
+- Lava UI: Lava new tab page with bundled fonts, Lava color mixer for native
+  Views surfaces, first-run setup card (default browser, ad blocker toggle off
+  by default, import link). Full custom frame/tab-strip geometry and the rest
+  of the component inventory remain open (see `docs/ui-exploration/` and the
+  design system).
+- Ad blocker extension, Chrome profile import, M5 installer/signing/updater:
+  in progress or pending (signing needs a certificate); `mini_installer` is
+  being built. Gap analysis: `docs/superpowers/notes/2026-12-20-deep-analysis.md`.
+
+Lava screenshot: `docs/ui-exploration/build-window.png`.
 
 ## UI
 
