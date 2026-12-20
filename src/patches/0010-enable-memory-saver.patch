@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
-index d72a02ce2a..262ecb99d6 100644
+index d72a02ce2a..81b6c59b87 100644
 --- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
 +++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
 @@ -249,7 +249,9 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
@@ -7,9 +7,9 @@ index d72a02ce2a..262ecb99d6 100644
        return base::Hours(4);
      case MemorySaverModeAggressiveness::kAggressive:
 -      return base::Hours(2);
-+      // Cindra default mode: discard inactive tabs after 5 minutes so
-+      // background tabs release memory during a session.
-+      return base::Minutes(5);
++      // Cindra default mode: discard inactive tabs after 1 minute (on top of
++      // the 30-second freeze + memory purge) to keep RAM minimal.
++      return base::Minutes(1);
    }
    NOTREACHED();
  }
