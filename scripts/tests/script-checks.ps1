@@ -43,7 +43,7 @@ if (Test-Path -LiteralPath (Join-Path $src '.git')) {
   Check "all $($patches.Count) patches reverse-apply" $allReverse
   if ($allReverse) {
     $r = Invoke-PsFile (Join-Path $root 'scripts\apply-patches.ps1')
-    Check 'apply-patches.ps1 idempotent skip' ($r.Exit -eq 0 -and $r.Output -match '0 applied, 10 already applied')
+    Check 'apply-patches.ps1 idempotent skip' ($r.Exit -eq 0 -and $r.Output -match "0 applied, $($patches.Count) already applied")
   }
 } else {
   'SKIP  chromium checkout not present'
@@ -75,18 +75,26 @@ $hashAfter = @($beforeFiles | ForEach-Object { (Get-FileHash $_ -Algorithm SHA25
 $same = ($hashBefore -join ',') -eq ($hashAfter -join ',')
 Check 'export-assets runs and output unchanged' ($r.Exit -eq 0 -and $same)
 
-"== 7. branding-strings.py on a temp copy =="
+"== 7. branding-strings.py on fixtures =="
 $tmp = Join-Path $env:TEMP ("cindra-brand-test-" + [guid]::NewGuid().ToString('N'))
 try {
   New-Item -ItemType Directory -Force (Join-Path $tmp 'chrome\app\resources') | Out-Null
-  Copy-Item (Join-Path $root 'chromium\src\chrome\app\chromium_strings.grd') (Join-Path $tmp 'chrome\app\') -ErrorAction SilentlyContinue
-  Copy-Item (Join-Path $root 'chromium\src\chrome\app\settings_chromium_strings.grdp') (Join-Path $tmp 'chrome\app\') -ErrorAction SilentlyContinue
-  Copy-Item (Join-Path $root 'chromium\src\chrome\app\resources\chromium_strings_it.xtb') (Join-Path $tmp 'chrome\app\resources\') -ErrorAction SilentlyContinue
+  [IO.File]::WriteAllText((Join-Path $tmp 'chrome\app\chromium_strings.grd'),
+    '<grit><message name="X" desc="Chromium description">Welcome to Chromium</message><message name="Y">The Chromium Authors</message></grit>')
+  [IO.File]::WriteAllText((Join-Path $tmp 'chrome\app\settings_chromium_strings.grdp'),
+    '<grit><message name="Z" desc="Chromium">About Chromium</message></grit>')
+  [IO.File]::WriteAllText((Join-Path $tmp 'chrome\app\resources\chromium_strings_it.xtb'),
+    '<translationbundle><translation id="X">Benvenuto in Chromium</translation></translationbundle>')
   $script = Join-Path $root 'scripts\branding-strings.py'
   $dry = & python $script --root $tmp 2>&1 | Out-String
   $apply = & python $script --root $tmp --apply 2>&1 | Out-String
   $again = & python $script --root $tmp 2>&1 | Out-String
-  $ok = ($dry -match 'would change') -and ($apply -match 'write') -and ($again -match 'total: 0 occurrence')
+  $grd = Get-Content (Join-Path $tmp 'chrome\app\chromium_strings.grd') -Raw
+  $xtb = Get-Content (Join-Path $tmp 'chrome\app\resources\chromium_strings_it.xtb') -Raw
+  $ok = ($dry -match 'would change') -and ($apply -match 'write') -and
+        ($again -match 'total: 0 occurrence') -and ($grd -match 'Welcome to Cindra') -and
+        ($grd -match 'The Chromium Authors') -and ($grd -match 'desc="Chromium description"') -and
+        ($xtb -match 'Benvenuto in Cindra')
   Check 'branding-strings dry/apply/idempotent' $ok
 } finally {
   Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
