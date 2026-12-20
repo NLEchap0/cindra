@@ -19,3 +19,30 @@ Artifacts: `out/Release` - chrome.dll 353.7 MB, chrome_renderer.dll 250.3 MB,
 chrome.exe 3.6 MB, launched and verified ("Nuova scheda - Cindra").
 
 Next: PGO phase 1 (instrumented) and phase 2 (profile-use) per the M4 plan.
+
+## PGO phase 1 and phase 2 (2026-12-20)
+
+- `out/PgoGen` (official, ThinLTO, `chrome_pgo_phase = 1`, args in
+  `src/args/pgogen.gn`) built successfully: 59890/59890, `chrome.exe` +
+  `chrome_renderer.dll` + `chrome.dll` (748 MB instrumented).
+- Workload collected with `scripts/collect-pgo.ps1` from `out/PgoGen/chrome.exe`
+  on the 10-URL set for 180 s, clean shutdown: 11 `.profraw` files (1051.8 MB:
+  browser template + `child_pool-0..3` from the sandboxed children).
+- Merged with LLVM 24 `llvm-profdata` (fetched with
+  `python tools/clang/scripts/update.py --package=coverage_tools`) to
+  `out/pgo/profile.profdata` (485,434 KB).
+- Phase 2 (`src/args/pgouse.gn`) adds `chrome_pgo_phase = 2` and
+  `pgo_data_path = "//out/pgo/profile.profdata"`. Verified in the generated
+  ninja file: `-fprofile-use=...profile.profdata`, ext-TSP block placement,
+  call-graph profile sort enabled.
+- First `out/PgoUse` attempt failed on the missing V8 builtins profile
+  (`v8/tools/builtins-pgo/profiles/x64-rl.profile`): phase 2 automatically
+  turns on `v8_enable_builtins_optimization`. Downloaded the version-matched
+  V8 profiles with
+  `python v8/tools/builtins-pgo/download_profiles.py download --depot-tools E:\Tools\depot_tools`
+  instead of disabling the optimisation; the build was restarted and is in
+  progress (log `chromium/build-m4-pgouse.log`).
+- Benchmark caveat carried from M3: Chrome stable on this machine is
+  159.0.8154.112, Cindra is Chromium 162; use Chrome for Testing 162 for the
+  fair comparison and `scripts/startup-metrics.mjs` (Startup.* histograms)
+  plus the updated private-memory harness.

@@ -74,12 +74,22 @@ noise (Chrome likely had background tabs frozen/lazily loaded at capture time).
 Conclusion so far: Cindra and Chrome are comparable on RAM with these pages;
 more runs with a fixed settle time are needed before quoting any delta.
 
-### Medians (3 runs each, 45 s settle, same URLs)
+### Averages (3 runs each, 45 s settle, same URLs)
 
 | Browser | Startup avg (ms) | Idle RAM avg (MB) | Processes |
 |---------|------------------|-------------------|-----------|
 | Cindra  | 489 | 1934 | 19 |
 | Chrome  | 391 | 1801 | 19 |
+
+Correction (2026-12-20): this table was originally mislabeled as medians; the
+harness prints averages (`Measure-Object -Average`). Raw logs for the Chrome
+rows are kept in `docs/evidence/m3/`; the Cindra raw rows were not saved by
+that run and are not recoverable from the repo.
+
+Comparison caveat: Chrome on this machine is 159.0.8154.112 while the Cindra
+checkout is Chromium 162.0.8223.0 (trunk), so version skew is part of the
+delta. Use Chrome for Testing of the same version for fair comparisons; the
+updated harness reports private memory and medians.
 
 Stable numbers now (run-to-run spread is small). Cindra is ~7% heavier on RAM
 and ~25% slower to start than Chrome. The -30% RAM goal is far; the real levers
