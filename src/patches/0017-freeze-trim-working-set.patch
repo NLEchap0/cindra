@@ -1,24 +1,35 @@
 diff --git a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
-index 74b118f412..eb3d969f6f 100644
+index 74b118f412..927b8b3b9e 100644
 --- a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
 +++ b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
-@@ -12,6 +12,7 @@
+@@ -10,12 +10,15 @@
+ #include "base/command_line.h"
+ #include "base/feature_list.h"
  #include "base/functional/bind.h"
++#include "base/location.h"
  #include "base/memory/ptr_util.h"
  #include "base/memory/weak_ptr.h"
 +#include "base/process/process.h"
  #include "base/power_monitor/battery_state_sampler.h"
  #include "base/power_monitor/power_monitor_buildflags.h"
  #include "base/system/sys_info.h"
-@@ -52,6 +53,7 @@
+ #include "base/time/default_tick_clock.h"
++#include "base/timer/timer.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/memory/enterprise_memory_limit_pref_observer.h"
+@@ -51,7 +54,10 @@
+ #include "components/performance_manager/public/decorators/page_live_state_decorator.h"
  #include "components/performance_manager/public/decorators/process_metrics_decorator.h"
  #include "components/performance_manager/public/features.h"
++#include "components/performance_manager/public/graph/frame_node.h"
  #include "components/performance_manager/public/graph/graph.h"
 +#include "components/performance_manager/public/graph/page_node.h"
++#include "components/performance_manager/public/graph/process_node.h"
  #include "components/performance_manager/public/metrics/page_resource_monitor.h"
  #include "components/performance_manager/public/performance_manager.h"
  #include "components/performance_manager/public/priority/priority_voting_system.h"
-@@ -60,11 +62,18 @@
+@@ -60,11 +66,19 @@
  #include "components/prefs/pref_service.h"
  #include "content/public/browser/browser_task_traits.h"
  #include "content/public/browser/browser_thread.h"
@@ -28,6 +39,7 @@ index 74b118f412..eb3d969f6f 100644
 +#include "content/public/browser/web_contents.h"
  #include "content/public/common/content_features.h"
  #include "content/public/common/content_switches.h"
++#include "content/public/common/process_type.h"
  #include "extensions/buildflags/buildflags.h"
  
 +#if BUILDFLAG(IS_WIN)
@@ -37,84 +49,128 @@ index 74b118f412..eb3d969f6f 100644
  #if BUILDFLAG(IS_CHROMEOS)
  #include "base/allocator/buildflags.h"
  #include "chrome/browser/performance_manager/policies/oom_score_policy_chromeos.h"
-@@ -132,6 +141,76 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
+@@ -132,6 +146,120 @@ class FreezingDiscarder : public performance_manager::freezing::Discarder {
  
  #endif  // !BUILDFLAG(IS_ANDROID)
  
 +#if BUILDFLAG(IS_WIN)
-+// Cindra: when a tab is frozen, return its renderer's resident pages to the OS
-+// while keeping the page and its session alive (pages fault back in on
-+// resume). The sandboxed renderer cannot reliably trim its own working set, so
-+// the browser process trims the child process.
-+class CindraWorkingSetTrimPolicy : public performance_manager::GraphOwned,
-+                                   public performance_manager::PageNodeObserver {
++// Cindra: return background tabs' resident pages to the OS while keeping the
++// page and its session alive (pages fault back in when the tab is shown again).
++// The sandboxed renderer cannot trim its own working set, so the browser
++// process periodically trims renderers that only host hidden, loaded,
++// non-audible tabs.
++class CindraWorkingSetTrimPolicy : public performance_manager::GraphOwned {
 + public:
 +  CindraWorkingSetTrimPolicy() = default;
 +  ~CindraWorkingSetTrimPolicy() override = default;
 +
-+  // performance_manager::GraphOwned:
-+  void OnPassedToGraph(performance_manager::Graph* graph) override {
-+    graph->AddPageNodeObserver(this);
-+  }
-+  void OnTakenFromGraph(performance_manager::Graph* graph) override {
-+    graph->RemovePageNodeObserver(this);
-+  }
++  // Short enough to keep physical memory low, long enough to avoid busy-looping
++  // on pages that fault back in.
++  static constexpr base::TimeDelta kTrimInterval = base::Seconds(10);
++  // Minimum time a tab must have been hidden before its renderer is trimmed so
++  // quick tab switching stays instant.
++  static constexpr base::TimeDelta kHiddenGracePeriod = base::Seconds(5);
 +
-+  // performance_manager::PageNodeObserver:
-+  void OnPageLifecycleStateChanged(
-+      const performance_manager::PageNode* page_node) override {
-+    if (page_node->GetLifecycleState() ==
-+        performance_manager::PageNode::LifecycleState::kFrozen) {
-+      TrimPageRenderer(page_node);
-+    }
++  // performance_manager::GraphOwned:
++  void OnPassedToGraph(performance_manager::Graph* /*graph*/) override {
++    timer_.Start(FROM_HERE, kTrimInterval,
++                 base::BindRepeating(
++                     &CindraWorkingSetTrimPolicy::TrimBackgroundRenderers,
++                     base::Unretained(this)));
 +  }
-+  void OnIsVisibleChanged(const performance_manager::PageNode* page_node) override {
-+    if (!page_node->IsVisible()) {
-+      TrimPageRenderer(page_node);
-+    }
-+  }
-+  void OnTypeChanged(const performance_manager::PageNode* page_node,
-+                     performance_manager::PageType previous_type) override {
-+    if (previous_type == performance_manager::PageType::kUnknown &&
-+        page_node->GetType() == performance_manager::PageType::kTab &&
-+        !page_node->IsVisible()) {
-+      TrimPageRenderer(page_node);
-+    }
++  void OnTakenFromGraph(performance_manager::Graph* /*graph*/) override {
++    timer_.Stop();
 +  }
 +
 + private:
-+  void TrimPageRenderer(const performance_manager::PageNode* page_node) {
-+    content::WebContents* web_contents = page_node->GetWebContents().get();
-+    if (!web_contents) {
-+      return;
++  static bool IsPageProtected(const performance_manager::PageNode* page_node,
++                              base::TimeTicks now) {
++    if (page_node->GetType() != performance_manager::PageType::kTab) {
++      return true;
 +    }
-+    content::RenderFrameHost* main_frame = web_contents->GetPrimaryMainFrame();
-+    if (!main_frame) {
-+      return;
++    const auto visibility = page_node->GetVisibilityState();
++    if (visibility.is_visible ||
++        now - visibility.last_change_time < kHiddenGracePeriod) {
++      return true;
 +    }
-+    content::RenderProcessHost* render_process_host = main_frame->GetProcess();
-+    if (!render_process_host) {
-+      return;
++    if (page_node->IsAudible() || page_node->HasPictureInPicture()) {
++      return true;
 +    }
-+    // Open a dedicated handle with the rights needed by
-+    // SetProcessWorkingSetSize; the handle stored in RenderProcessHost may not
-+    // carry PROCESS_SET_QUOTA.
-+    base::Process process = base::Process::OpenWithAccess(
-+        render_process_host->GetProcess().Pid(),
-+        PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION);
-+    if (!process.IsValid()) {
-+      return;
++    // Wait for ongoing loads and navigation so background loading is not slowed
++    // down by repeated trims.
++    const auto loading_state = page_node->GetLoadingState();
++    if (loading_state == performance_manager::PageNode::LoadingState::kLoading ||
++        loading_state ==
++            performance_manager::PageNode::LoadingState::kLoadingNotStarted ||
++        loading_state ==
++            performance_manager::PageNode::LoadingState::kLoadingTimedOut) {
++      return true;
 +    }
-+    ::SetProcessWorkingSetSize(process.Handle(), static_cast<SIZE_T>(-1),
-+                               static_cast<SIZE_T>(-1));
++    const auto* live_state =
++        performance_manager::PageLiveStateDecorator::Data::FromPageNode(
++            page_node);
++    if (live_state &&
++        (live_state->IsCapturingVideo() || live_state->IsCapturingAudio() ||
++         live_state->IsBeingMirrored() || live_state->IsCapturingWindow() ||
++         live_state->IsCapturingDisplay() ||
++         live_state->IsConnectedToBluetoothDevice() ||
++         live_state->IsConnectedToUSBDevice())) {
++      return true;
++    }
++    return false;
 +  }
++
++  void TrimBackgroundRenderers() {
++    auto* graph = GetOwningGraph();
++    if (!graph) {
++      return;
++    }
++    const base::TimeTicks now = base::TimeTicks::Now();
++    for (const performance_manager::ProcessNode* process_node :
++         graph->GetAllProcessNodes()) {
++      if (process_node->GetProcessType() != content::PROCESS_TYPE_RENDERER ||
++          !process_node->GetProcess().IsValid()) {
++        continue;
++      }
++      const auto frames = process_node->GetFrameNodes();
++      if (frames.empty()) {
++        continue;
++      }
++      // Trim the renderer only when every page it hosts is hidden and idle, so
++      // visible tabs, audio playback and capture never take page faults.
++      bool all_pages_background = true;
++      for (const performance_manager::FrameNode* frame_node : frames) {
++        const performance_manager::PageNode* page_node =
++            frame_node->GetPageNode();
++        if (!page_node || IsPageProtected(page_node, now)) {
++          all_pages_background = false;
++          break;
++        }
++      }
++      if (!all_pages_background) {
++        continue;
++      }
++      // Open a dedicated handle carrying PROCESS_SET_QUOTA: the handle stored
++      // in the process node does not necessarily have it.
++      base::Process process = base::Process::OpenWithAccess(
++          process_node->GetProcessId(),
++          PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION);
++      if (!process.IsValid()) {
++        continue;
++      }
++      ::SetProcessWorkingSetSize(process.Handle(), static_cast<SIZE_T>(-1),
++                                 static_cast<SIZE_T>(-1));
++    }
++  }
++
++  base::RepeatingTimer timer_;
 +};
 +#endif  // BUILDFLAG(IS_WIN)
 +
  }  // namespace
  
  ChromeBrowserMainExtraPartsPerformanceManager::
-@@ -235,6 +314,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
+@@ -235,6 +363,9 @@ void ChromeBrowserMainExtraPartsPerformanceManager::CreatePoliciesAndDecorators(
    graph->PassToGraph(std::make_unique<performance_manager::FreezingPolicy>(
        std::make_unique<FreezingDiscarder>(),
        std::move(freezing_opt_out_checker)));

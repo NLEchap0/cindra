@@ -3,9 +3,12 @@
 # StartupMs is launch-to-main-window time (the main-window handle appears
 # before first paint; use chrome://histograms/Startup for paint metrics).
 # PrivateMB sums each process's private commit (PROCESS_MEMORY_COUNTERS_EX.
-# PrivateUsage), which does not double-count shared DLL pages the way a
-# working-set sum does; WorkingSetMB is kept as a secondary, comparable with
-# older M3/M4 numbers.
+# PrivateUsage), the memory reserved by the process including pages that may be
+# paged out. PrivateWSMB sums the private working set (resident physical memory
+# attributable to each process, matching Task Manager's "Memory (private
+# working set)"); trimming a renderer's working set lowers PrivateWSMB while
+# PrivateMB stays unchanged. WorkingSetMB is kept as a secondary total,
+# comparable with older M3/M4 numbers.
 #
 # Usage:
 #   powershell -File scripts/measure-baseline.ps1 [-Runs 3] [-Tabs 10] [-Exe <path>]
@@ -140,8 +143,17 @@ for ($i = 0; $i -lt $Runs; $i++) {
   $sw.Stop()
   Start-Sleep -Seconds $SettleSeconds
   $list = @(Get-ProcessTree $rootPid)
+  # Win32_PerfFormattedData_PerfProc_Process exposes WorkingSetPrivate per PID
+  # (the same counter as Task Manager's private working set). Names are unique
+  # per process (chrome, chrome#1, ...), so map by PID.
+  $procName = [System.IO.Path]::GetFileNameWithoutExtension($Exe)
+  $privateWsByPid = @{}
+  $perfRows = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -eq $procName -or $_.Name -like "$procName#*" }
+  foreach ($row in $perfRows) { $privateWsByPid[[int]$row.IDProcess] = [long]$row.WorkingSetPrivate }
   $private = 0L
   $working = 0L
+  $privateWs = 0L
   $byType = @{}
   foreach ($c in $list) {
     $gp = Get-Process -Id $c.ProcessId -ErrorAction SilentlyContinue
@@ -151,6 +163,9 @@ for ($i = 0; $i -lt $Runs; $i++) {
     try { $priv = [CindraMem]::PrivateBytes($gp.Handle) } catch { $priv = -1L }
     if ($priv -lt 0) { $priv = $gp.PrivateMemorySize64 }
     $private += $priv
+    if ($privateWsByPid.ContainsKey([int]$c.ProcessId)) {
+      $privateWs += [long]$privateWsByPid[[int]$c.ProcessId]
+    }
     $type = 'browser'
     if ($c.CommandLine -match '--type=([a-z0-9-]+)') { $type = $Matches[1] }
     if (-not $byType.ContainsKey($type)) { $byType[$type] = @{ Private = 0L; Count = 0 } }
@@ -163,6 +178,7 @@ for ($i = 0; $i -lt $Runs; $i++) {
     Run = $i + 1
     StartupMs = [math]::Round($sw.Elapsed.TotalMilliseconds)
     PrivateMB = [math]::Round($private / 1MB)
+    PrivateWSMB = [math]::Round($privateWs / 1MB)
     WorkingSetMB = [math]::Round($working / 1MB)
     Processes = $list.Count
     Renderers = if ($byType.ContainsKey('renderer')) { $byType['renderer'].Count } else { 0 }
@@ -172,7 +188,7 @@ for ($i = 0; $i -lt $Runs; $i++) {
   Start-Sleep -Seconds 2
 }
 
-$display = $results | Select-Object Browser, Run, StartupMs, PrivateMB, WorkingSetMB, Processes, Renderers
+$display = $results | Select-Object Browser, Run, StartupMs, PrivateMB, PrivateWSMB, WorkingSetMB, Processes, Renderers
 $display | Format-Table -AutoSize
 if ($OutFile) {
   $results | Export-Csv -LiteralPath $OutFile -NoTypeInformation -Encoding UTF8
@@ -180,7 +196,8 @@ if ($OutFile) {
 }
 $startup = @($results | ForEach-Object { [double]$_.StartupMs })
 $privateVals = @($results | ForEach-Object { [double]$_.PrivateMB })
+$privateWsVals = @($results | ForEach-Object { [double]$_.PrivateWSMB })
 $wsVals = @($results | ForEach-Object { [double]$_.WorkingSetMB })
 $med = { param($v) [math]::Round((Get-Median $v)) }
-"MEDIAN $Label startup $(& $med $startup) ms (min $(($startup | Measure-Object -Minimum).Minimum), max $(($startup | Measure-Object -Maximum).Maximum)), private $(& $med $privateVals) MB, working set $(& $med $wsVals) MB with $Tabs tabs"
-"AVG    $Label startup $([math]::Round(($startup | Measure-Object -Average).Average)) ms, private $([math]::Round(($privateVals | Measure-Object -Average).Average)) MB, working set $([math]::Round(($wsVals | Measure-Object -Average).Average)) MB with $Tabs tabs"
+"MEDIAN $Label startup $(& $med $startup) ms (min $(($startup | Measure-Object -Minimum).Minimum), max $(($startup | Measure-Object -Maximum).Maximum)), private commit $(& $med $privateVals) MB, private working set $(& $med $privateWsVals) MB, working set $(& $med $wsVals) MB with $Tabs tabs"
+"AVG    $Label startup $([math]::Round(($startup | Measure-Object -Average).Average)) ms, private commit $([math]::Round(($privateVals | Measure-Object -Average).Average)) MB, private working set $([math]::Round(($privateWsVals | Measure-Object -Average).Average)) MB, working set $([math]::Round(($wsVals | Measure-Object -Average).Average)) MB with $Tabs tabs"
