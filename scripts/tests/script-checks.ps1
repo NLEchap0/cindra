@@ -124,5 +124,16 @@ try {
   Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue
 }
 
+"== 10. Lava NTP TypeScript type-check =="
+$nodeExe = Join-Path $root 'chromium\src\third_party\node\win\node.exe'
+$tscJs = Join-Path $root 'chromium\src\third_party\node\node_modules\typescript\lib\tsc.js'
+if ((Test-Path $nodeExe) -and (Test-Path $tscJs)) {
+  $tsFile = Join-Path $root 'src\overrides\new_tab_page\cindra_ntp.ts'
+  $out = & $nodeExe $tscJs --strict --noEmit --target ES2022 --lib ESNext,DOM,DOM.Iterable --module ESNext --skipLibCheck $tsFile 2>&1 | Out-String
+  Check 'cindra_ntp.ts strict type-check' ($LASTEXITCODE -eq 0) $out.Trim()
+} else {
+  'SKIP  TypeScript compiler not present in checkout'
+}
+
 "== summary: $pass pass, $fail fail =="
 if ($fail -gt 0) { exit 1 }
