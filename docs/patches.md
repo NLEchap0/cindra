@@ -15,6 +15,27 @@ numbered patch files in `src/patches/`, which are versioned.
 - Patches are English-commented, like all code and docs in this repo. Comments
   added in C++ must explain behavior that the code does not show.
 
+## Current series (2026-12-20)
+
+| Patch | Concern |
+|---|---|
+| `0001-fix-trusted-types-casts` | TypeScript Trusted Types casts needed by the assembled toolchain |
+| `0002-win-color-space-dxgi-constants` | Handle two DXGI colour-space enum values from SDK 28000 |
+| `0003-cindra-install-paths` | Cindra install/product path names and ProgIDs |
+| `0004-cindra-icon` | Lava icon for the executable, tiles, product logos and installer |
+| `0005-cindra-identity-strings` | Cindra product strings in `.grd`, settings `.grdp` and all 81 `.xtb` translations |
+| `0006-disable-background-mode` | Background mode off by default |
+| `0007-disable-prewarm` | Prewarm and omnibox DUI prerendering off by default |
+| `0008-disable-google-services` | Disable variations seed fetch, sync and delay component updates |
+| `0009-skip-gcm-driver` | Skip the browser-level GCM driver (profile GCM for Web Push kept) |
+| `0010-enable-memory-saver` | Memory Saver on by default, aggressiveness Aggressive |
+| `0011-performance-defaults` | Startup/memory tuning defaults (lazy keyed services, defer layout/scavenging, background tab loading policy, process-per-site reuse, BFCache, Blink memory cache, spare renderer, preloading off, delayed extension update check) |
+| `0012-disable-metrics-and-ukm` | Disable UMA/UKM/crash reporting and upload |
+| `0013-disable-translate-compose-optimization` | Disable Translate, Compose and Optimization Guide features |
+| `0014-disable-signin` | Sign-in disabled by default |
+| `0015-lava-new-tab-page` | Lava new tab page, first-run setup card, prefs and CSP |
+| `0016-lava-color-mixer` | Lava palette applied via the Views colour pipeline |
+
 ## One patch per concern
 
 - A patch does one logical change: one feature flag, one service removed, one
