@@ -1,0 +1,47 @@
+diff --git a/chrome/browser/metrics/chrome_metrics_service_accessor.cc b/chrome/browser/metrics/chrome_metrics_service_accessor.cc
+index 106439aed2..d1567d8a82 100644
+--- a/chrome/browser/metrics/chrome_metrics_service_accessor.cc
++++ b/chrome/browser/metrics/chrome_metrics_service_accessor.cc
+@@ -38,25 +38,8 @@ bool ChromeMetricsServiceAccessor::IsMetricsAndCrashReportingEnabled(
+   if (g_metrics_consent_for_testing)
+     return *g_metrics_consent_for_testing;
+ 
+-  // Early browser startup calls this before the main thread is registered as
+-  // BrowserThread::UI, e.g. when the MetricsStateManager is created during
+-  // field trial setup in ChromeMainDelegate::PostEarlyInitialization(). Once
+-  // the UI thread is registered, all calls must happen on it.
+-  // TODO(crbug.com/588850177): CHECK-exclusion: Convert to a CHECK once we are
+-  // confident it won't be triggered.
+-  DCHECK(!content::BrowserThread::IsThreadInitialized(
+-             content::BrowserThread::UI) ||
+-         content::BrowserThread::CurrentlyOn(content::BrowserThread::UI));
+-
+-  // This is only possible during unit tests. If the unit test didn't set the
+-  // local_state then it doesn't care about pref value and therefore we return
+-  // false.
+-  if (!local_state) {
+-    DLOG(WARNING) << "Local state has not been set and pref cannot be read";
+-    return false;
+-  }
+-
+-  return IsMetricsReportingEnabled(local_state);
++  // Cindra: UMA, UKM and crash uploads are disabled by design.
++  return false;
+ }
+ 
+ // static
+diff --git a/chrome/browser/metrics/chrome_metrics_services_manager_client.cc b/chrome/browser/metrics/chrome_metrics_services_manager_client.cc
+index d5e0b302a6..2d3f68ed43 100644
+--- a/chrome/browser/metrics/chrome_metrics_services_manager_client.cc
++++ b/chrome/browser/metrics/chrome_metrics_services_manager_client.cc
+@@ -165,8 +165,8 @@ class ChromeMetricsServicesManagerClient::ChromeEnabledStateProvider
+   }
+ 
+   bool IsReportingEnabled() const override {
+-    return metrics::EnabledStateProvider::IsReportingEnabled() &&
+-           IsClientInSampleImpl(local_state_);
++    // Cindra: never report metrics or UKM.
++    return false;
+   }
+ 
+  private:

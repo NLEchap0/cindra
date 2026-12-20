@@ -1,13 +1,14 @@
 diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_process_impl.cc
-index 3608fb9fc7..40b6e19c6e 100644
+index 3608fb9fc7..faf5e34d40 100644
 --- a/chrome/browser/browser_process_impl.cc
 +++ b/chrome/browser/browser_process_impl.cc
-@@ -1964,6 +1964,9 @@ void BrowserProcessImpl::CreateSubresourceFilterRulesetService() {
+@@ -1964,6 +1964,10 @@ void BrowserProcessImpl::CreateSubresourceFilterRulesetService() {
  // exception, but because they're only initialized on demand these crashes
  // would be very difficult to triage. See http://crbug.com/41145548.
  void BrowserProcessImpl::CreateGCMDriver() {
-+  // Cindra: GCM only backs Google services (invalidations, push for Google
-+  // APIs); websites on Windows use WNS for Web Push. Do not create the driver.
++  // Cindra: do not create the browser-level GCM driver. It only serves Google
++  // services (invalidations, policy, Google push); website Web Push uses the
++  // profile-level GCMDriverDesktop created by GCMProfileService.
 +  return;
    CHECK(!gcm_driver_, base::NotFatalUntil::M162);
  

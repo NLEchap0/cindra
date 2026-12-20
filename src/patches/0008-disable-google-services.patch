@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index 71e68c9253..3ab7f15111 100644
+index 71e68c9253..4cdb812751 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
-@@ -130,6 +130,8 @@
+@@ -117,6 +117,7 @@
+ #include "components/policy/core/browser/policy_data_utils.h"
+ #include "components/policy/core/common/cloud/machine_level_user_cloud_policy_manager.h"
+ #include "components/policy/core/common/policy_pref_names.h"
++#include "components/component_updater/component_updater_switches.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/sampling_profiler/process_type.h"
+ #include "components/sampling_profiler/thread_profiler.h"
+@@ -130,6 +131,8 @@
  #include "components/variations/service/variations_service.h"
  #include "components/variations/synthetic_trials_active_group_id_provider.h"
  #include "components/variations/variations_ids_provider.h"
@@ -11,16 +19,21 @@ index 71e68c9253..3ab7f15111 100644
  #include "content/public/browser/browser_thread.h"
  #include "content/public/browser/network_service_instance.h"
  #include "content/public/browser/network_service_util.h"
-@@ -1467,6 +1469,13 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1467,6 +1470,18 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
    // IsolateOrigins policy is taken care of through SiteIsolationPrefsObserver
    // (constructed and owned by BrowserProcessImpl).
  
-+  // Cindra: never fetch server-side variations seeds; use the local config.
++  // Cindra: variations stay local. Unbranded builds already skip server
++  // seeds; the switch documents the intent explicitly.
 +  command_line->AppendSwitch(
 +      variations::switches::kDisableVariationsSeedFetch);
 +
 +  // Cindra: no account sync.
 +  command_line->AppendSwitch(syncer::kDisableSync);
++
++  // Cindra: delay the first component update check away from startup.
++  command_line->AppendSwitchASCII(switches::kComponentUpdater,
++                                  "initial-delay=300");
 +
    // We need to set the policy for data URLs since they can be created in
    // any process. The ChromeContentBrowserClient will take care of child

@@ -1,8 +1,8 @@
 diff --git a/components/performance_manager/user_tuning/prefs.cc b/components/performance_manager/user_tuning/prefs.cc
-index 296e1a3a1f..2d8339c529 100644
+index 296e1a3a1f..7d285bcd54 100644
 --- a/components/performance_manager/user_tuning/prefs.cc
 +++ b/components/performance_manager/user_tuning/prefs.cc
-@@ -43,7 +43,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+@@ -43,10 +43,10 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
        kMemorySaverModeTimeBeforeDiscardInMinutes,
        kDefaultMemorySaverModeTimeBeforeDiscardInMinutes);
    registry->RegisterIntegerPref(
@@ -10,4 +10,8 @@ index 296e1a3a1f..2d8339c529 100644
 +      kMemorySaverModeState, static_cast<int>(MemorySaverModeState::kEnabled));
    registry->RegisterIntegerPref(
        kMemorySaverModeAggressiveness,
-       static_cast<int>(MemorySaverModeAggressiveness::kMedium));
+-      static_cast<int>(MemorySaverModeAggressiveness::kMedium));
++      static_cast<int>(MemorySaverModeAggressiveness::kAggressive));
+ #if !BUILDFLAG(IS_ANDROID)
+   registry->RegisterIntegerPref(
+       kBatterySaverModeState,
