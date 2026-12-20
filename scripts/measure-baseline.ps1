@@ -71,21 +71,47 @@ for ($i = 0; $i -lt $Tabs; $i++) {
   if ($Urls -and $Urls.Count -gt 0) { $pages += $Urls[$i % $Urls.Count] } else { $pages += 'about:blank' }
 }
 
-function Get-BrowserProcesses {
-  Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($exeDir, [StringComparison]::OrdinalIgnoreCase) }
+# Collects only the descendants of the browser process launched by this
+# script, so other instances (e.g. the user's own Chrome window) never affect
+# the numbers and are never stopped.
+function Get-ProcessTree([int]$RootPid) {
+  $all = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue)
+  $byParent = @{}
+  foreach ($proc in $all) {
+    $ppid = [int]$proc.ParentProcessId
+    if (-not $byParent.ContainsKey($ppid)) { $byParent[$ppid] = @() }
+    $byParent[$ppid] += $proc
+  }
+  $result = @()
+  $queue = [System.Collections.Generic.Queue[int]]::new()
+  $queue.Enqueue($RootPid)
+  $seen = @{}
+  while ($queue.Count -gt 0) {
+    $id = $queue.Dequeue()
+    if ($seen.ContainsKey($id)) { continue }
+    $seen[$id] = $true
+    if ($byParent.ContainsKey($id)) {
+      foreach ($child in $byParent[$id]) {
+        $result += $child
+        $queue.Enqueue([int]$child.ProcessId)
+      }
+    }
+  }
+  return $result
 }
 
 function Stop-Browser {
-  param($MainProcess)
-  if ($MainProcess) { Stop-Process -Id $MainProcess.Id -Force -ErrorAction SilentlyContinue }
+  param($MainProcess, [int]$RootPid)
+  $tree = @(Get-ProcessTree $RootPid)
+  $pids = @($RootPid) + @($tree | ForEach-Object { [int]$_.ProcessId })
+  foreach ($id in $pids) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
   $deadline = (Get-Date).AddSeconds(15)
   while ((Get-Date) -lt $deadline) {
-    $left = @(Get-BrowserProcesses)
-    if ($left.Count -eq 0) { return }
+    $alive = @($pids | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
+    if ($alive.Count -eq 0) { return }
     Start-Sleep -Milliseconds 250
   }
-  foreach ($c in @(Get-BrowserProcesses)) { Stop-Process -Id $c.ProcessId -Force -ErrorAction SilentlyContinue }
+  foreach ($id in $pids) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
 }
 
 function Get-Median([double[]]$Values) {
@@ -98,10 +124,9 @@ function Get-Median([double[]]$Values) {
 
 $results = @()
 for ($i = 0; $i -lt $Runs; $i++) {
-  $running = @(Get-BrowserProcesses)
-  if ($running.Count -gt 0) { throw "Close the running $Label instance first (or its processes)." }
   $sw = [Diagnostics.Stopwatch]::StartNew()
   $p = Start-Process $Exe -ArgumentList (@("--user-data-dir=`"$ProfileDir`"", '--no-first-run', '--no-default-browser-check') + $pages) -PassThru
+  $rootPid = $p.Id
   $handle = [IntPtr]::Zero
   while ($sw.Elapsed.TotalSeconds -lt 90) {
     $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
@@ -110,7 +135,7 @@ for ($i = 0; $i -lt $Runs; $i++) {
   }
   $sw.Stop()
   Start-Sleep -Seconds $SettleSeconds
-  $list = @(Get-BrowserProcesses)
+  $list = @(Get-ProcessTree $rootPid)
   $private = 0L
   $working = 0L
   $byType = @{}
@@ -139,7 +164,7 @@ for ($i = 0; $i -lt $Runs; $i++) {
     Renderers = if ($byType.ContainsKey('renderer')) { $byType['renderer'].Count } else { 0 }
     Breakdown = $breakdown
   }
-  Stop-Browser -MainProcess $p
+  Stop-Browser -MainProcess $p -RootPid $rootPid
   Start-Sleep -Seconds 2
 }
 
