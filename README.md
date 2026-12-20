@@ -36,10 +36,11 @@ Measured results (see `docs/evidence/`): 10 tabs / 45 s settle: private RAM
 992 MB vs Chrome stable 990 MB, startup median 394 ms vs 409 ms; 20 tabs
 before any freeze/discard (45 s, fixed harness including the browser
 process): **2235 MB private vs Chrome stable 2389 MB (-6.4%)**, working set
-3783 vs 4005 MB (-5.5%), 35 vs 38 processes; 20 tabs after 7 min idle with
-the default Aggressive Memory Saver: **1125 MB private vs Chrome stable
-2129 MB (-47%)**, working set 2306 vs 3660 MB (-37%) - the -30% RAM target
-is met in that scenario (background tabs reload on click).
+3783 vs 4005 MB (-5.5%), 35 vs 38 processes; with minimum-RAM defaults
+(freeze immediately on hide, discard 2 s after hiding, visible/audio tabs
+protected): 20 tabs / 45 s -> **907 MB private vs Chrome 2389 MB (-62%)**,
+working set 2009 vs 4005 MB (-49.8%), 26-28 vs 38 processes; background tabs
+reload when activated (default tradeoff).
 
 ## UI
 

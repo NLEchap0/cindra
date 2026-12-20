@@ -130,6 +130,25 @@ freezing. With the default Aggressive Memory Saver the long-settle result
 above reaches -47% private RAM after the 5-minute discard timer; with
 `kMemoryPurgeOnFreeze` the frozen tabs purge caches without being discarded.
 
+## Immediate freeze/discard pass (user request: minimum RAM from the start)
+
+Change: freeze protection 0 s, hidden-tab discard protection 0 s, Aggressive
+Memory Saver discard timer 2 s after a tab becomes hidden (a 2 s floor is
+needed so the new frame exists; a 0 timer fired before the main frame and was
+rejected). Visible tabs and tabs playing audio remain protected.
+
+20 tabs real sites, 45 s settle, 3 runs (`immediate2-20tabs-cindra.csv`):
+
+| Build | Startup median (ms) | Private median (MB) | Working set median (MB) | Processes / renderers |
+|---|---|---|---|---|
+| Cindra immediate | 491 | **907** (698-1000) | **2009** | 26-28 / 21 |
+| Chrome stable 159 | 558 | 2389 | 4005 | 38 / 29-32 |
+| Delta | -67 ms | **-62.0%** | **-49.8%** | -10 procs |
+
+All tests rerun green after the change: ui-smoke 12/12, compat-smoke 12/12,
+ui-audit 30/30, script-checks 22/22. Tradeoff (explicit user choice): every
+background tab is reloaded when activated.
+
 ## UI polish pass (after feedback)
 
 - First-run NTP compact layout: setup card + compact wordmark + Lava search

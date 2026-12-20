@@ -1,0 +1,4 @@
+﻿"Browser","Run","StartupMs","PrivateMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"cindra-immediate2","1","492","698","1724","26","21","browser=75MBx1; crashpad-handler=2MBx1; gpu-process=67MBx1; renderer=511MBx21; utility=43MBx2"
+"cindra-immediate2","2","480","1000","2151","28","21","browser=85MBx1; crashpad-handler=2MBx1; gpu-process=120MBx1; renderer=722MBx21; utility=70MBx4"
+"cindra-immediate2","3","491","907","2009","27","21","browser=84MBx1; crashpad-handler=5MBx2; gpu-process=95MBx1; renderer=681MBx21; utility=42MBx2"

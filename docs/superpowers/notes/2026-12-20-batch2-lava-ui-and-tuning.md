@@ -68,6 +68,12 @@ Result of the first post-PGO code batch. Patches 0001-0016; evidence in
   2235 MB private / 3783 MB WS / 35 procs vs Chrome stable 558 ms / 2389 MB /
   4005 MB / 38 procs = **-6.4% private, -5.5% WS** before any freeze/discard.
   Evidence: `prefreeze-20tabs-*.csv`.
+- Minimum-RAM mode (user request): freeze/visibility protection 0 s and
+  Aggressive Memory Saver discard 2 s after a tab is hidden (visible/audio
+  tabs protected). 20 tabs / 45 s / 3 runs: Cindra median 491 ms / **907 MB
+  private** / 2009 MB WS / 26-28 procs vs Chrome 558 ms / 2389 MB / 4005 MB /
+  38 procs = **-62% private, -49.8% WS**; background tabs reload on activation
+  (explicit tradeoff). Evidence: `immediate2-20tabs-cindra.csv`.
 - After making Aggressive Memory Saver discard after
   5 minutes (upstream 2 h), a 420 s settle single run gave Cindra 1598 MB
   private / 3029 MB WS vs Chrome 2129 MB / 3660 MB (-25% / -17%). Disabling
