@@ -106,6 +106,21 @@ mitigated by freezing and the 5-minute inactivity threshold users can change in
 Memory Saver settings). All checks rerun green after this change: ui-smoke
 12/12, compat-smoke 12/12, ui-audit 30/30, script-checks 22/22.
 
+## UI polish pass (after feedback)
+
+- First-run NTP compact layout: setup card + compact wordmark + Lava search
+  fit one viewport (tiles hidden until setup completes).
+- Omnibox placeholder restored when AI Mode is unavailable ("Cerca su Google o
+  digita un URL"), and `kAimEnabled` disabled to remove the AI Mode entrypoint
+  (`omnibox_placeholder_util.cc`, `aim_eligibility_service_features.cc`,
+  patch 0013).
+- New tab favicon replaced with the Lava mark (`favicon_ntp.png` 16/32 px,
+  patch 0004); the tab strip now shows the Cindra mark instead of the globe.
+- Enabled `kMemorySaverMemoryCoordinatorPolicy` alongside Memory Saver
+  (patch 0011).
+- Re-verified: ui-smoke 12/12, ui-audit 30/30 (screenshot refreshed),
+  compat-smoke 12/12, script-checks 22/22.
+
 ## Fixes found during verification
 
 - `BackgroundTabLoadingPolicy` constructor CHECK failed until the static
