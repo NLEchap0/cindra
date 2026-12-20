@@ -243,6 +243,27 @@ index c83134b9fb..66d0400588 100644
  
  BASE_FEATURE_PARAM(base::TimeDelta,
                     kDeferComponentUpdatesRetryInterval,
+diff --git a/components/performance_manager/features.cc b/components/performance_manager/features.cc
+index 80156a69b4..5f3f2329e1 100644
+--- a/components/performance_manager/features.cc
++++ b/components/performance_manager/features.cc
+@@ -345,13 +345,10 @@ BASE_FEATURE(kUnimportantFramesPriority, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kThrottleUnimportantFrameRate, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
++// Cindra: keep the default-search renderer no more alive than other discarded
++// tabs; released memory matters more than a warm search renderer.
+ BASE_FEATURE(kKeepDefaultSearchEngineRendererAlive,
+-#if BUILDFLAG(IS_ANDROID)
+-             base::FEATURE_DISABLED_BY_DEFAULT
+-#else
+-             base::FEATURE_ENABLED_BY_DEFAULT
+-#endif
+-);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kBoostClosingTabs, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
 diff --git a/content/browser/back_forward_cache/back_forward_cache_impl.cc b/content/browser/back_forward_cache/back_forward_cache_impl.cc
 index d881b8ec0e..ef40bc1eff 100644
 --- a/content/browser/back_forward_cache/back_forward_cache_impl.cc
@@ -294,7 +315,7 @@ index d29db23ff7..7c6af463b1 100644
  // Enables killing the spare renderer only under critical memory pressure,
  // without changing the moderate threshold that blocks creating a new spare.
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index e1b19e2e92..c6c588a3f4 100644
+index e1b19e2e92..b50bf33fc6 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
 @@ -231,7 +231,7 @@ BASE_FEATURE(kClearCrossSiteCrossBrowsingContextGroupWindowName,
@@ -338,6 +359,24 @@ index e1b19e2e92..c6c588a3f4 100644
  
  // Enables auto preloading for fetch requests before invoking the fetch handler
  // in ServiceWorker. The fetch request inside the fetch handler is resolved with
+@@ -1318,13 +1318,11 @@ const base::FeatureParam<int> kTouchDragMovementThresholdDip{
+ // that are currently not hosting any frames and are thus eligible for reuse
+ // when a new renderer process is needed. Currently, only background renderer
+ // processes are considered for reuse.
++// Cindra: do not keep empty renderer processes alive after their tabs are
++// discarded or closed; releasing them saves RAM at the cost of a new renderer
++// when a tab is reopened.
+ BASE_FEATURE(kTrackEmptyRendererProcessesForReuse,
+-#if BUILDFLAG(IS_ANDROID)
+-             base::FEATURE_DISABLED_BY_DEFAULT
+-#else
+-             base::FEATURE_ENABLED_BY_DEFAULT
+-#endif
+-);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Enables migration of the network context data from `unsandboxed_data_path` to
+ // `data_path`. See the explanation in network_context.mojom.
 diff --git a/third_party/blink/common/features.cc b/third_party/blink/common/features.cc
 index d316c4e549..24f2dc102f 100644
 --- a/third_party/blink/common/features.cc
