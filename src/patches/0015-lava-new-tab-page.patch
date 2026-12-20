@@ -12,203 +12,11 @@ index a126e50d59..c2f78970a6 100644
    collaboration::prefs::RegisterProfilePrefs(registry);
    commerce::RegisterProfilePrefs(registry);
    context_hub::prefs::RegisterProfilePrefs(registry);
-diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
-index dd1af47970..d60cc140fa 100644
---- a/chrome/browser/resources/new_tab_page/BUILD.gn
-+++ b/chrome/browser/resources/new_tab_page/BUILD.gn
-@@ -65,6 +65,7 @@ build_webui("build") {
-     optimize_webui_in_files = [
-       "new_tab_page.js",
-       "lazy_load.js",
-+      "cindra_ntp.js",
-     ]
-     optimize_webui_excludes = ntp_optimize_excludes
-     optimize_webui_external_paths = ntp_optimize_external_paths
-diff --git a/chrome/browser/resources/new_tab_page/cindra_ntp.ts b/chrome/browser/resources/new_tab_page/cindra_ntp.ts
-new file mode 100644
-index 0000000000..d249b2887f
---- /dev/null
-+++ b/chrome/browser/resources/new_tab_page/cindra_ntp.ts
-@@ -0,0 +1,162 @@
-+// Copyright 2026 The Cindra Authors
-+// Use of this source code is governed by a BSD-style license that can be
-+// found in the LICENSE file.
-+
-+// Cindra Lava new tab page behaviour. No innerHTML (Trusted Types safe);
-+// strings follow the system language (Italian and English).
-+
-+interface CindraStrings {
-+  title: string;
-+  tagline: string;
-+  searchLabel: string;
-+  searchPlaceholder: string;
-+  tilesLabel: string;
-+  footer: string;
-+  setupMicro: string;
-+  setupTitle: string;
-+  setupLead: string;
-+  setupDefaultTitle: string;
-+  setupDefaultHint: string;
-+  setupAdblockTitle: string;
-+  setupAdblockHint: string;
-+  setupStart: string;
-+  setupImport: string;
-+}
-+
-+const STRINGS: Record<'it' | 'en', CindraStrings> = {
-+  it: {
-+    title: 'Nuova scheda',
-+    tagline: 'Calmo, veloce, tuo.',
-+    searchLabel: 'Cerca',
-+    searchPlaceholder: 'Cerca con Google',
-+    tilesLabel: 'Collegamenti rapidi',
-+    footer: 'Cindra',
-+    setupMicro: 'Primo avvio',
-+    setupTitle: 'Benvenuto in Cindra',
-+    setupLead: 'Un browser calmo e veloce. Scegli come iniziare.',
-+    setupDefaultTitle: 'Imposta Cindra come browser predefinito',
-+    setupDefaultHint: 'Puoi cambiarlo in qualsiasi momento dalle impostazioni di Windows.',
-+    setupAdblockTitle: 'Abilita il blocco annunci',
-+    setupAdblockHint: 'Disattivato di default. Potrai attivarlo o disattivarlo dalle impostazioni.',
-+    setupStart: 'Inizia',
-+    setupImport: 'Importa da Chrome',
-+  },
-+  en: {
-+    title: 'New tab',
-+    tagline: 'Calm, fast, yours.',
-+    searchLabel: 'Search',
-+    searchPlaceholder: 'Search with Google',
-+    tilesLabel: 'Quick links',
-+    footer: 'Cindra',
-+    setupMicro: 'First run',
-+    setupTitle: 'Welcome to Cindra',
-+    setupLead: 'A calm, fast browser. Choose how to start.',
-+    setupDefaultTitle: 'Set Cindra as your default browser',
-+    setupDefaultHint: 'You can change this any time in Windows settings.',
-+    setupAdblockTitle: 'Enable ad blocking',
-+    setupAdblockHint: 'Off by default. You can turn it on or off in settings.',
-+    setupStart: 'Get started',
-+    setupImport: 'Import from Chrome',
-+  },
-+};
-+
-+const isItalian = (navigator.language || 'en').toLowerCase().startsWith('it');
-+const lang: 'it' | 'en' = isItalian ? 'it' : 'en';
-+const t = STRINGS[lang];
-+
-+document.documentElement.lang = lang;
-+document.title = t.title;
-+
-+for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
-+  const key = node.getAttribute('data-i18n') as keyof CindraStrings | null;
-+  if (key && t[key]) {
-+    node.textContent = t[key];
-+  }
-+}
-+
-+for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-placeholder]')) {
-+  const key = node.getAttribute('data-i18n-placeholder') as keyof CindraStrings | null;
-+  if (key && t[key]) {
-+    node.setAttribute('placeholder', t[key]);
-+  }
-+}
-+
-+for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-aria]')) {
-+  const key = node.getAttribute('data-i18n-aria') as keyof CindraStrings | null;
-+  if (key && t[key]) {
-+    node.setAttribute('aria-label', t[key]);
-+  }
-+}
-+
-+const input = document.getElementById('q') as HTMLInputElement | null;
-+
-+function isEditable(target: EventTarget | null): boolean {
-+  if (!(target instanceof HTMLElement)) {
-+    return false;
-+  }
-+  const tag = target.tagName;
-+  return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
-+}
-+
-+document.addEventListener('keydown', (event: KeyboardEvent) => {
-+  if (event.key === '/' && !isEditable(event.target)) {
-+    event.preventDefault();
-+    if (input) {
-+      input.focus();
-+      input.select();
-+    }
-+  } else if (event.key === 'Escape' && document.activeElement === input && input) {
-+    input.value = '';
-+  }
-+});
-+
-+const clock = document.getElementById('clock');
-+function updateClock(): void {
-+  if (!clock) {
-+    return;
-+  }
-+  try {
-+    const formatter = new Intl.DateTimeFormat(isItalian ? 'it-IT' : 'en-GB', {
-+      hour: '2-digit',
-+      minute: '2-digit',
-+    });
-+    clock.textContent = formatter.format(new Date());
-+  } catch {
-+    clock.textContent = '';
-+  }
-+}
-+updateClock();
-+setInterval(updateClock, 30000);
-+
-+// First-run setup card: shown while the browser-side pref says setup is
-+// pending (new_tab_page_ui.cc injects `cindraSetupPending` into load time
-+// data). Completing it sends the two choices to the browser and hides the card.
-+interface CindraLoadTimeData {
-+  getBoolean(name: string): boolean;
-+}
-+interface CindraChromeSend {
-+  send(name: string, args: unknown[]): void;
-+}
-+
-+const loadTimeData =
-+  (globalThis as unknown as { loadTimeData?: CindraLoadTimeData }).loadTimeData;
-+const setupPending = loadTimeData ? loadTimeData.getBoolean('cindraSetupPending') : false;
-+const setupSection = document.getElementById('setup');
-+
-+if (setupPending && setupSection) {
-+  setupSection.hidden = false;
-+  const defaultBox = document.getElementById('setup-default') as HTMLInputElement | null;
-+  const adblockBox = document.getElementById('setup-adblock') as HTMLInputElement | null;
-+  const startButton = document.getElementById('setup-start');
-+  if (startButton) {
-+    startButton.addEventListener('click', () => {
-+      const makeDefault = defaultBox ? defaultBox.checked : false;
-+      const adblock = adblockBox ? adblockBox.checked : false;
-+      const chromeApi = (window as unknown as { chrome?: CindraChromeSend }).chrome;
-+      if (chromeApi) {
-+        chromeApi.send('cindraCompleteSetup', [makeDefault, adblock]);
-+      }
-+      setupSection.hidden = true;
-+    });
-+  }
-+}
-diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.gni b/chrome/browser/resources/new_tab_page/new_tab_page.gni
-index 8602da749a..9a72879ae7 100644
---- a/chrome/browser/resources/new_tab_page/new_tab_page.gni
-+++ b/chrome/browser/resources/new_tab_page/new_tab_page.gni
-@@ -15,6 +15,7 @@ import("./preset_chip/preset_chip.gni")
- all_ts_files =
-     [
-       "background_manager.ts",
-+      "cindra_ntp.ts",
-       "customize_dialog_types.ts",
-       "doodle_icons.html.ts",
-       "i18n_setup.ts",
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.html b/chrome/browser/resources/new_tab_page/new_tab_page.html
-index fdc88660c2..01d4822c67 100644
+index fdc88660c2..d4b9aceab4 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.html
 +++ b/chrome/browser/resources/new_tab_page/new_tab_page.html
-@@ -1,43 +1,493 @@
+@@ -1,43 +1,613 @@
  <!doctype html>
 -<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{roundedIconsAttribute} $i18n{webuiRoundedIconsAttribute}>
 +<html lang="it">
@@ -733,11 +541,131 @@ index fdc88660c2..01d4822c67 100644
 +      </footer>
 +    </main>
 +    <script src="chrome://resources/js/load_time_data.js"></script>
-+    <script type="module" src="cindra_ntp.js"></script>
++    <script>"use strict";
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++const STRINGS = {
++    it: {
++        title: 'Nuova scheda',
++        tagline: 'Calmo, veloce, tuo.',
++        searchLabel: 'Cerca',
++        searchPlaceholder: 'Cerca con Google',
++        tilesLabel: 'Collegamenti rapidi',
++        footer: 'Cindra',
++        setupMicro: 'Primo avvio',
++        setupTitle: 'Benvenuto in Cindra',
++        setupLead: 'Un browser calmo e veloce. Scegli come iniziare.',
++        setupDefaultTitle: 'Imposta Cindra come browser predefinito',
++        setupDefaultHint: 'Puoi cambiarlo in qualsiasi momento dalle impostazioni di Windows.',
++        setupAdblockTitle: 'Abilita il blocco annunci',
++        setupAdblockHint: 'Disattivato di default. Potrai attivarlo o disattivarlo dalle impostazioni.',
++        setupStart: 'Inizia',
++        setupImport: 'Importa da Chrome',
++    },
++    en: {
++        title: 'New tab',
++        tagline: 'Calm, fast, yours.',
++        searchLabel: 'Search',
++        searchPlaceholder: 'Search with Google',
++        tilesLabel: 'Quick links',
++        footer: 'Cindra',
++        setupMicro: 'First run',
++        setupTitle: 'Welcome to Cindra',
++        setupLead: 'A calm, fast browser. Choose how to start.',
++        setupDefaultTitle: 'Set Cindra as your default browser',
++        setupDefaultHint: 'You can change this any time in Windows settings.',
++        setupAdblockTitle: 'Enable ad blocking',
++        setupAdblockHint: 'Off by default. You can turn it on or off in settings.',
++        setupStart: 'Get started',
++        setupImport: 'Import from Chrome',
++    },
++};
++const isItalian = (navigator.language || 'en').toLowerCase().startsWith('it');
++const lang = isItalian ? 'it' : 'en';
++const t = STRINGS[lang];
++document.documentElement.lang = lang;
++document.title = t.title;
++for (const node of document.querySelectorAll('[data-i18n]')) {
++    const key = node.getAttribute('data-i18n');
++    if (key && t[key]) {
++        node.textContent = t[key];
++    }
++}
++for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
++    const key = node.getAttribute('data-i18n-placeholder');
++    if (key && t[key]) {
++        node.setAttribute('placeholder', t[key]);
++    }
++}
++for (const node of document.querySelectorAll('[data-i18n-aria]')) {
++    const key = node.getAttribute('data-i18n-aria');
++    if (key && t[key]) {
++        node.setAttribute('aria-label', t[key]);
++    }
++}
++const input = document.getElementById('q');
++function isEditable(target) {
++    if (!(target instanceof HTMLElement)) {
++        return false;
++    }
++    const tag = target.tagName;
++    return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
++}
++document.addEventListener('keydown', (event) => {
++    if (event.key === '/' && !isEditable(event.target)) {
++        event.preventDefault();
++        if (input) {
++            input.focus();
++            input.select();
++        }
++    }
++    else if (event.key === 'Escape' && document.activeElement === input && input) {
++        input.value = '';
++    }
++});
++const clock = document.getElementById('clock');
++function updateClock() {
++    if (!clock) {
++        return;
++    }
++    try {
++        const formatter = new Intl.DateTimeFormat(isItalian ? 'it-IT' : 'en-GB', {
++            hour: '2-digit',
++            minute: '2-digit',
++        });
++        clock.textContent = formatter.format(new Date());
++    }
++    catch {
++        clock.textContent = '';
++    }
++}
++updateClock();
++setInterval(updateClock, 30000);
++const loadTimeData = globalThis.loadTimeData;
++const setupPending = loadTimeData ? loadTimeData.getBoolean('cindraSetupPending') : false;
++const setupSection = document.getElementById('setup');
++if (setupPending && setupSection) {
++    setupSection.hidden = false;
++    const defaultBox = document.getElementById('setup-default');
++    const adblockBox = document.getElementById('setup-adblock');
++    const startButton = document.getElementById('setup-start');
++    if (startButton) {
++        startButton.addEventListener('click', () => {
++            const makeDefault = defaultBox ? defaultBox.checked : false;
++            const adblock = adblockBox ? adblockBox.checked : false;
++            const chromeApi = window.chrome;
++            if (chromeApi) {
++                chromeApi.send('cindraCompleteSetup', [makeDefault, adblock]);
++            }
++            setupSection.hidden = true;
++        });
++    }
++}</script>
    </body>
  </html>
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-index 72f891fb74..e5caddd25b 100644
+index 72f891fb74..2647610ce9 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 @@ -19,6 +19,7 @@
@@ -776,19 +704,24 @@ index 72f891fb74..e5caddd25b 100644
    // Allow embedding of iframes for the doodle and
    // chrome-untrusted://new-tab-page for other external content and resources.
    // NOTE: Use caution when overriding content security policies as that cean
-@@ -126,6 +134,11 @@ content::WebUIDataSource* CreateAndAddNewTabPageUiHtmlSource(
+@@ -126,6 +134,16 @@ content::WebUIDataSource* CreateAndAddNewTabPageUiHtmlSource(
        base::StrCat(
            {webui::kDefaultTrustedTypesPolicies, " composebox-input;"}));
  
-+  // Cindra: the new tab page inlines the bundled fonts as data: URIs.
++  // Cindra: the new tab page inlines the bundled fonts as data: URIs and its
++  // behaviour script under a strict CSP hash (no unsafe-inline).
 +  source->OverrideContentSecurityPolicy(
 +      network::mojom::CSPDirectiveName::FontSrc,
 +      "font-src chrome://resources 'self' data:;");
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::ScriptSrc,
++      "script-src chrome://resources chrome://webui-test 'self' "
++      "'sha256-TJw6OitQP5rx/0Mx4jAvQ9tt6NpnIdxWHofolUoeJFU=';");
 +
    return source;
  }
  
-@@ -151,6 +164,11 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
+@@ -151,6 +169,11 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
    CreateAndAddNewTabPageUiHtmlSource(profile_,
                                       handlers_->session_allows_drag_and_drop());
    ntp::AddDataSources(profile_);
@@ -800,11 +733,11 @@ index 72f891fb74..e5caddd25b 100644
  
    web_ui->AddRequestableScheme(content::kChromeUIUntrustedScheme);
  
-@@ -179,6 +197,18 @@ WEB_UI_CONTROLLER_TYPE_IMPL(NewTabPageUI)
+@@ -179,6 +202,18 @@ WEB_UI_CONTROLLER_TYPE_IMPL(NewTabPageUI)
  
  NewTabPageUI::~NewTabPageUI() = default;
  
-+void NewTabPageUI::HandleCindraCompleteSetup(const base::Value::List& args) {
++void NewTabPageUI::HandleCindraCompleteSetup(const base::ListValue& args) {
 +  PrefService* prefs = profile_->GetPrefs();
 +  const bool make_default =
 +      args.size() > 0 && args[0].is_bool() && args[0].GetBool();
@@ -820,7 +753,7 @@ index 72f891fb74..e5caddd25b 100644
  scoped_refptr<base::RefCountedMemory> NewTabPageUI::GetFaviconResourceBytes(
      ui::ResourceScaleFactor scale_factor) {
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
-index d069bdd7b6..c50be1962e 100644
+index d069bdd7b6..18545a6c01 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
 @@ -10,6 +10,7 @@
@@ -836,7 +769,7 @@ index d069bdd7b6..c50be1962e 100644
    void OnLoad();
  
 +  // Cindra: completes the first-run setup card (default browser + ad blocker).
-+  void HandleCindraCompleteSetup(const base::Value::List& args);
++  void HandleCindraCompleteSetup(const base::ListValue& args);
 +
    raw_ptr<Profile> profile_;
    raw_ptr<NtpCustomBackgroundService> ntp_custom_background_service_;

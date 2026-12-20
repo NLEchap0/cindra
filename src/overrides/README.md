@@ -14,16 +14,17 @@ Lava new tab page replacing Chromium's stock NTP HTML for Cindra:
   rings, reduced-motion support, responsive tiles.
 - `cindra_ntp.ts` - Italian/English strings, `/` to focus search, Escape to
   clear, clock in the footer, and the first-run setup card. No `innerHTML` so
-  it is Trusted Types safe. It is installed as
-  `chrome/browser/resources/new_tab_page/cindra_ntp.ts`, added to
-  `all_ts_files` in `new_tab_page.gni` and to `optimize_webui_in_files` in
-  `BUILD.gn` so the bundle is served as `cindra_ntp.js` (CSP: script-src
-  'self'). The card is shown when load-time data has
-  `cindraSetupPending = true`; its button sends
-  `chrome.send('cindraCompleteSetup', [makeDefault, adblock])`, handled in
-  `new_tab_page_ui.cc` (sets profile prefs `cindra.setup_complete` /
-  `cindra.adblock_enabled`, and asks Windows to set Cindra as default browser
-  when requested). The "Import from Chrome" link opens
+  it is Trusted Types safe. `scripts/build-ntp-override.py` transpiles it with
+  the checkout's TypeScript compiler and inlines the JS into the HTML (no
+  third Rollup bundle; WebUI's optimizer supports only two entries). The C++
+  CSP allows the inline script by its exact SHA-256 hash - regenerate the
+  hash with the script and update `new_tab_page_ui.cc` if the JS changes
+  (`script-hash consistency` is checked by `scripts/tests/script-checks.ps1`).
+  The card is shown when load-time data has `cindraSetupPending = true`; its
+  button sends `chrome.send('cindraCompleteSetup', [makeDefault, adblock])`,
+  handled in `new_tab_page_ui.cc` (sets profile prefs `cindra.setup_complete`
+  / `cindra.adblock_enabled`, and asks Windows to set Cindra as default
+  browser when requested). The "Import from Chrome" link opens
   `chrome://settings/importData`.
 - `chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc` gets `data:` in
   its font-src CSP so the inline data-URI fonts load; styles are inline in

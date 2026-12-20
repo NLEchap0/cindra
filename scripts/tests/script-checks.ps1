@@ -127,7 +127,16 @@ $out = Join-Path $env:TEMP ("cindra-ntp-" + [guid]::NewGuid().ToString('N') + '.
 try {
   $r = & python (Join-Path $root 'scripts\build-ntp-override.py') --out $out 2>&1 | Out-String
   $html = Get-Content -LiteralPath $out -Raw -ErrorAction SilentlyContinue
-  Check 'NTP html has inlined fonts and script' ($LASTEXITCODE -eq 0 -and $html -match 'data:font/woff2;base64' -and $html -match 'cindra_ntp\.js' -and $html -match '--c-ground')
+  $hashMatch = [regex]::Match($r, "csp-hash: (sha256-[A-Za-z0-9+/=]+)")
+  $hash = if ($hashMatch.Success) { $hashMatch.Groups[1].Value } else { '' }
+  Check 'NTP html has inlined fonts and JS' ($LASTEXITCODE -eq 0 -and $html -match 'data:font/woff2;base64' -and $html -match 'cindraCompleteSetup' -and $html -match '--c-ground')
+  $uiFile = Join-Path $root 'chromium\src\chrome\browser\ui\webui\new_tab_page\new_tab_page_ui.cc'
+  if ((Test-Path $uiFile) -and $hash) {
+    $ui = Get-Content $uiFile -Raw
+    Check 'script hash matches new_tab_page_ui.cc CSP' ($ui.Contains($hash)) $hash
+  } else {
+    'SKIP  checkout CSP hash comparison'
+  }
 } finally {
   Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue
 }
