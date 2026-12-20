@@ -3573,6 +3573,98 @@ zOS0l%s;}k;TFBPl_+}$-PAdjeQhf~^eqtlw(uN8KpNV>OV(|ql|H|uA!fEpc3Qh!1
 zy!Exb55=LoamMVg1=qOj#GBt8GwM$xjQE}{_YlrlZYhRD-?QeT`GFOymy+1&#`gJI
 e)fqMZZ`3a)Ds&5H<cfp<0000<MNUMnLSTX}sE%_0
 
+diff --git a/chrome/app/theme/default_100_percent/common/favicon_ntp.png b/chrome/app/theme/default_100_percent/common/favicon_ntp.png
+index 79291d8c90432afcd0d7eb6d37bdeeb8d7ade09e..b64afe791a5fac7e67fcab1cb80994402417c252 100644
+GIT binary patch
+delta 387
+zcmV-}0et?p0-ghqB!2;OQb$4nuFf3k00004XF*Lt006O%3;baP00009a7bBm000id
+z000id0mpBsWB>pGGf6~2R5(v#U|?Wike6rR5EbNa5EJ6tFDAtQA3p}GY3JwX7Xax6
+zYZepYJCCW502btbE-K0;!5}Kg*N-7dBo-CoU(P_5?QqQZo__&T5P~g@4gR;(Re-UZ
+zqb-I!3}ZDQF(&-~$pgFox7AmI@u6Lt|L13=V5q}t0LW&LW&=g3|0W7zV5})E@?Ta$
+z3_~+k13*r0udn=XASe2Nd8XU{-Ffc+EfmH7%ZdtOXvS*5r0%x=RYf^q1FqEt{C`p7
+zLz)56p#lHbE__=6b~dsX(AD8I0EA~w>;dCoFIO<GEiVLPbagll0AWz5@7b~zjJsRv
+zaR;KP5Z`@tL1M9}Apds;P;x|<ARhDWXAtM-R{)uWDM=WM3-ddGbEL2^j|OpB8G=Ox
+h`HzbV@_B&t0s!r=P@>!n6x;v+002ovPDHLkV1fkcrDp&D
+
+delta 283
+zcmV+$0p$Lk1GWN?B!B%$L_t(|+O3k&4Z<)CL>Yk*7=cgJQgkFm;*$+v1K0pIpc}v@
+zjKByTp(8*Zl~EJ52q7Y!)H=Siea`6bN78sMcP!-Vx%{I=dC%o9Gp#2d$qV^yAT*E$
+z(ByK5UUDY4Bk3DZXsGp9^-zWO_cLiSgoqrHt5%>qK_(&7YJW-`*zDo{h!-I00+R}r
+zXG9A54TQvt20`YxSP-e-0v05x{a;o+vsZN1jimzM_LD%ob19RiW+>nra=a;b?|N|R
+z&V~mN%tQp!Ld1JlXd<|b2zR!Dw4<*c5<=-#a+UqBku}AgxVnw|t5q&Sq0y&fvtyFI
+h31-J98|Sa*2^4h(=_+%8f$jhR002ovPDHLkV1nv@fyn>>
+
+diff --git a/chrome/app/theme/default_200_percent/common/favicon_ntp.png b/chrome/app/theme/default_200_percent/common/favicon_ntp.png
+index 841d0a4d3eaaa08cf1a99182b785a8efae077b48..824bb4705933e28cb0df718064bab0e34e893f90 100644
+GIT binary patch
+delta 932
+zcmV;V16%y+1Fr{=8Gi-<0047(dh`GQ00DDSM?wIu&K&6g000DMK}|sb0I`n?{9y$E
+z000SaNLh0L01m?d01m?e$8V@)0009-Nkl<ZSVzT|T}TvB6vyYWw{*W|c4ueCZFhFY
+z&30#2Gi&h+>4Q?XsK_Xzf`kYHBSN84r1BvtN(c-hAEKV}rGFkmg0vp8pzI+D6d%Mu
+z%FN0r(T5Y~Zo4=$Yu&|l9r&>y_v8PcbMHMfhha>Yu1IaVDo#aJajq!9&&VPR%K_)W
+zxo}QR<!@F>(i*cSxi*F*PFI8>S>%4Yo%!Iht<5SpXTa<Ftp$bgs4A5i#3PDSpew>>
+zfwfx(W*gpVgMYBhPZujvRmuR~c`n40U^FyEm?X=AYmQ+zcUozD9@o4U6z(xmRs6*{
+z@+=*4fv$=Rj2;wb%?-ICEb}wWdcXUdxgl35B0I<6Sv5D%Qn$T^AaE{A8x5$Pv4MT@
+zoiH@m4?jMQ8yFjY1IG>@u=M{I85zL4yxZMn5Pdz+2Y*i=KQ#P@zXJtc%lLF;WT5*-
+zClQ#M7=^axGvMcJAiERb_r@djFgE;_^r?)MTE?e?+5m<<DIVWi0gA^C8@x`42oBK1
+z#AhMzfUqn=Rcw=G{8CUGc-7xW40N=%5OEYNDR9A-bsWU}9F+N3h)PakLUPeRN2m<o
+zdZPHp(SP^gWAkA>pAe7hK6rAj4xXK@g%hzLF@eT#IaoVgVxux}X#eii=EBKQ1jSxl
+z*b8u{5#ZKQ7&~7F<pGXF0VCw0%&b%f@Mxid-upcU1EU@FL>#Ukgs-hDXaILK8hAH2
+zU|53F)ghQ{-vhJlak#cCY*+#=n@fO9O^gr|wSP5<6OhwQh+MkZoJu^Zz%F?VF+#L=
+zk5C)HESOBcXriK2w<MyFUxco!S4f|e#~Unjq=VW3vaPzD<oiTI8i5Brx1qJU30j&?
+zLFeT*LmMV8^Z0aRWB|dOV16Df=6T;E*j%hx#w|t029lr%h8dp^2<{PlESvlN4`M*|
+zxqnyfjVK_p3rtw{uG$+>k>4}J;EN$^qdz*?1S=*+Q-og0?VL9^t~6fOj<vxDCK8eI
+zuqtvp=rh=I!H7p>VY)adsfo%cB<(2j^WSq(AD}pHd`*>F7FCA~Q&K24Xo~PfbUQ4A
+zvIT}6@7yAuys$#ng2GEIR<K^cbD9lsE*+c`*E|*Wzt<mq$b1BS$>lHr0000<MNUMn
+GLSTaR7@<}G
+
+literal 490
+zcmeAS@N?(olHy`uVBq!ia0vp^3LwnE3?yBabR7dyX#qYVu0Yzt0R(J7$Qg{BfTV?k
+zhb@TfV&~v&?ci+d-~{9X8CDJsRt`=;hBZh8$N(w^GF)sN9Dxj=dKdz#bhQR?L8e_&
+zp0)sJlVVAbUoeA$fWw6S@82r~IK<z-e}BF~!h-w#1r7ZZ&Y!PuSZ`2JpZm<+pMil<
+z$kW9!q~g}vORSR)8;CFm%uGCeX6?KBlWX7JXgpaEzq3(a^_ahAZSfN0sKj$+N7FvG
+zYvx;Q`XKSMcuoN$bE9!va@d@QHnWtCe{&=`ESj#I)mfRXFsX)lg7nnyL9ClRSZykq
+zo+wU@tadQgu8!F;K_L9V^ffP+Z}BOaThC;6pl`16hlC>6Bv19rHDW*0HR30H$ez2|
+zM4BVbBWsShwCOFy=Y|>wxjHQ*3Rj26ZQi`D(Rby|UAi;hvTl&N(zAB9$MHzr#_F?^
+zO4;RtukP^dtu5CQi58O&*?qFhKu0WFwT0d6E6dakZ??9CozdG_Ds34zW!l=Loh!`}
+zTy&z>G4Jm=aHTA==;xP@?UsSF8SeD<{a9Lm+0EpLL+eHtU{Er6y85}Sb4q9e0I6!a
+A^Z)<=
+
+diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
+index a6d969df56..3fdb497445 100644
+--- a/chrome/install_static/chromium_install_modes.h
++++ b/chrome/install_static/chromium_install_modes.h
+@@ -21,7 +21,7 @@ inline constexpr wchar_t kCompanyPathName[] = L"";
+ 
+ // The brand-specific product name to be included as a component of the install
+ // and user data directory paths.
+-inline constexpr wchar_t kProductPathName[] = L"Chromium";
++inline constexpr wchar_t kProductPathName[] = L"Cindra";
+ 
+ // The brand-specific safe browsing client name.
+ inline constexpr char kSafeBrowsingName[] = "chromium";
+@@ -54,15 +54,15 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+         .logo_suffix = L"",  // No logo suffix for the primary install mode.
+         .app_guid =
+             L"",  // Empty app_guid since no integration with Google Update.
+-        .base_app_name = L"Chromium",              // A distinct base_app_name.
+-        .base_app_id = L"Chromium",                // A distinct base_app_id.
+-        .browser_prog_id_prefix = L"ChromiumHTM",  // Browser ProgID prefix.
++        .base_app_name = L"Cindra",                // A distinct base_app_name.
++        .base_app_id = L"Cindra",                  // A distinct base_app_id.
++        .browser_prog_id_prefix = L"CindraHTM",  // Browser ProgID prefix.
+         .browser_prog_id_description =
+-            L"Chromium HTML Document",  // Browser ProgID description.
++            L"Cindra HTML Document",  // Browser ProgID description.
+         .direct_launch_url_scheme = "chromium",
+-        .pdf_prog_id_prefix = L"ChromiumPDF",  // PDF ProgID prefix.
++        .pdf_prog_id_prefix = L"CindraPDF",  // PDF ProgID prefix.
+         .pdf_prog_id_description =
+-            L"Chromium PDF Document",  // PDF ProgID description.
++            L"Cindra PDF Document",  // PDF ProgID description.
+         .active_setup_guid =
+             L"{7D2B3E1D-D096-4594-9D8F-A6667F12E0AC}",  // Active Setup
+                                                         // GUID.
 diff --git a/chrome/installer/mini_installer/mini_installer.ico b/chrome/installer/mini_installer/mini_installer.ico
 index d3988add6db4049862cf2054b0579ac8449c1669..80f4b3a0149f59c1398fb81defa861e652919196 100644
 GIT binary patch
