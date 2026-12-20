@@ -103,3 +103,4 @@ text and third-party notices. Release builds must also ship Chromium's
 - Patch series: `docs/patches.md`
 - Quality and accessibility standards: `docs/quality-standards.md`
 - Compatibility checklist: `docs/extension-compat-checklist.md`
+- Release checklist (M5): `docs/release-checklist.md`
