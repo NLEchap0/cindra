@@ -45,6 +45,20 @@ sites and Memory Saver's 2 h threshold does not kick in within 45 s). The
 -30% RAM target still requires many-tab/longer-settle tests (20/50 tabs) and
 is not demonstrated yet.
 
+## 20-tab measurement (target-size workload, 45 s settle, 3 runs)
+
+Twenty distinct real sites (the ten above plus BBC, Corriere, Amazon IT,
+Reddit, LinkedIn, Instagram, Twitch, Spotify, Booking, Quora):
+
+| Build | Startup median (ms) | Private median (MB) | Working set median (MB) | Processes / renderers |
+|---|---|---|---|---|
+| Cindra batch 2 | 485 | 2291 | 3898 | 36-38 / 29-31 |
+
+Raw: `benchmark-20tabs.csv`. A Chrome stable 20-tab reference could not be
+captured automatically because the user's Chrome instance was running; it is
+pending. The -30% RAM target at 20 tabs is therefore not yet measurable; the
+absolute number is recorded as the first 20-tab baseline for Cindra.
+
 ## Fixes found during verification
 
 - `BackgroundTabLoadingPolicy` constructor CHECK failed until the static
