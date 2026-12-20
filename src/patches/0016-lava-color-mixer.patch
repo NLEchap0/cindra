@@ -34,10 +34,10 @@ index 721cb586c2..4898b8ef8e 100644
      key.custom_theme->AddColorMixers(provider, key);
 diff --git a/chrome/browser/ui/color/cindra_color_mixer.cc b/chrome/browser/ui/color/cindra_color_mixer.cc
 new file mode 100644
-index 0000000000..b896fc317e
+index 0000000000..f5750972fb
 --- /dev/null
 +++ b/chrome/browser/ui/color/cindra_color_mixer.cc
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,218 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -50,6 +50,7 @@ index 0000000000..b896fc317e
 +#include "ui/color/color_mixer.h"
 +#include "ui/color/color_provider.h"
 +#include "ui/color/color_provider_key.h"
++#include "ui/color/color_recipe.h"
 +
 +namespace {
 +
