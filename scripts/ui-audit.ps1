@@ -7,11 +7,14 @@
 #      screenshot (only with -SaveScreenshot; never overwrites tracked files by
 #      default). The default executable is out/Release/chrome.exe when present,
 #      otherwise out/Dev/chrome.exe; pass -Exe to choose another build.
-# Usage: powershell -File scripts/ui-audit.ps1 [-SkipBrowser] [-Exe <path>] [-SaveScreenshot]
+# With -CheckLavaUi it also verifies the built window uses the warm dark Lava
+# surface (toolbar area) and the ground tone in the content area.
+# Usage: powershell -File scripts/ui-audit.ps1 [-SkipBrowser] [-Exe <path>] [-SaveScreenshot] [-CheckLavaUi]
 param(
   [switch]$SkipBrowser,
   [string]$Exe,
-  [switch]$SaveScreenshot
+  [switch]$SaveScreenshot,
+  [switch]$CheckLavaUi
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -157,6 +160,31 @@ if (-not $SkipBrowser -and (Test-Path -LiteralPath $Exe)) {
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
           $g.Dispose()
+        }
+        if ($CheckLavaUi) {
+          # Average the toolbar strip (top 12-46 px, inset horizontally) and the
+          # lower content area; Lava is warm dark (ground 22,18,15 / panel 32,26,22).
+          function RegionAverage($bitmap, [int]$x0, [int]$y0, [int]$x1, [int]$y1) {
+            $sr = 0; $sg = 0; $sb = 0; $n = 0
+            $stepX = [Math]::Max(1, [int](($x1 - $x0) / 40))
+            $stepY = [Math]::Max(1, [int](($y1 - $y0) / 8))
+            for ($x = $x0; $x -lt $x1; $x += $stepX) {
+              for ($y = $y0; $y -lt $y1; $y += $stepY) {
+                $c = $bitmap.GetPixel($x, $y)
+                $sr += $c.R; $sg += $c.G; $sb += $c.B; $n++
+              }
+            }
+            if ($n -eq 0) { return @(0, 0, 0) }
+            return @([Math]::Round($sr / $n), [Math]::Round($sg / $n), [Math]::Round($sb / $n))
+          }
+          $barY0 = [Math]::Min(12, [int]($ht * 0.05))
+          $barY1 = [Math]::Min(46, [int]($ht * 0.15))
+          $bar = RegionAverage $bmp ([int]($w * 0.1)) $barY0 ([int]($w * 0.9)) $barY1
+          $barWarmDark = ($bar[0] -lt 70 -and $bar[1] -lt 64 -and $bar[2] -lt 58 -and $bar[0] -ge $bar[1] -and $bar[1] -ge $bar[2])
+          Check 'Lava toolbar surface is warm dark' $barWarmDark "avg rgb=$($bar[0]),$($bar[1]),$($bar[2])"
+          $content = RegionAverage $bmp ([int]($w * 0.05)) ([int]($ht * 0.65)) ([int]($w * 0.95)) ([int]($ht * 0.95))
+          $contentDark = ($content[0] -lt 60 -and $content[1] -lt 56 -and $content[2] -lt 52)
+          Check 'Lava content surface is dark' $contentDark "avg rgb=$($content[0]),$($content[1]),$($content[2])"
         }
         if ($SaveScreenshot) {
           $shot = Join-Path $root 'docs\ui-exploration\build-window.png'
