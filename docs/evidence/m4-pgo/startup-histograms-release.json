@@ -1,0 +1,147 @@
+{
+  "exe": "E:\\Repositories\\cindra\\chromium\\src\\out\\Release\\chrome.exe",
+  "profile": "fresh",
+  "histograms": {
+    "Startup.AfterStartupTaskDelayedUntilTime": {
+      "samples": 1,
+      "mean": 20146
+    },
+    "Startup.Browser.LoadTime.PreReadFile": {
+      "samples": 1,
+      "mean": 8524
+    },
+    "Startup.Browser.LoadTime.PreReadFile.LukewarmStartup": {
+      "samples": 1,
+      "mean": 8524
+    },
+    "Startup.BrowserMainRunnerImplInitializeLongTime": {
+      "samples": 1,
+      "mean": 6321
+    },
+    "Startup.BrowserMessageLoopFirstIdle": {
+      "samples": 1,
+      "mean": 14969
+    },
+    "Startup.BrowserMessageLoopFirstIdle.LukewarmStartup": {
+      "samples": 1,
+      "mean": 14969
+    },
+    "Startup.BrowserMessageLoopStartHardFaultBytes": {
+      "samples": 1,
+      "mean": 712704
+    },
+    "Startup.BrowserMessageLoopStartHardFaultCount": {
+      "samples": 1,
+      "mean": 174
+    },
+    "Startup.BrowserMessageLoopStartTime": {
+      "samples": 1,
+      "mean": 14912
+    },
+    "Startup.BrowserMessageLoopStartTime.LukewarmStartup": {
+      "samples": 1,
+      "mean": 14912
+    },
+    "Startup.BrowserStartupCompleteReason": {
+      "samples": 1,
+      "mean": 10
+    },
+    "Startup.BrowserWindow.FirstPaint": {
+      "samples": 1,
+      "mean": 15134
+    },
+    "Startup.BrowserWindow.FirstPaint.LukewarmStartup": {
+      "samples": 1,
+      "mean": 15134
+    },
+    "Startup.BrowserWindowDisplay": {
+      "samples": 1,
+      "mean": 14912
+    },
+    "Startup.BrowserWindowDisplay.LukewarmStartup": {
+      "samples": 1,
+      "mean": 14912
+    },
+    "Startup.BrowserWindowFirstPaintHardFaultBytes": {
+      "samples": 1,
+      "mean": 716800
+    },
+    "Startup.BrowserWindowFirstPaintHardFaultCount": {
+      "samples": 1,
+      "mean": 175
+    },
+    "Startup.CrashBubbleShown": {
+      "samples": 1,
+      "mean": 0
+    },
+    "Startup.CreateFirstProfile": {
+      "samples": 1,
+      "mean": 5936
+    },
+    "Startup.DirectLaunch.UserDataDirOverride": {
+      "samples": 1,
+      "mean": 1
+    },
+    "Startup.FirstWebContents.FinishReason": {
+      "samples": 1,
+      "mean": 2
+    },
+    "Startup.GPU.LoadTime.ApplicationStartToGpuInitialized": {
+      "samples": 1,
+      "mean": 6225
+    },
+    "Startup.GPU.LoadTime.ChromeMainToGpuInitialized": {
+      "samples": 1,
+      "mean": 6222
+    },
+    "Startup.GPU.LoadTime.ProcessCreationToGpuInitialized": {
+      "samples": 1,
+      "mean": 6477
+    },
+    "Startup.IncognitoForcedStart": {
+      "samples": 1,
+      "mean": 0
+    },
+    "Startup.LoadTime.ApplicationStartToChromeMain": {
+      "samples": 1,
+      "mean": 8541
+    },
+    "Startup.LoadTime.ApplicationStartToChromeMain.LukewarmStartup": {
+      "samples": 1,
+      "mean": 8541
+    },
+    "Startup.LoadTime.ProcessCreateToApplicationStart": {
+      "samples": 1,
+      "mean": 204
+    },
+    "Startup.LoadTime.ProcessCreateToApplicationStart.LukewarmStartup": {
+      "samples": 1,
+      "mean": 204
+    },
+    "Startup.Renderer.LoadTime.ApplicationStartToRendererStartRunLoop": {
+      "samples": 5,
+      "mean": 34.2
+    },
+    "Startup.Renderer.LoadTime.ChromeMainToRendererStartRunLoop": {
+      "samples": 5,
+      "mean": 29.2
+    },
+    "Startup.Renderer.LoadTime.ProcessCreationToRendererStartRunLoop": {
+      "samples": 5,
+      "mean": 50
+    },
+    "Startup.RestartReason": {
+      "samples": 1,
+      "mean": 19
+    },
+    "Startup.StartupBrowserCreator.LaunchBrowser": {
+      "samples": 1,
+      "mean": 95
+    },
+    "Startup.Temperature": {
+      "samples": 1,
+      "mean": 2
+    }
+  },
+  "browser": "Chrome/162.0.8223.0"
+}

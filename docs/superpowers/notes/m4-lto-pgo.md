@@ -46,3 +46,30 @@ Next: PGO phase 1 (instrumented) and phase 2 (profile-use) per the M4 plan.
   159.0.8154.112, Cindra is Chromium 162; use Chrome for Testing 162 for the
   fair comparison and `scripts/startup-metrics.mjs` (Startup.* histograms)
   plus the updated private-memory harness.
+
+## Phase 2 result (2026-12-20) - supersedes the 1206 MB figure above
+
+`out/PgoUse` finished (59885/59885). Artifacts: `chrome.dll` 288.8 MB,
+`chrome_renderer.dll` 205.9 MB (both ~18% smaller than Release LTO).
+Compat smoke 12/12 on this build (evidence `docs/evidence/m4-pgo/`).
+
+Re-measured with the corrected harness (10 real URLs, 45 s settle, 3 runs,
+fresh profile per series; `docs/evidence/m4-pgo/README.md`):
+
+| Build | Startup median (ms) | Private RAM median (MB) | Working set median (MB) |
+|---|---|---|---|
+| Cindra Release LTO (phase 0) | 405 | 1010 | 1828 |
+| Cindra PgoUse (phase 2) | 404 | 991 | 1782 |
+| Chrome stable 159 | 409 | 990 | 1795 |
+
+Warm `Startup.BrowserWindow.FirstPaint`: Release 296 ms, PgoUse 278 ms
+(single samples, `startup-histograms-*.json`).
+
+Correction: the earlier 10 real-tab Release figure of 1206 MB (-37% vs dev,
+-33% vs Chrome) did not reproduce on the real-URL workload - the old run
+appears to have captured a lighter page state. With the same real pages,
+Cindra PgoUse is equal to Chrome stable on RAM (within 1%) and startup, and
+the -30% RAM target is NOT met at 10 tabs with the current default set. The
+next tuning batch (Memory Saver aggressiveness, background tab loading,
+BFCache caps, process-per-site reuse, Memory Coordinator) and 20/50-tab tests
+are what must move that number; smoothness is still unmeasured.

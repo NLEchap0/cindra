@@ -1,0 +1,79 @@
+{
+  "exe": "E:\\Repositories\\cindra\\chromium\\src\\out\\PgoUse\\chrome.exe",
+  "results": [
+    {
+      "id": "DT-12",
+      "name": "remote debugging JSON served",
+      "ok": true,
+      "detail": "Chrome/162.0.8223.0"
+    },
+    {
+      "id": "EXT-8",
+      "name": "unpacked extension loaded (MV3 service worker)",
+      "ok": true,
+      "detail": "faalhobhhabhfpeopbgnjmkhojbclbml"
+    },
+    {
+      "id": "MV3-1",
+      "name": "MV3 extension runs",
+      "ok": true,
+      "detail": "manifest_version=3"
+    },
+    {
+      "id": "MV3-2",
+      "name": "static DNR ruleset enabled",
+      "ok": true,
+      "detail": "[\"cindra_rules\"]"
+    },
+    {
+      "id": "ALM",
+      "name": "alarm registered in service worker",
+      "ok": true,
+      "detail": "period=0.5"
+    },
+    {
+      "id": "CS",
+      "name": "content script injects marker",
+      "ok": true,
+      "detail": "content-script-ok"
+    },
+    {
+      "id": "MSG",
+      "name": "content script message reaches SW and returns",
+      "ok": true,
+      "detail": "2 message(s)"
+    },
+    {
+      "id": "DNR-1",
+      "name": "static block rule blocks request",
+      "ok": true,
+      "detail": "blocked"
+    },
+    {
+      "id": "DNR-2",
+      "name": "dynamic redirect rule works",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "POP",
+      "name": "popup renders and talks to SW/storage",
+      "ok": true,
+      "detail": "counter=0 installed=yes -> counter=1 installed=yes"
+    },
+    {
+      "id": "DT-13",
+      "name": "target list includes page and extension worker",
+      "ok": true,
+      "detail": "page=true sw=true"
+    },
+    {
+      "id": "STO",
+      "name": "storage.local persists across restart",
+      "ok": true,
+      "detail": "{\"counter\":1,\"installedAt\":1797749262952}"
+    }
+  ],
+  "passed": 12,
+  "failed": 0
+}
