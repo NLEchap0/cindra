@@ -1,8 +1,8 @@
 param([string]$Version = '1')
 
-$root = 'E:\Repositories\cindra'
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $optDir = Join-Path $root 'docs\ui-exploration\options'
-$contentDir = 'E:\Repositories\cindra\.superpowers\brainstorm\897-1797449941\content'
+$contentDir = Join-Path $root '.superpowers\brainstorm\897-1797449941\content'
 $out = Join-Path $contentDir "galleria-20-v$Version.html"
 
 $names = [ordered]@{

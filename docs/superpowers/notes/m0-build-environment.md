@@ -1,7 +1,13 @@
 # M0 build environment - reproduction notes
 
+> **Relocation (2026-12-21):** the workflow was moved off the external `E:` SSD
+> to `C:\Repositories\cindra` and the toolchain to `C:\tools` (the user `PATH`
+> was updated accordingly). The `E:\...` paths below are the original M0
+> layout and are kept for historical reproduction; substitute the `C:\` paths
+> on the current machine.
+
 Practical notes for reproducing the Cindra M0 Chromium build environment on this
-machine (Windows 11 x64, Ryzen 5 7430U, 31 GB RAM, Visual Studio 18, `E:` drive).
+machine (Windows 11 x64, Ryzen 5 7430U, 31 GB RAM, Visual Studio 18, `C:` SSD).
 
 Source of truth: the SDD ledger
 `.superpowers/sdd/2026-12-17-m0-environment-and-repo/progress.md`, the plan
