@@ -180,6 +180,29 @@ async function main() {
     check('NTP quick tiles', state.tiles === 6, `${state.tiles} tiles`);
     check('bundled fonts loaded', state.fonts === true, `fonts=${state.fonts}`);
 
+    const initialFocus = await ev("document.activeElement?.id || ''");
+    check('NTP search does not steal initial focus', initialFocus !== 'q',
+      `active=${initialFocus || 'body'}`);
+
+    const clearState = await ev(`(() => {
+      const q = document.getElementById('q');
+      q.value = 'ciao';
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      const clear = document.getElementById('q-clear');
+      const visible = !clear.hidden;
+      clear.click();
+      return JSON.stringify({
+        visible,
+        hiddenAfter: clear.hidden,
+        valueAfter: q.value,
+        focused: document.activeElement?.id || '',
+      });
+    })()`);
+    const parsedClear = JSON.parse(clearState);
+    check('NTP clear button appears and clears the query',
+      parsedClear.visible && parsedClear.hiddenAfter && parsedClear.valueAfter === '' &&
+      parsedClear.focused === 'q', clearState);
+
     const setup = JSON.parse(await ev(`JSON.stringify({
       hidden: document.getElementById('setup').hidden,
       makeDefault: document.getElementById('setup-default').checked,
@@ -201,6 +224,9 @@ async function main() {
     const hiddenAfter = await waitFor(async () =>
       (await ev("document.getElementById('setup').hidden")) === true, 5000, 150, 'card hidden');
     check('setup card hides after Get started', hiddenAfter === true, '');
+    const focusAfterSetup = await ev("document.activeElement?.id || ''");
+    check('setup completion hands focus to the search field',
+      focusAfterSetup === 'q', `active=${focusAfterSetup || 'none'}`);
 
     const page2 = await openNtp(cdp);
     const setup2 = JSON.parse(await evaluate(cdp, page2, `JSON.stringify({

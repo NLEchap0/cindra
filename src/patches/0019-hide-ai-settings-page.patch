@@ -1,0 +1,17 @@
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 8082451f2a..be8f1c225d 100644
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -604,9 +604,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+ 
+   // AI
+   auto glic_enablement = glic::GlicEnabling::EnablementForProfile(profile);
+-  const settings_utils::AiPageVisibility ai_visibility =
+-      settings_utils::GetAiPageVisibility(
+-          profile, glic_enablement.ShouldShowSettingsPage());
++  // Cindra: AI is stripped from this build, so keep the Settings AI page and
++  // every AI control hidden instead of exposing dead entries in the sidebar.
++  const settings_utils::AiPageVisibility ai_visibility;
+   bool glic_disallowed_by_admin = glic_enablement.DisallowedByAdmin();
+ 
+   if (glic_enablement.IsProfileEligible()) {

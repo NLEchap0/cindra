@@ -23,11 +23,15 @@ premium and calm.
   (live-session preservation) and evidence in `docs/evidence/`.
 - M4 official ThinLTO + PGO phase 2 build: built and measured
   (`out/PgoUse`, 288.8 MB chrome.dll).
-- Lava UI: Lava new tab page with bundled fonts, Lava color mixer for native
-  Views surfaces, first-run setup card (default browser, ad blocker toggle off
-  by default, import link). Full custom frame/tab-strip geometry and the rest
-  of the component inventory remain open (see `docs/ui-exploration/` and the
-  design system).
+- Lava UI: Lava new tab page with bundled fonts and semantic/accessible
+  first-run setup card (default browser, ad blocker toggle off by default,
+  privacy note, import bookmarks link); Lava colour mixer covering native
+  Views surfaces plus Material 3 system roles so Settings/WebUI share the warm
+  dark theme; visible omnibox outline and ember focus rings. Deep analysis,
+  WCAG 2.2 AA checks and evidence:
+  `docs/superpowers/notes/2026-12-21-ui-ux-deep-analysis.md`,
+  `docs/evidence/ui-ux/`. Full custom frame/tab-strip geometry remains open
+  (see `docs/ui-exploration/` and the design system).
 - Ad blocker extension, Chrome profile import, M5 installer/signing/updater:
   in progress or pending (signing needs a certificate); `mini_installer` is
   being built. Gap analysis: `docs/superpowers/notes/2026-12-20-deep-analysis.md`.
@@ -90,6 +94,7 @@ Checks:
     powershell -File scripts/measure-baseline.ps1 -Urls ... -Runs 3
     node scripts/compat-smoke.mjs                      # extensions/DNR/SW/storage smoke
     node scripts/ui-smoke.mjs                          # Lava NTP + first-run card checks
+    node scripts/accessibility-audit.mjs               # WCAG/AX/focus/reflow audit
     node scripts/session-smoke.mjs                     # page sessions survive background trim
     node scripts/startup-metrics.mjs --urls ...        # Startup.* histograms
 

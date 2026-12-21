@@ -36,6 +36,8 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0015-lava-new-tab-page` | Lava new tab page, first-run setup card, prefs and CSP |
 | `0016-lava-color-mixer` | Lava palette applied via the Views colour pipeline |
 | `0017-freeze-trim-working-set` | Periodically return hidden, loaded renderers' working sets to the OS (sessions stay alive) |
+| `0018-omnibox-lava-border` | Always draw the Lava 3:1 omnibox outline and ember focus border |
+| `0019-hide-ai-settings-page` | Hide the Settings AI page and AI controls after stripping AI features |
 
 ## One patch per concern
 

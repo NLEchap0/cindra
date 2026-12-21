@@ -37,17 +37,24 @@ Run this for every published build. Nothing is published unsigned.
 
 1. `scripts/tests/script-checks.ps1` green.
 2. `scripts/ui-audit.ps1 -Exe <release chrome.exe> -CheckLavaUi` green (Lava
-   toolbar/content surfaces and contrast checks).
-3. `node scripts/compat-smoke.mjs --exe <release chrome.exe> --report
+   toolbar/content surfaces, unrounded WCAG token pairs and NTP accessibility
+   contract).
+3. `node scripts/accessibility-audit.mjs --exe <release chrome.exe>` green
+   (AX tree, rendered contrast, targets, keyboard/focus order, reflow, 200%
+   text, reduced motion, high contrast, forced colors CSS), plus
+   `node scripts/ui-smoke.mjs` and `node scripts/session-smoke.mjs`.
+4. `node scripts/compat-smoke.mjs --exe <release chrome.exe> --report
    docs/evidence/<build-id>/compat-smoke.json` green.
-4. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
+5. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
    sections 1-4 with evidence under `docs/evidence/<build-id>/`.
-5. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and
+6. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and
    `scripts/startup-metrics.mjs` (Startup.BrowserWindow.FirstPaint) against
    Chrome for Testing of the same Chromium version; record results.
-6. Clean-machine install, run, default-browser prompt, uninstall leaving user
+7. Manual assistive-technology pass: NVDA/Narrator on first-run card and new
+   tab page, Windows High Contrast visual check, 200% display scaling check.
+8. Clean-machine install, run, default-browser prompt, uninstall leaving user
    data intact.
-7. Update-cycle test: install previous version, publish new version, verify
+9. Update-cycle test: install previous version, publish new version, verify
    automatic update, version, extensions and profile survive; negative tests
    (bad signature, corrupted payload, downgrade) are rejected.
 

@@ -22,6 +22,7 @@ Add-Type @"
 using System;
 using System.Runtime.InteropServices;
 public static class Win32 {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
@@ -29,6 +30,11 @@ public static class Win32 {
   public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
 }
 "@
+# Become DPI-aware before starting the browser and measuring window bounds so
+# PrintWindow captures the full physical window on scaled Windows displays
+# (for example 125% scaling). Without this, GetWindowRect/PrintWindow are
+# virtualised and crop the right/bottom part of the screenshot.
+try { [Win32]::SetProcessDPIAware() | Out-Null } catch { }
 
 $root = Split-Path -Parent $PSScriptRoot
 $fail = 0
@@ -67,7 +73,7 @@ function Lum([string]$hex) {
 function Ratio([string]$fg, [string]$bg) {
   $a = Lum $fg; $b = Lum $bg
   if ($a -lt $b) { $t = $a; $a = $b; $b = $t }
-  return [Math]::Round(($a + 0.05) / ($b + 0.05), 2)
+  return ($a + 0.05) / ($b + 0.05)
 }
 function Blend([string]$fg, [double]$alpha, [string]$bg) {
   $fh = $fg.TrimStart('#'); $bh = $bg.TrimStart('#')
@@ -78,26 +84,70 @@ function Blend([string]$fg, [double]$alpha, [string]$bg) {
   }
   return '#' + ($parts -join '')
 }
-$ground = '#16120F'; $panel = '#201A16'; $panel2 = '#1A1512'; $ember = '#FF7A45'
+$ground = '#16120F'; $panel2 = '#1A1512'; $panel = '#201A16'
+$panel3 = '#271F1A'; $panel4 = '#2E241E'
+$ink = '#F2E9E1'; $muted = '#A99B8D'; $ember = '#FF7A45'
+$emberHover = '#FF9165'; $emberPressed = '#F06532'; $emberDeep = '#A8431F'
+$control = '#85705C'; $lineHover = '#B39C88'
+$danger = '#FF7468'; $warn = '#F2B85A'; $ok = '#A3D28D'
 $pairs = @(
-  @('ink on ground', '#F2E9E1', $ground, 4.5),
-  @('ink on panel', '#F2E9E1', $panel, 4.5),
-  @('ink on panel-2', '#F2E9E1', $panel2, 4.5),
-  @('muted on ground', '#9A8B7E', $ground, 4.5),
-  @('muted on panel', '#9A8B7E', $panel, 4.5),
-  @('muted on panel-2', '#9A8B7E', $panel2, 4.5),
-  @('ember on ground', $ember, $ground, 3.0),
-  @('ember on panel', $ember, $panel, 3.0),
+  @('ink on ground', $ink, $ground, 4.5),
+  @('ink on panel-2', $ink, $panel2, 4.5),
+  @('ink on panel', $ink, $panel, 4.5),
+  @('ink on panel-3', $ink, $panel3, 4.5),
+  @('ink on panel-4', $ink, $panel4, 4.5),
+  @('muted on ground', $muted, $ground, 4.5),
+  @('muted on panel-2', $muted, $panel2, 4.5),
+  @('muted on panel', $muted, $panel, 4.5),
+  @('muted on panel-3', $muted, $panel3, 4.5),
+  @('muted on panel-4', $muted, $panel4, 4.5),
+  @('ember on ground', $ember, $ground, 4.5),
+  @('ember on panel-2', $ember, $panel2, 4.5),
+  @('ember on panel', $ember, $panel, 4.5),
+  @('ember on panel-3', $ember, $panel3, 4.5),
   @('ground on ember', $ground, $ember, 4.5),
-  @('danger on ground', '#E5533D', $ground, 3.0),
-  @('warn on ground', '#E8A33D', $ground, 3.0),
-  @('ok on ground', '#8FBF7A', $ground, 3.0),
-  @('focus ring on ground', (Blend $ember 0.85 $ground), $ground, 3.0)
+  @('ground on ember hover', $ground, $emberHover, 4.5),
+  @('ground on ember pressed', $ground, $emberPressed, 4.5),
+  @('ember deep on ink', $emberDeep, $ink, 4.5),
+  @('danger on ground', $danger, $ground, 4.5),
+  @('danger on panel', $danger, $panel, 4.5),
+  @('danger on panel-3', $danger, $panel3, 4.5),
+  @('warn on ground', $warn, $ground, 4.5),
+  @('warn on panel', $warn, $panel, 4.5),
+  @('ok on ground', $ok, $ground, 4.5),
+  @('ok on panel', $ok, $panel, 4.5),
+  @('control border on ground', $control, $ground, 3.0),
+  @('control border on panel-2', $control, $panel2, 3.0),
+  @('control border on panel', $control, $panel, 3.0),
+  @('control border on panel-3', $control, $panel3, 3.0),
+  @('control border on panel-4', $control, $panel4, 3.0),
+  @('control hover border on panel', $lineHover, $panel, 3.0),
+  @('focus ring on ground', $ember, $ground, 3.0),
+  @('focus ring on panel-2', $ember, $panel2, 3.0),
+  @('focus ring on panel', $ember, $panel, 3.0),
+  @('focus ring on panel-3', $ember, $panel3, 3.0)
 )
 foreach ($p in $pairs) {
   $r = Ratio $p[1] $p[2]
-  Check $p[0] ($r -ge $p[3]) "ratio $r (min $($p[3]))"
+  Check $p[0] ($r -ge $p[3]) "ratio $([Math]::Round($r, 2)) (min $($p[3]))"
 }
+
+"== B2. NTP accessibility contract =="
+$cssPath = Join-Path $root 'src\overrides\new_tab_page\cindra_ntp.css'
+$tplPath = Join-Path $root 'src\overrides\new_tab_page\new_tab_page.template.html'
+$ntpCss = Get-Content -LiteralPath $cssPath -Raw
+$ntpTpl = Get-Content -LiteralPath $tplPath -Raw
+Check 'NTP declares dark scheme and forced-colors support' `
+  ($ntpCss -match 'color-scheme:\s*dark' -and $ntpCss -match '@media\s*\(forced-colors:\s*active\)')
+Check 'NTP supports prefers-contrast and reduced-motion' `
+  ($ntpCss -match '@media\s*\(prefers-contrast:\s*more\)' -and $ntpCss -match '@media\s*\(prefers-reduced-motion:\s*reduce\)')
+Check 'NTP controls meet 44px targets and 24px checkbox' `
+  ($ntpCss -match 'min-height:\s*2\.75rem' -and $ntpCss -match 'min-height:\s*3\.5rem' -and $ntpCss -match 'width:\s*1\.5rem' -and $ntpCss -match 'height:\s*1\.5rem')
+Check 'NTP template is semantic and labelled' `
+  ($ntpTpl -match '<main\b' -and $ntpTpl -match 'role="search"' -and $ntpTpl -match '<nav\b' -and $ntpTpl -match 'aria-labelledby="setup-title"' -and $ntpTpl -match 'aria-describedby="setup-lead"')
+Check 'NTP does not steal initial focus' ($ntpTpl -notmatch '\bautofocus\b')
+Check 'NTP selection uses a shape as well as colour' `
+  ($ntpCss -match '\.setup-check::before' -and $ntpCss -match '\.setup-check:checked')
 
 # ---------- C. built browser ----------
 "== C. built browser =="

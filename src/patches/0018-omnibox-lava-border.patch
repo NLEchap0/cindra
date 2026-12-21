@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 637d079de6..c2a938a1ce 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -1545,7 +1545,14 @@ void LocationBarView::RefreshBackground() {
+     background_color_ = gfx::Tween::ColorValueBetween(opacity, normal, hovered);
+   }
+ 
+-  SkColor border_color = SK_ColorTRANSPARENT;
++  // Cindra: always draw the Lava outline (3:1 against the toolbar) and switch
++  // to the ember focus ring while editing so the omnibox boundary stays
++  // visible at rest as well as on focus.
++  SkColor border_color = color_provider->GetColor(kColorLocationBarBorder);
++  if (is_caret_visible) {
++    border_color =
++        color_provider->GetColor(ui::kColorFocusableBorderFocused);
++  }
+   if (high_contrast) {
+     // High contrast schemes get a border stroke even on a rounded omnibox.
+     border_color =
