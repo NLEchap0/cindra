@@ -1,0 +1,1107 @@
+diff --git a/chrome/app/bookmarks_strings.grdp b/chrome/app/bookmarks_strings.grdp
+index 7e16fc13fd..f31ad53748 100644
+--- a/chrome/app/bookmarks_strings.grdp
++++ b/chrome/app/bookmarks_strings.grdp
+@@ -11,6 +11,9 @@
+       <message name="IDS_BOOKMARK_GROUP_FROM_EDGE" desc="The group name of bookmarks from Edge">
+         Imported From Edge
+       </message>
++      <message name="IDS_BOOKMARK_GROUP_FROM_CHROME" desc="The group name of bookmarks from Google Chrome">
++        Imported From Chrome
++      </message>
+     </if>
+     <message name="IDS_BOOKMARK_GROUP_FROM_FIREFOX" desc="The group name of bookmarks from Firefox">
+       Imported From Firefox
+diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
+index ba895b94af..5c9bba547c 100644
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -11432,6 +11432,9 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Google
+           <message name="IDS_IMPORT_FROM_EDGE" desc="browser combo box: Microsoft Edge">
+             Microsoft Edge
+           </message>
++          <message name="IDS_IMPORT_FROM_CHROME" desc="browser combo box: Google Chrome">
++            Google Chrome
++          </message>
+         </if>
+         <message name="IDS_IMPORT_FROM_FIREFOX" desc="browser combo box: Mozilla Firefox">
+           Mozilla Firefox
+diff --git a/chrome/browser/importer/external_process_importer_client.cc b/chrome/browser/importer/external_process_importer_client.cc
+index cf319714e5..52d00d2786 100644
+--- a/chrome/browser/importer/external_process_importer_client.cc
++++ b/chrome/browser/importer/external_process_importer_client.cc
+@@ -9,6 +9,7 @@
+ #include "base/functional/bind.h"
+ #include "base/logging.h"
+ #include "base/strings/string_number_conversions.h"
++#include "build/build_config.h"
+ #include "chrome/browser/importer/external_process_importer_host.h"
+ #include "chrome/browser/importer/in_process_importer_bridge.h"
+ #include "chrome/common/importer/firefox_importer_utils.h"
+@@ -58,6 +59,11 @@ void ExternalProcessImporterClient::Start() {
+   localized_strings.try_emplace(
+       IDS_BOOKMARK_GROUP_FROM_SAFARI,
+       l10n_util::GetStringUTF8(IDS_BOOKMARK_GROUP_FROM_SAFARI));
++#if BUILDFLAG(IS_WIN)
++  localized_strings.try_emplace(
++      IDS_BOOKMARK_GROUP_FROM_CHROME,
++      l10n_util::GetStringUTF8(IDS_BOOKMARK_GROUP_FROM_CHROME));
++#endif
+   localized_strings.try_emplace(
+       IDS_IMPORT_FROM_FIREFOX,
+       l10n_util::GetStringUTF8(IDS_IMPORT_FROM_FIREFOX));
+diff --git a/chrome/browser/importer/importer_list.cc b/chrome/browser/importer/importer_list.cc
+index 1d7c9bca11..0f5dfa45ce 100644
+--- a/chrome/browser/importer/importer_list.cc
++++ b/chrome/browser/importer/importer_list.cc
+@@ -24,6 +24,7 @@
+ #endif
+ 
+ #if BUILDFLAG(IS_WIN)
++#include "chrome/common/importer/chrome_importer_utils_win.h"
+ #include "chrome/common/importer/edge_importer_utils_win.h"
+ #endif
+ 
+@@ -45,6 +46,26 @@ void DetectIEProfiles(
+   profiles->push_back(ie);
+ }
+ 
++void DetectChromeProfiles(
++    std::vector<user_data_importer::SourceProfile>* profiles) {
++  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
++                                                base::BlockingType::MAY_BLOCK);
++
++  for (const auto& profile : importer::GetChromeProfiles()) {
++    user_data_importer::SourceProfile chrome;
++    chrome.importer_name = l10n_util::GetStringUTF16(IDS_IMPORT_FROM_CHROME);
++    chrome.importer_type = user_data_importer::TYPE_CHROME;
++    chrome.source_path = profile.path;
++    chrome.profile = profile.name;
++    chrome.services_supported = user_data_importer::HISTORY |
++                                user_data_importer::FAVORITES |
++                                user_data_importer::PASSWORDS |
++                                user_data_importer::SEARCH_ENGINES |
++                                user_data_importer::HOME_PAGE;
++    profiles->push_back(std::move(chrome));
++  }
++}
++
+ void DetectEdgeProfiles(
+     std::vector<user_data_importer::SourceProfile>* profiles) {
+   if (!importer::EdgeImporterCanImport()) {
+@@ -170,8 +191,10 @@ std::vector<user_data_importer::SourceProfile> DetectSourceProfilesWorker(
+ #if BUILDFLAG(IS_WIN)
+   if (shell_integration::IsFirefoxDefaultBrowser()) {
+     DetectFirefoxProfiles(locale, &profiles);
++    DetectChromeProfiles(&profiles);
+     DetectBuiltinWindowsProfiles(&profiles);
+   } else {
++    DetectChromeProfiles(&profiles);
+     DetectBuiltinWindowsProfiles(&profiles);
+     DetectFirefoxProfiles(locale, &profiles);
+   }
+diff --git a/chrome/browser/importer/importer_uma.cc b/chrome/browser/importer/importer_uma.cc
+index d50675a79e..81b272dbd0 100644
+--- a/chrome/browser/importer/importer_uma.cc
++++ b/chrome/browser/importer/importer_uma.cc
+@@ -24,6 +24,7 @@ enum ImporterTypeMetrics {
+   IMPORTER_METRICS_BOOKMARKS_FILE = 6,
+ #if BUILDFLAG(IS_WIN)
+   IMPORTER_METRICS_EDGE = 7,
++  IMPORTER_METRICS_CHROME = 8,
+ #endif
+ 
+   // Insert new values here. Never remove any existing values, as this enum is
+@@ -47,6 +48,9 @@ void LogImporterUseToMetrics(const std::string& metric_postfix,
+     case user_data_importer::TYPE_EDGE:
+       metrics_type = IMPORTER_METRICS_EDGE;
+       break;
++    case user_data_importer::TYPE_CHROME:
++      metrics_type = IMPORTER_METRICS_CHROME;
++      break;
+ #endif
+     case user_data_importer::TYPE_FIREFOX:
+       metrics_type = IMPORTER_METRICS_FIREFOX3;
+diff --git a/chrome/common/importer/BUILD.gn b/chrome/common/importer/BUILD.gn
+index 9aecb7847e..f5ebe389aa 100644
+--- a/chrome/common/importer/BUILD.gn
++++ b/chrome/common/importer/BUILD.gn
+@@ -99,6 +99,8 @@ source_set("importer") {
+     ]
+   } else if (is_win) {
+     sources += [
++      "chrome_importer_utils_win.cc",
++      "chrome_importer_utils_win.h",
+       "edge_importer_utils_win.cc",
+       "edge_importer_utils_win.h",
+       "firefox_importer_utils_win.cc",
+diff --git a/chrome/common/importer/chrome_importer_utils_win.cc b/chrome/common/importer/chrome_importer_utils_win.cc
+new file mode 100644
+index 0000000000..cc46f299c4
+--- /dev/null
++++ b/chrome/common/importer/chrome_importer_utils_win.cc
+@@ -0,0 +1,177 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "chrome/common/importer/chrome_importer_utils_win.h"
++
++#include <optional>
++#include <set>
++#include <string>
++#include <string_view>
++#include <utility>
++#include <vector>
++
++#include "base/files/file_enumerator.h"
++#include "base/files/file_path.h"
++#include "base/files/file_util.h"
++#include "base/json/json_reader.h"
++#include "base/path_service.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/values.h"
++
++namespace {
++
++constexpr char kChromeUserDataDirName[] = "User Data";
++constexpr char kLocalStateFileName[] = "Local State";
++
++std::optional<base::DictValue> ReadJsonDictFile(const base::FilePath& path) {
++  std::string contents;
++  if (!base::ReadFileToString(path, &contents))
++    return std::nullopt;
++  return base::JSONReader::ReadDict(contents,
++                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++}
++
++std::u16string GetProfileNameFromPreferences(
++    const base::FilePath& profile_path) {
++  std::optional<base::DictValue> prefs =
++      ReadJsonDictFile(profile_path.AppendASCII("Preferences"));
++  if (!prefs)
++    return std::u16string();
++
++  const base::DictValue* profile = prefs->FindDict("profile");
++  if (!profile)
++    return std::u16string();
++
++  if (std::optional<std::string_view> name = profile->FindStr("name");
++      name && !name->empty()) {
++    return base::UTF8ToUTF16(*name);
++  }
++  return std::u16string();
++}
++
++bool LooksLikeChromeProfile(const base::FilePath& path) {
++  if (!base::DirectoryExists(path))
++    return false;
++
++  static constexpr const char* kProfileFiles[] = {
++      "Preferences", "Bookmarks", "History", "Web Data", "Login Data"};
++  for (const char* file_name : kProfileFiles) {
++    if (base::PathExists(path.AppendASCII(file_name)))
++      return true;
++  }
++  return false;
++}
++
++}  // namespace
++
++namespace importer {
++
++base::FilePath GetChromeUserDataDir() {
++  base::FilePath local_app_data;
++  if (!base::PathService::Get(base::DIR_LOCAL_APP_DATA, &local_app_data))
++    return base::FilePath();
++
++  const base::FilePath user_data_dir = local_app_data.AppendASCII("Google")
++                                           .AppendASCII("Chrome")
++                                           .AppendASCII(kChromeUserDataDirName);
++  if (!base::DirectoryExists(user_data_dir))
++    return base::FilePath();
++  return user_data_dir;
++}
++
++std::vector<ChromeProfile> GetChromeProfiles() {
++  std::vector<ChromeProfile> profiles;
++  const base::FilePath user_data_dir = GetChromeUserDataDir();
++  if (user_data_dir.empty())
++    return profiles;
++
++  std::set<std::string> seen_dirs;
++
++  auto add_profile = [&](const std::string& dir_name,
++                         const base::DictValue* info) {
++    if (dir_name.empty() || dir_name == "Guest Profile" ||
++        dir_name == "System Profile" || seen_dirs.contains(dir_name)) {
++      return;
++    }
++    const base::FilePath profile_path =
++        user_data_dir.Append(base::FilePath::FromUTF8Unsafe(dir_name));
++    if (!base::DirectoryExists(profile_path))
++      return;
++
++    std::u16string display_name;
++    if (info) {
++      if (std::optional<std::string_view> name = info->FindStr("name");
++          name && !name->empty()) {
++        display_name = base::UTF8ToUTF16(*name);
++      }
++    }
++    if (display_name.empty())
++      display_name = GetProfileNameFromPreferences(profile_path);
++    if (display_name.empty())
++      display_name = base::UTF8ToUTF16(dir_name);
++
++    seen_dirs.insert(dir_name);
++    profiles.push_back(ChromeProfile{profile_path, std::move(display_name)});
++  };
++
++  std::optional<base::DictValue> local_state =
++      ReadJsonDictFile(user_data_dir.AppendASCII(kLocalStateFileName));
++  if (local_state) {
++    if (const base::DictValue* profile = local_state->FindDict("profile")) {
++      const base::DictValue* info_cache = profile->FindDict("info_cache");
++      if (info_cache) {
++        if (std::optional<std::string_view> last_used =
++                profile->FindStr("last_used");
++            last_used && !last_used->empty()) {
++          const std::string last_used_dir(*last_used);
++          add_profile(last_used_dir, info_cache->FindDict(last_used_dir));
++        }
++        if (const base::ListValue* last_active =
++                profile->FindList("last_active_profiles")) {
++          for (const base::Value& value : *last_active) {
++            if (std::optional<std::string_view> dir_name = value.GetIfStr();
++                dir_name && !dir_name->empty()) {
++              const std::string dir_name_str(*dir_name);
++              add_profile(dir_name_str, info_cache->FindDict(dir_name_str));
++            }
++          }
++        }
++        for (auto entry : *info_cache) {
++          add_profile(entry.first, entry.second.GetIfDict());
++        }
++      }
++    }
++  }
++
++  // Fall back to scanning the User Data directory for profile directories.
++  // This covers missing or unreadable Local State files as well as profiles
++  // that are not listed in profile.info_cache.
++  base::FileEnumerator enumerator(user_data_dir, /*recursive=*/false,
++                                  base::FileEnumerator::DIRECTORIES);
++  for (base::FilePath path = enumerator.Next(); !path.empty();
++       path = enumerator.Next()) {
++    const std::string dir_name = path.BaseName().AsUTF8Unsafe();
++    if (seen_dirs.contains(dir_name) || dir_name == "Guest Profile" ||
++        dir_name == "System Profile") {
++      continue;
++    }
++    if (!LooksLikeChromeProfile(path))
++      continue;
++
++    std::u16string display_name = GetProfileNameFromPreferences(path);
++    if (display_name.empty())
++      display_name = base::UTF8ToUTF16(dir_name);
++
++    seen_dirs.insert(dir_name);
++    profiles.push_back(ChromeProfile{path, std::move(display_name)});
++  }
++
++  return profiles;
++}
++
++bool ChromeImporterCanImport() {
++  return !GetChromeProfiles().empty();
++}
++
++}  // namespace importer
+diff --git a/chrome/common/importer/chrome_importer_utils_win.h b/chrome/common/importer/chrome_importer_utils_win.h
+new file mode 100644
+index 0000000000..74c9dcbe1f
+--- /dev/null
++++ b/chrome/common/importer/chrome_importer_utils_win.h
+@@ -0,0 +1,40 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_COMMON_IMPORTER_CHROME_IMPORTER_UTILS_WIN_H_
++#define CHROME_COMMON_IMPORTER_CHROME_IMPORTER_UTILS_WIN_H_
++
++#include <string>
++#include <vector>
++
++#include "base/files/file_path.h"
++
++namespace importer {
++
++// A Google Chrome profile detected in Chrome's User Data directory.
++struct ChromeProfile {
++  friend bool operator==(const ChromeProfile&, const ChromeProfile&) = default;
++
++  // Path to the profile directory (e.g. ...\Google\Chrome\User Data\Default).
++  base::FilePath path;
++  // Display name of the profile, from Local State or Preferences.
++  std::u16string name;
++};
++
++// Returns the path to Chrome's User Data directory
++// (%LOCALAPPDATA%\Google\Chrome\User Data), or an empty path if it does not
++// exist.
++base::FilePath GetChromeUserDataDir();
++
++// Returns all Chrome profiles found in the User Data directory, ordered with
++// the last used profile first. Returns an empty vector if Chrome is not
++// installed or no profile exists.
++std::vector<ChromeProfile> GetChromeProfiles();
++
++// Returns true if Chrome is installed and has at least one importable profile.
++bool ChromeImporterCanImport();
++
++}  // namespace importer
++
++#endif  // CHROME_COMMON_IMPORTER_CHROME_IMPORTER_UTILS_WIN_H_
+diff --git a/chrome/common/importer/profile_import_process_param_traits_macros.h b/chrome/common/importer/profile_import_process_param_traits_macros.h
+index b19a5aa8ce..62bfc9239d 100644
+--- a/chrome/common/importer/profile_import_process_param_traits_macros.h
++++ b/chrome/common/importer/profile_import_process_param_traits_macros.h
+@@ -23,7 +23,7 @@
+ #if BUILDFLAG(IS_WIN)
+ IPC_ENUM_TRAITS_MIN_MAX_VALUE(user_data_importer::ImporterType,
+                               user_data_importer::TYPE_UNKNOWN,
+-                              user_data_importer::TYPE_EDGE)
++                              user_data_importer::TYPE_CHROME)
+ #else
+ IPC_ENUM_TRAITS_MIN_MAX_VALUE(user_data_importer::ImporterType,
+                               user_data_importer::TYPE_UNKNOWN,
+diff --git a/chrome/utility/BUILD.gn b/chrome/utility/BUILD.gn
+index d9aa015c76..aa5a1cceb8 100644
+--- a/chrome/utility/BUILD.gn
++++ b/chrome/utility/BUILD.gn
+@@ -79,9 +79,11 @@ static_library("utility") {
+   ]
+ 
+   if (is_win) {
++    libs = [ "crypt32.lib" ]
+     deps += [
+       "//components/services/quarantine",
+       "//components/services/quarantine/public/mojom",
++      "//crypto",
+     ]
+   }
+ 
+@@ -129,6 +131,8 @@ static_library("utility") {
+     }
+     if (is_win) {
+       sources += [
++        "importer/chrome_importer.cc",
++        "importer/chrome_importer.h",
+         "importer/edge_database_reader_win.cc",
+         "importer/edge_database_reader_win.h",
+         "importer/edge_importer_win.cc",
+@@ -173,7 +177,7 @@ static_library("utility") {
+       ldflags = [ "/DELAYLOAD:wininet.dll" ]
+ 
+       # Add ESE library for Edge Import support.
+-      libs = [ "esent.lib" ]
++      libs += [ "esent.lib" ]
+       ldflags += [ "/DELAYLOAD:esent.dll" ]
+ 
+       deps += [
+diff --git a/chrome/utility/importer/chrome_importer.cc b/chrome/utility/importer/chrome_importer.cc
+new file mode 100644
+index 0000000000..c914a5e60e
+--- /dev/null
++++ b/chrome/utility/importer/chrome_importer.cc
+@@ -0,0 +1,589 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "chrome/utility/importer/chrome_importer.h"
++
++#include <stddef.h>
++#include <stdint.h>
++
++#include <algorithm>
++#include <optional>
++#include <string>
++#include <string_view>
++#include <utility>
++#include <vector>
++
++#include "build/build_config.h"
++
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>
++#include <wincrypt.h>
++#endif
++
++#include "base/base64.h"
++#include "base/compiler_specific.h"
++#include "base/containers/span.h"
++#include "base/files/file_path.h"
++#include "base/files/file_util.h"
++#include "base/json/json_reader.h"
++#include "base/logging.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/time/time.h"
++#include "base/values.h"
++#include "chrome/common/importer/importer_bridge.h"
++#include "chrome/grit/generated_resources.h"
++#include "components/user_data_importer/common/imported_bookmark_entry.h"
++#include "components/user_data_importer/common/importer_data_types.h"
++#include "components/user_data_importer/common/importer_url_row.h"
++#include "crypto/aead.h"
++#include "sql/database.h"
++#include "sql/statement.h"
++#include "url/gurl.h"
++
++namespace {
++
++inline constexpr sql::Database::Tag kDatabaseTag{"ChromeImporter"};
++
++bool CanImportURL(const GURL& url) {
++  if (!url.is_valid())
++    return false;
++
++  constexpr const char* kInvalidSchemes[] = {
++      "wyciwyg",         "place",           "about",
++      "chrome",          "chrome-extension", "chrome-untrusted",
++      "devtools",        "view-source"};
++  for (const char* scheme : kInvalidSchemes) {
++    if (url.SchemeIs(scheme))
++      return false;
++  }
++  return true;
++}
++
++std::optional<base::DictValue> ReadJsonDictFile(const base::FilePath& path) {
++  std::string contents;
++  if (!base::ReadFileToString(path, &contents))
++    return std::nullopt;
++  return base::JSONReader::ReadDict(contents,
++                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++}
++
++base::Time ParseChromeTime(const base::DictValue& node,
++                           std::string_view key) {
++  const base::Value* value = node.Find(key);
++  if (!value)
++    return base::Time();
++
++  int64_t microseconds = 0;
++  if (std::optional<std::string_view> string_value = value->GetIfStr()) {
++    if (!base::StringToInt64(*string_value, &microseconds))
++      return base::Time();
++  } else if (std::optional<int> int_value = value->GetIfInt()) {
++    microseconds = *int_value;
++  } else if (std::optional<double> double_value = value->GetIfDouble()) {
++    microseconds = static_cast<int64_t>(*double_value);
++  } else {
++    return base::Time();
++  }
++
++  if (microseconds <= 0)
++    return base::Time();
++  return base::Time::FromDeltaSinceWindowsEpoch(
++      base::Microseconds(microseconds));
++}
++
++std::u16string GetBookmarkNodeTitle(const base::DictValue& node) {
++  if (std::optional<std::string_view> name = node.FindStr("name"))
++    return base::UTF8ToUTF16(*name);
++  return std::u16string();
++}
++
++void AppendBookmarkChildren(
++    const base::DictValue& folder,
++    bool in_toolbar,
++    const std::vector<std::u16string>& path,
++    std::vector<user_data_importer::ImportedBookmarkEntry>* bookmarks) {
++  const base::ListValue* children = folder.FindList("children");
++  if (!children)
++    return;
++
++  for (const base::Value& child_value : *children) {
++    const base::DictValue* child = child_value.GetIfDict();
++    if (!child)
++      continue;
++
++    const std::u16string title = GetBookmarkNodeTitle(*child);
++    const base::Time creation_time = ParseChromeTime(*child, "date_added");
++    const std::optional<std::string_view> type = child->FindStr("type");
++
++    if (type && *type == "url") {
++      const std::optional<std::string_view> url_string = child->FindStr("url");
++      if (!url_string)
++        continue;
++      const GURL url(*url_string);
++      if (!url.is_valid())
++        continue;
++
++      user_data_importer::ImportedBookmarkEntry entry;
++      entry.in_toolbar = in_toolbar;
++      entry.is_folder = false;
++      entry.url = url;
++      entry.path = path;
++      entry.title = title;
++      entry.creation_time = creation_time;
++      bookmarks->push_back(std::move(entry));
++    } else if (type && *type == "folder") {
++      const base::ListValue* grandchildren = child->FindList("children");
++      if (!grandchildren || grandchildren->empty()) {
++        // Folders are created implicitly when their children are added, so
++        // only emit an explicit entry for empty folders.
++        user_data_importer::ImportedBookmarkEntry entry;
++        entry.in_toolbar = in_toolbar;
++        entry.is_folder = true;
++        entry.path = path;
++        entry.title = title;
++        entry.creation_time = creation_time;
++        bookmarks->push_back(std::move(entry));
++      } else {
++        std::vector<std::u16string> child_path = path;
++        child_path.push_back(title);
++        AppendBookmarkChildren(*child, in_toolbar, child_path, bookmarks);
++      }
++    }
++  }
++}
++
++#if BUILDFLAG(IS_WIN)
++std::optional<std::vector<uint8_t>> DecryptWithDPAPI(
++    base::span<const uint8_t> ciphertext) {
++  if (ciphertext.empty())
++    return std::nullopt;
++
++  DATA_BLOB input;
++  input.pbData = const_cast<BYTE*>(ciphertext.data());
++  input.cbData = static_cast<DWORD>(ciphertext.size());
++  DATA_BLOB output = {};
++  if (!::CryptUnprotectData(&input, nullptr, nullptr, nullptr, nullptr, 0,
++                            &output)) {
++    return std::nullopt;
++  }
++
++  // SAFETY: CryptUnprotectData returned a valid allocation of output.cbData
++  // bytes at output.pbData; the span covers exactly that allocation and the
++  // bytes are copied into `plaintext` before LocalFree.
++  const base::span<const uint8_t> plaintext_span = UNSAFE_BUFFERS(
++      base::span<const uint8_t>(output.pbData, output.cbData));
++  std::vector<uint8_t> plaintext(plaintext_span.begin(),
++                                 plaintext_span.end());
++  ::LocalFree(output.pbData);
++  return plaintext;
++}
++#endif
++
++std::optional<std::vector<uint8_t>> GetChromeMasterKey(
++    const base::FilePath& profile_path) {
++#if BUILDFLAG(IS_WIN)
++  base::FilePath local_state_path =
++      profile_path.DirName().AppendASCII("Local State");
++  if (!base::PathExists(local_state_path))
++    local_state_path = profile_path.AppendASCII("Local State");
++
++  std::optional<base::DictValue> local_state =
++      ReadJsonDictFile(local_state_path);
++  if (!local_state)
++    return std::nullopt;
++
++  const base::DictValue* os_crypt = local_state->FindDict("os_crypt");
++  if (!os_crypt)
++    return std::nullopt;
++
++  const std::optional<std::string_view> encrypted_key_base64 =
++      os_crypt->FindStr("encrypted_key");
++  if (!encrypted_key_base64 || encrypted_key_base64->empty())
++    return std::nullopt;
++
++  const std::optional<std::vector<uint8_t>> encrypted_key =
++      base::Base64Decode(*encrypted_key_base64);
++  if (!encrypted_key)
++    return std::nullopt;
++
++  constexpr uint8_t kDPAPIKeyPrefix[] = {'D', 'P', 'A', 'P', 'I'};
++  constexpr size_t kDPAPIKeyPrefixSize = sizeof(kDPAPIKeyPrefix);
++  const base::span<const uint8_t> encrypted_key_span(*encrypted_key);
++  if (encrypted_key_span.size() <= kDPAPIKeyPrefixSize ||
++      !std::ranges::equal(encrypted_key_span.first(kDPAPIKeyPrefixSize),
++                          base::span<const uint8_t>(kDPAPIKeyPrefix))) {
++    return std::nullopt;
++  }
++
++  std::optional<std::vector<uint8_t>> key = DecryptWithDPAPI(
++      encrypted_key_span.subspan(kDPAPIKeyPrefixSize));
++  if (!key ||
++      key->size() != crypto::aead::KeySizeFor(crypto::aead::AES_256_GCM)) {
++    return std::nullopt;
++  }
++  return key;
++#else
++  return std::nullopt;
++#endif
++}
++
++std::optional<std::string> DecryptPasswordV10(
++    base::span<const uint8_t> key,
++    const std::vector<uint8_t>& blob) {
++  constexpr size_t kPrefixSize = 3;
++  const size_t nonce_size =
++      crypto::aead::NonceSizeFor(crypto::aead::AES_256_GCM);
++  if (key.size() != crypto::aead::KeySizeFor(crypto::aead::AES_256_GCM) ||
++      blob.size() <= kPrefixSize + nonce_size) {
++    return std::nullopt;
++  }
++
++  const base::span<const uint8_t> payload =
++      base::span<const uint8_t>(blob).subspan(kPrefixSize);
++  const base::span<const uint8_t> nonce = payload.first(nonce_size);
++  const base::span<const uint8_t> ciphertext = payload.subspan(nonce_size);
++  std::optional<std::vector<uint8_t>> plaintext = crypto::aead::Open(
++      crypto::aead::AES_256_GCM, key, ciphertext, nonce,
++      base::span<const uint8_t>());
++  if (!plaintext)
++    return std::nullopt;
++  return std::string(plaintext->begin(), plaintext->end());
++}
++
++}  // namespace
++
++ChromeImporter::ChromeImporter() = default;
++
++ChromeImporter::~ChromeImporter() = default;
++
++void ChromeImporter::StartImport(
++    const user_data_importer::SourceProfile& source_profile,
++    uint16_t items,
++    ImporterBridge* bridge) {
++  if (!bridge)
++    return;
++
++  bridge_ = bridge;
++  source_path_ = source_profile.source_path;
++  items_ = items;
++
++  bridge_->NotifyStarted();
++
++  if (source_path_.empty()) {
++    LOG(ERROR) << "Chrome import failed: empty source path.";
++    bridge_->NotifyEnded();
++    return;
++  }
++
++  if (!source_path_copy_.CreateUniqueTempDir()) {
++    LOG(WARNING) << "Failed to create temporary directory for Chrome import; "
++                    "database-backed items will be skipped.";
++  }
++
++  if ((items_ & user_data_importer::HOME_PAGE) && !cancelled()) {
++    bridge_->NotifyItemStarted(user_data_importer::HOME_PAGE);
++    ImportHomepage();
++    bridge_->NotifyItemEnded(user_data_importer::HOME_PAGE);
++  }
++
++  // History should be imported before bookmarks.
++  if ((items_ & user_data_importer::HISTORY) && !cancelled()) {
++    bridge_->NotifyItemStarted(user_data_importer::HISTORY);
++    ImportHistory();
++    bridge_->NotifyItemEnded(user_data_importer::HISTORY);
++  }
++
++  if ((items_ & user_data_importer::FAVORITES) && !cancelled()) {
++    bridge_->NotifyItemStarted(user_data_importer::FAVORITES);
++    ImportBookmarks();
++    bridge_->NotifyItemEnded(user_data_importer::FAVORITES);
++  }
++
++  if ((items_ & user_data_importer::PASSWORDS) && !cancelled()) {
++    bridge_->NotifyItemStarted(user_data_importer::PASSWORDS);
++    ImportPasswords();
++    bridge_->NotifyItemEnded(user_data_importer::PASSWORDS);
++  }
++
++  if ((items_ & user_data_importer::SEARCH_ENGINES) && !cancelled()) {
++    bridge_->NotifyItemStarted(user_data_importer::SEARCH_ENGINES);
++    ImportSearchEngines();
++    bridge_->NotifyItemEnded(user_data_importer::SEARCH_ENGINES);
++  }
++
++  bridge_->NotifyEnded();
++}
++
++void ChromeImporter::ImportHomepage() {
++  std::optional<base::DictValue> prefs =
++      ReadJsonDictFile(source_path_.AppendASCII("Preferences"));
++  if (!prefs)
++    return;
++
++  if (prefs->FindBool("homepage_is_newtabpage").value_or(false))
++    return;
++
++  const std::optional<std::string_view> homepage = prefs->FindStr("homepage");
++  if (!homepage || homepage->empty())
++    return;
++
++  const GURL home_page(*homepage);
++  if (!home_page.is_valid())
++    return;
++  if (home_page.SchemeIs("chrome") && home_page.host() == "newtab")
++    return;
++
++  bridge_->AddHomePage(home_page);
++}
++
++void ChromeImporter::ImportHistory() {
++  const base::FilePath file = GetCopiedSourcePath("History");
++  if (file.empty())
++    return;
++
++  sql::Database db(kDatabaseTag);
++  if (!db.Open(file))
++    return;
++
++  const char query[] =
++      "SELECT url, title, visit_count, typed_count, last_visit_time, hidden "
++      "FROM urls";
++  sql::Statement s(db.GetUniqueStatement(query));
++  if (!s.is_valid())
++    return;
++
++  std::vector<user_data_importer::ImporterURLRow> rows;
++  while (s.Step() && !cancelled()) {
++    const GURL url(s.ColumnStringView(0));
++    if (!CanImportURL(url))
++      continue;
++
++    user_data_importer::ImporterURLRow row(url);
++    row.title = s.ColumnString16(1);
++    row.visit_count = s.ColumnInt(2);
++    row.typed_count = s.ColumnInt(3);
++    row.last_visit = s.ColumnTime(4);
++    row.hidden = s.ColumnInt(5) != 0;
++    rows.push_back(std::move(row));
++  }
++
++  if (!rows.empty() && !cancelled()) {
++    bridge_->SetHistoryItems(rows, user_data_importer::VISIT_SOURCE_BROWSED);
++  }
++}
++
++void ChromeImporter::ImportBookmarks() {
++  base::FilePath bookmarks_file = source_path_.AppendASCII("Bookmarks");
++  if (!base::PathExists(bookmarks_file))
++    bookmarks_file = source_path_.AppendASCII("Bookmarks.bak");
++  if (!base::PathExists(bookmarks_file))
++    return;
++
++  std::optional<base::DictValue> root = ReadJsonDictFile(bookmarks_file);
++  if (!root)
++    return;
++  const base::DictValue* roots = root->FindDict("roots");
++  if (!roots)
++    return;
++
++  std::vector<user_data_importer::ImportedBookmarkEntry> bookmarks;
++
++  if (const base::DictValue* bookmark_bar = roots->FindDict("bookmark_bar")) {
++    std::u16string root_name = GetBookmarkNodeTitle(*bookmark_bar);
++    if (root_name.empty())
++      root_name = u"Bookmarks bar";
++    AppendBookmarkChildren(*bookmark_bar, /*in_toolbar=*/true, {root_name},
++                           &bookmarks);
++  }
++
++  if (const base::DictValue* other = roots->FindDict("other")) {
++    AppendBookmarkChildren(*other, /*in_toolbar=*/false, {}, &bookmarks);
++  }
++
++  if (const base::DictValue* synced = roots->FindDict("synced")) {
++    std::u16string root_name = GetBookmarkNodeTitle(*synced);
++    if (root_name.empty())
++      root_name = u"Mobile bookmarks";
++    AppendBookmarkChildren(*synced, /*in_toolbar=*/false, {root_name},
++                           &bookmarks);
++  }
++
++  if (!bookmarks.empty() && !cancelled()) {
++    bridge_->AddBookmarks(
++        bookmarks,
++        bridge_->GetLocalizedString(IDS_BOOKMARK_GROUP_FROM_CHROME));
++  }
++}
++
++void ChromeImporter::ImportPasswords() {
++  const base::FilePath file = GetCopiedSourcePath("Login Data");
++  if (file.empty())
++    return;
++
++  sql::Database db(kDatabaseTag);
++  if (!db.Open(file))
++    return;
++
++  const char query[] =
++      "SELECT origin_url, action_url, username_element, username_value, "
++      "password_element, password_value, signon_realm, blacklisted_by_user "
++      "FROM logins";
++  sql::Statement s(db.GetUniqueStatement(query));
++  if (!s.is_valid())
++    return;
++
++  std::optional<std::vector<uint8_t>> master_key;
++  bool tried_master_key = false;
++  auto get_master_key = [&]() -> const std::vector<uint8_t>& {
++    if (!tried_master_key) {
++      tried_master_key = true;
++      master_key = GetChromeMasterKey(source_path_);
++    }
++    static const std::vector<uint8_t> kEmpty;
++    return master_key ? *master_key : kEmpty;
++  };
++
++  size_t v20_count = 0;
++  size_t unsupported_count = 0;
++  size_t decryption_failure_count = 0;
++
++  while (s.Step() && !cancelled()) {
++    const std::string origin_url_string = s.ColumnString(0);
++    const GURL origin_url(origin_url_string);
++    if (!origin_url.is_valid())
++      continue;
++
++    const std::string action_url_string = s.ColumnString(1);
++    const bool blocked_by_user = s.ColumnInt(7) != 0;
++
++    user_data_importer::ImportedPasswordForm form;
++    form.scheme = user_data_importer::ImportedPasswordForm::Scheme::kHtml;
++    form.url = origin_url;
++    const GURL action_url(action_url_string);
++    form.action = action_url.is_valid() ? action_url : origin_url;
++    form.username_element = s.ColumnString16(2);
++    form.username_value = s.ColumnString16(3);
++    form.password_element = s.ColumnString16(4);
++    const std::string signon_realm = s.ColumnString(6);
++    form.signon_realm =
++        signon_realm.empty() ? origin_url_string : signon_realm;
++    form.blocked_by_user = blocked_by_user;
++
++    if (!blocked_by_user) {
++      const std::vector<uint8_t> encrypted_password =
++          s.ColumnBlobAsVector(5);
++      if (encrypted_password.size() >= 3 &&
++          encrypted_password[0] == 'v' && encrypted_password[1] == '1' &&
++          encrypted_password[2] == '0') {
++        const std::vector<uint8_t>& key = get_master_key();
++        if (key.empty()) {
++          ++decryption_failure_count;
++          continue;
++        }
++        std::optional<std::string> decrypted = DecryptPasswordV10(
++            base::span<const uint8_t>(key), encrypted_password);
++        if (!decrypted) {
++          ++decryption_failure_count;
++          continue;
++        }
++        form.password_value = base::UTF8ToUTF16(*decrypted);
++      } else if (encrypted_password.size() >= 3 &&
++                 encrypted_password[0] == 'v' &&
++                 encrypted_password[1] == '2' &&
++                 encrypted_password[2] == '0') {
++        // v20 blobs use Chrome's app-bound encryption, whose key is protected
++        // by the Chrome executable and cannot be unwrapped here.
++        ++v20_count;
++        continue;
++      } else {
++        ++unsupported_count;
++        continue;
++      }
++    }
++
++    if (!cancelled())
++      bridge_->SetPasswordForm(form);
++  }
++
++  if (v20_count > 0 || unsupported_count > 0 ||
++      decryption_failure_count > 0) {
++    LOG(WARNING) << "Chrome password import skipped " << v20_count
++                 << " app-bound (v20) entries, " << unsupported_count
++                 << " unsupported entries, and " << decryption_failure_count
++                 << " undecryptable entries.";
++  }
++}
++
++void ChromeImporter::ImportSearchEngines() {
++  const base::FilePath file = GetCopiedSourcePath("Web Data");
++  if (file.empty())
++    return;
++
++  sql::Database db(kDatabaseTag);
++  if (!db.Open(file))
++    return;
++
++  const bool has_is_active =
++      db.IsSQLValid("SELECT is_active FROM keywords LIMIT 1");
++  const std::string query =
++      has_is_active
++          ? "SELECT short_name, keyword, url FROM keywords WHERE is_active = 1"
++          : "SELECT short_name, keyword, url FROM keywords";
++  sql::Statement s(db.GetUniqueStatement(query));
++  if (!s.is_valid())
++    return;
++
++  std::vector<user_data_importer::SearchEngineInfo> search_engines;
++  while (s.Step() && !cancelled()) {
++    const std::string short_name = s.ColumnString(0);
++    const std::string keyword = s.ColumnString(1);
++    const std::string url = s.ColumnString(2);
++    if (keyword.empty() || url.empty())
++      continue;
++
++    user_data_importer::SearchEngineInfo info;
++    info.url = base::UTF8ToUTF16(url);
++    info.keyword = base::UTF8ToUTF16(keyword);
++    info.display_name = base::UTF8ToUTF16(short_name);
++    search_engines.push_back(std::move(info));
++  }
++
++  if (!search_engines.empty() && !cancelled()) {
++    bridge_->SetKeywords(search_engines, /*unique_on_host_and_path=*/true);
++  }
++}
++
++base::FilePath ChromeImporter::GetCopiedSourcePath(
++    const std::string& base_file_name) {
++  if (!source_path_copy_.IsValid())
++    return base::FilePath();
++
++  const base::FilePath source_file = source_path_.AppendASCII(base_file_name);
++  if (!base::PathExists(source_file))
++    return base::FilePath();
++
++  const base::FilePath dest_file =
++      source_path_copy_.GetPath().AppendASCII(base_file_name);
++  if (!base::CopyFile(source_file, dest_file)) {
++    LOG(WARNING) << "Failed to copy Chrome profile file: " << base_file_name;
++    return base::FilePath();
++  }
++
++  const base::FilePath::StringType kSidecarSuffixes[] = {
++      FILE_PATH_LITERAL("-wal"), FILE_PATH_LITERAL("-shm"),
++      FILE_PATH_LITERAL("-journal")};
++  for (const auto& suffix : kSidecarSuffixes) {
++    const base::FilePath source_sidecar(source_file.value() + suffix);
++    if (!base::PathExists(source_sidecar))
++      continue;
++    const base::FilePath dest_sidecar(dest_file.value() + suffix);
++    if (!base::CopyFile(source_sidecar, dest_sidecar)) {
++      LOG(WARNING) << "Failed to copy Chrome SQLite sidecar for: "
++                   << base_file_name;
++    }
++  }
++
++  return dest_file;
++}
+diff --git a/chrome/utility/importer/chrome_importer.h b/chrome/utility/importer/chrome_importer.h
+new file mode 100644
+index 0000000000..333eee1ddc
+--- /dev/null
++++ b/chrome/utility/importer/chrome_importer.h
+@@ -0,0 +1,48 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_UTILITY_IMPORTER_CHROME_IMPORTER_H_
++#define CHROME_UTILITY_IMPORTER_CHROME_IMPORTER_H_
++
++#include <stdint.h>
++
++#include <string>
++
++#include "base/files/file_path.h"
++#include "base/files/scoped_temp_dir.h"
++#include "chrome/utility/importer/importer.h"
++
++// Importer for Google Chrome profiles on Windows.
++class ChromeImporter : public Importer {
++ public:
++  ChromeImporter();
++
++  ChromeImporter(const ChromeImporter&) = delete;
++  ChromeImporter& operator=(const ChromeImporter&) = delete;
++
++  // Importer:
++  void StartImport(const user_data_importer::SourceProfile& source_profile,
++                   uint16_t items,
++                   ImporterBridge* bridge) override;
++
++ private:
++  ~ChromeImporter() override;
++
++  void ImportHomepage();
++  void ImportHistory();
++  void ImportBookmarks();
++  void ImportPasswords();
++  void ImportSearchEngines();
++
++  // Copies |base_file_name| from the Chrome profile into a temporary directory
++  // (along with any SQLite sidecar files) and returns the copy's path. Returns
++  // an empty path on failure. The source profile is never modified.
++  base::FilePath GetCopiedSourcePath(const std::string& base_file_name);
++
++  base::FilePath source_path_;
++  base::ScopedTempDir source_path_copy_;
++  uint16_t items_ = 0;
++};
++
++#endif  // CHROME_UTILITY_IMPORTER_CHROME_IMPORTER_H_
+diff --git a/chrome/utility/importer/importer_creator.cc b/chrome/utility/importer/importer_creator.cc
+index 5f8f27c70b..273965bfa9 100644
+--- a/chrome/utility/importer/importer_creator.cc
++++ b/chrome/utility/importer/importer_creator.cc
+@@ -11,6 +11,7 @@
+ 
+ #if BUILDFLAG(IS_WIN)
+ #include "chrome/common/importer/edge_importer_utils_win.h"
++#include "chrome/utility/importer/chrome_importer.h"
+ #include "chrome/utility/importer/edge_importer_win.h"
+ #include "chrome/utility/importer/ie_importer_win.h"
+ #endif
+@@ -33,6 +34,8 @@ scoped_refptr<Importer> CreateImporterByType(
+       if (IsEdgeFavoritesLegacyMode())
+         return new IEImporter();
+       return new EdgeImporter();
++    case user_data_importer::TYPE_CHROME:
++      return new ChromeImporter();
+ #endif
+     case user_data_importer::TYPE_BOOKMARKS_FILE:
+       return new BookmarksFileImporter();
+diff --git a/components/user_data_importer/common/importer_type.h b/components/user_data_importer/common/importer_type.h
+index d4f7de8d9a..2f632b5b9e 100644
+--- a/components/user_data_importer/common/importer_type.h
++++ b/components/user_data_importer/common/importer_type.h
+@@ -27,6 +27,7 @@ enum ImporterType {
+   TYPE_BOOKMARKS_FILE = 5,  // Identifies a 'bookmarks.html' file.
+ #if BUILDFLAG(IS_WIN)
+   TYPE_EDGE = 6,
++  TYPE_CHROME = 7,
+ #endif
+ };
+ 
+diff --git a/tools/metrics/histograms/metadata/sql/histograms.xml b/tools/metrics/histograms/metadata/sql/histograms.xml
+index 2555c9a158..1ac752fbed 100644
+--- a/tools/metrics/histograms/metadata/sql/histograms.xml
++++ b/tools/metrics/histograms/metadata/sql/histograms.xml
+@@ -39,6 +39,7 @@ chromium-metrics-reviews@google.com.
+   <variant name="BackgroundRequestQueue" summary="BackgroundRequestQueue"/>
+   <variant name="BrowsingTopics" summary="BrowsingTopics"/>
+   <variant name="CdmStorage" summary="CdmStorage"/>
++  <variant name="ChromeImporter" summary="ChromeImporter"/>
+   <variant name="Chromoting" summary="Chromoting"/>
+   <variant name="CodeCache"/>
+   <variant name="CollaborationMessageStorage"
