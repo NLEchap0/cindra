@@ -260,5 +260,48 @@ Check 'adblock Settings toggle and strings wired' (
 Check 'adblock pref is registered and off by default' ($browserPrefs -match 'RegisterBooleanPref\(prefs::kCindraAdblockEnabled, false\)')
 Check 'bundled CRX is packaged in default_extensions' ((Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\extensions\default_extensions\BUILD.gn') -Raw) -match 'cindra_adblock\.crx')
 
+"== 14. release SBOM =="
+$sbomA = Join-Path $env:TEMP ("cindra-sbom-a-" + [guid]::NewGuid().ToString('N') + '.json')
+$sbomB = Join-Path $env:TEMP ("cindra-sbom-b-" + [guid]::NewGuid().ToString('N') + '.json')
+try {
+  $rA = Invoke-PsFile (Join-Path $root 'scripts\sbom.ps1') @('-OutFile', $sbomA)
+  $rB = Invoke-PsFile (Join-Path $root 'scripts\sbom.ps1') @('-OutFile', $sbomB)
+  if ($rA.Exit -eq 0 -and $rB.Exit -eq 0 -and (Test-Path -LiteralPath $sbomA) -and (Test-Path -LiteralPath $sbomB)) {
+    $sbom = Get-Content -LiteralPath $sbomA -Raw | ConvertFrom-Json
+    $sbom2 = Get-Content -LiteralPath $sbomB -Raw | ConvertFrom-Json
+    $comp = @($sbom.components)
+    $chromComp = @($comp | Where-Object { $_.name -eq 'Chromium' })[0]
+    $adComp = @($comp | Where-Object { $_.name -eq 'Cindra Ad Block' })[0]
+    $app = $sbom.metadata.component
+    $lic = @($app.licenses)[0].license.id
+    $formatOk = ($sbom.bomFormat -eq 'CycloneDX' -and $sbom.specVersion -eq '1.5' -and $sbom.serialNumber -match '^urn:uuid:[0-9a-f-]{36}$' -and $app.name -eq 'Cindra' -and $app.version -eq $version.version -and $lic -eq 'BSD-3-Clause')
+    $compOk = ($chromComp -and $chromComp.version -eq $version.chromiumVersion -and $adComp -and $adComp.version -eq $manifest.version -and $comp.Count -ge 4)
+    Check 'SBOM CycloneDX 1.5 structure and components' ($formatOk -and $compOk)
+    $allRefs = @($app.'bom-ref') + @($comp | ForEach-Object { $_.'bom-ref' })
+    $depsOk = $true
+    foreach ($dep in @($sbom.dependencies)) {
+      if ($allRefs -notcontains $dep.ref) { $depsOk = $false }
+      foreach ($target in @($dep.dependsOn)) { if ($allRefs -notcontains $target) { $depsOk = $false } }
+    }
+    $serialOk = ($sbom.serialNumber -eq $sbom2.serialNumber)
+    Check 'SBOM dependency refs resolve and serial is deterministic' ($depsOk -and $serialOk)
+    $hashProps = @{}
+    foreach ($p in @($app.properties)) { $hashProps[$p.name] = $p.value }
+    $artifactsOk = $true
+    foreach ($pair in @(@('chrome.exe', 'cindra:artifact:chrome.exe:sha256'), @('chrome.dll', 'cindra:artifact:chrome.dll:sha256'), @('mini_installer.exe', 'cindra:artifact:mini_installer.exe:sha256'))) {
+      $artifactPath = Join-Path $root ("chromium\src\out\PgoUse\$($pair[0])")
+      if ((Test-Path -LiteralPath $artifactPath -PathType Leaf) -and $hashProps.ContainsKey($pair[1])) {
+        if ($hashProps[$pair[1]] -ne (Get-FileHash -LiteralPath $artifactPath -Algorithm SHA256).Hash) { $artifactsOk = $false }
+      }
+    }
+    if (-not $hashProps.ContainsKey('cindra:chromiumVersion') -or $hashProps['cindra:chromiumVersion'] -ne $version.chromiumVersion) { $artifactsOk = $false }
+    Check 'SBOM artifact hashes and Chromium version match build' $artifactsOk
+  } else {
+    Check 'SBOM CycloneDX 1.5 structure and components' $false (($rA.Output -split "`n" | Select-Object -Last 1).Trim())
+  }
+} finally {
+  Remove-Item -LiteralPath $sbomA, $sbomB -Force -ErrorAction SilentlyContinue
+}
+
 "== summary: $pass pass, $fail fail =="
 if ($fail -gt 0) { exit 1 }
