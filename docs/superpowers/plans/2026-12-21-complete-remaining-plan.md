@@ -83,5 +83,5 @@
 - [x] Regenerate patches (`0011`, `0016`, `0018`, new `0020`–`0024`); `script-checks.ps1` green (43 pass / 0 fail) before ninja.
 - [x] Run one final build `ninja -C out/PgoUse chrome mini_installer` (incremental target set after GN/relocation path alignment; no further source edits after the final link); resolved compile errors in importer only; `ninja -n` clean, build exit 0.
 - [x] Run all browser tests (`ui-audit` 58/58, `accessibility-audit` 40/40, `ui-smoke` IT/EN 15/15, `compat-smoke` 12/12, `session-smoke` 9/9, `adblock-smoke` 10/10, smoothness/benchmarks, installer-tests 8/8), verify fresh installer (4/4 metadata; signature NotSigned), collect licenses/metadata/hashes.
-- [ ] Update plans/README/evidence/ledger; commit and push all code/docs/evidence. (READMEs, evidence, release notes updated; commit/push/release in progress.)
+- [x] Update plans/README/evidence/ledger; commit and push all code/docs/evidence (`develop` at 499afc0); update source-only GitHub pre-release `v0.1.0+chromium.162.0.8223.0` with release metadata and licence bundle; update GitHub About description/topics.
 - [ ] Signed installer: blocked (no Authenticode code-signing certificate in Windows certificate store or PFX found); scripts fail closed and unsigned installer is not published.
