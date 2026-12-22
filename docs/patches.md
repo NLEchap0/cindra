@@ -7,7 +7,7 @@ numbered patch files in `src/patches/`, which are versioned.
 ## Layout and numbering
 
 - Files: `src/patches/NNNN-<name>.patch`, for example
-  `0001-disable-sync-service.patch`.
+  `0008-disable-google-services.patch`.
 - `NNNN` is a four-digit sequence starting at `0001`. Patches apply in sorted
   order, so the number is the order of application.
 - `<name>` is short kebab-case (`[a-z0-9]+(-[a-z0-9]+)*`) and describes the
@@ -15,7 +15,7 @@ numbered patch files in `src/patches/`, which are versioned.
 - Patches are English-commented, like all code and docs in this repo. Comments
   added in C++ must explain behavior that the code does not show.
 
-## Current series (2026-12-20)
+## Current series (2026-12-22, 24 patches)
 
 | Patch | Concern |
 |---|---|
@@ -43,6 +43,42 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0022-cindra-italian-strings` | Italian translations for the ad-block Settings toggle and Chrome import bookmark group |
 | `0023-cindra-about-version` | Show Cindra `0.1.0` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
 | `0024-lava-native-polish` | Lava native geometry/typography/caption polish: 38px tab strip, 44px toolbar, 30px bookmark bar, 12px radii, 13px medium tab titles, rounded AA caption glyphs |
+
+## Verification matrix
+
+Every patch must have a way to prove it still works after a rebase or edit.
+
+| Area | Patches | Automated verification | Manual gate |
+|---|---|---|---|
+| Build/toolchain compatibility | 0001, 0002 | `script-checks.ps1` (PowerShell syntax, TypeScript strict check), successful `PgoUse` build | — |
+| Identity, installer, version | 0003, 0004, 0005, 0022, 0023 | `verify-installer.ps1`, `installer-tests.ps1`, `script-checks.ps1` version/branding/About checks | Installer wizard on clean VM |
+| Privacy and stripped services | 0006–0009, 0012–0014, 0019 | `privacy-audit.mjs` (NetLog hosts), `ui-audit.ps1`, Settings/`chrome://version` smoke | Manual network/Settings review |
+| Performance and memory policy | 0010, 0011, 0017 | `session-smoke.mjs`, `measure-baseline.ps1`, `smoothness-smoke.mjs`, `startup-metrics.mjs` | 20/50-tab benchmark against same Chromium base |
+| Lava UI and native polish | 0015, 0016, 0018, 0024 | `ui-audit.ps1 -CheckLavaUi`, `accessibility-audit.mjs`, `ui-smoke.mjs` IT/EN, `script-checks.ps1` NTP CSP hash | NVDA/Narrator, High Contrast, 200% scaling |
+| Opt-in ad blocker | 0020 | `build-adblock-override.py --check`, `adblock-smoke.mjs`, `script-checks.ps1` metadata/Settings checks | Toggle off/on on a fresh profile |
+| Chrome importer | 0021 | `script-checks.ps1` compile/apply checks | PM-1..PM-9 on a disposable Chrome profile (`docs/extension-compat-checklist.md`) |
+| Release and updater trust | all | `updater-tests.ps1`, `release-gates-tests.ps1`, `verify-installer.ps1 -RequireSigned -PublisherThumbprint …` | Signed two-version install/update/rollback on clean VM |
+
+## Verifying the series before a build or rebase
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-patches.ps1
+```
+
+The script is safe to run at any time: it never edits tracked files. It checks:
+
+- filenames (`NNNN-kebab-case.patch`) and unique sequence numbers;
+- UTF-8 without BOM, LF-only line endings, no NUL bytes, non-empty `diff --git` content;
+- repository-relative paths with no absolute paths, `..`, `.git/` or `out/`;
+- absence of obvious private-key material;
+- **clean cumulative application from upstream `HEAD`** using a temporary Git
+  index, so a conflict is caught before touching `chromium/src`;
+- whether the current working tree already has the series applied (reverse
+  check, informational).
+
+Use `-SkipCheckout` for a hygiene-only check (for example in CI without a
+Chromium checkout). The script is also exercised with positive and negative
+fixtures by `scripts/tests/script-checks.ps1`.
 
 ## Patch updates in 0.1.0 completion pass
 
@@ -104,23 +140,65 @@ regenerate the failing patch with `-Number`, and run the script again.
 
 ## Rebasing onto a new upstream tag
 
-Run this every stable release (about every four weeks):
+Cadence for 1.0: rebase on every Chromium security release that affects
+Windows/Linux, and at least once per stable cycle (about every four weeks). Do
+not let the base drift across multiple Chromium milestones without a written
+reason in the release notes.
 
-1. Update the checkout to the new tag (`scripts/sync.ps1` after changing
-   `chromium/src` to the tag, or `git -C chromium/src fetch` and checkout the
-   tag), then run `gclient sync -D`.
-2. Make sure the checkout is clean at the new upstream `HEAD`, with no series
-   patches applied. Stash or discard leftovers from the previous series first.
-3. Run `scripts/apply-patches.ps1`.
-4. For each failing patch: fix the conflict in `chromium/src`, then regenerate
-   that patch with `export-patch.ps1 -Number <NNNN>`. Continue with the next
-   patch by re-running `apply-patches.ps1`.
-5. Build (`scripts/build.ps1`) and run the smoke tests.
-6. Commit the regenerated patches on a `feature/rebase-<tag>` branch, then merge
-   through the usual Gitflow path.
+### Preconditions
 
-Patches that become unnecessary upstream are removed. Remove the file and
-renumber nothing; gaps in the numbering are allowed.
+- Work on a branch such as `feature/rebase-<chromium-version>`; the repository
+  is clean and the previous release tag is known good.
+- Record the old base from `chromium/src/chrome/VERSION` and the Cindra version
+  from `version.json`.
+- Back up any machine-local untracked toolchain files inside `chromium/src`
+  that `gclient sync -D` would delete (see `docs/superpowers/notes/` and
+  `CONTRIBUTING.md`); `scripts/sync.ps1` refuses unsafe dirty syncs for this
+  reason.
+
+### Procedure
+
+1. Move `chromium/src` to the target upstream tag/commit, then run
+   `scripts/sync.ps1` (or `gclient sync -D`) so `DEPS`-managed dependencies
+   match. Confirm `chrome/VERSION` is the intended `MAJOR.MINOR.BUILD.PATCH`.
+2. Ensure the Chromium checkout is clean at upstream `HEAD`, with no patches
+   applied.
+3. Run `scripts/verify-patches.ps1`. This applies the whole series in a
+   temporary index against the new `HEAD` and lists the first conflicting
+   patch without modifying files — useful even before `apply-patches.ps1`.
+4. Run `scripts/apply-patches.ps1`. For each failing patch: resolve the
+   conflict in `chromium/src`, regenerate that patch with
+   `export-patch.ps1 -Files … -Name <same-name> -Number <NNNN>`, and continue
+   with the next patch. Re-run `verify-patches.ps1` after every regeneration.
+   When a patch becomes unnecessary upstream, remove its file and keep all
+   other numbers unchanged (gaps are allowed).
+5. Update `version.json` (Cindra SemVer and Chromium version), `docs/patches.md`,
+   release notes and any version references covered by patch 0023. Rebuild the
+   assets generated from overrides (`build-ntp-override.py`,
+   `build-adblock-override.py --check`, branding export if affected).
+6. Rebuild Windows (`scripts/build.ps1`; refresh PGO with `collect-pgo.ps1`
+   after a Chromium base bump) and Linux (`scripts/build-linux.sh`), then
+   package both.
+7. Run the automated gates: `script-checks.ps1`, `ui-audit.ps1`,
+   `accessibility-audit.mjs`, `ui-smoke.mjs` IT/EN, `compat-smoke.mjs`,
+   `session-smoke.mjs`, `adblock-smoke.mjs`, `privacy-audit.mjs`,
+   `updater-tests.ps1`, `release-gates-tests.ps1`, `installer-tests.ps1`,
+   `verify-installer.ps1`, and re-run `script-checks.ps1` after packaging. Run
+   the manual gates in
+   `docs/extension-compat-checklist.md` and `docs/release-checklist.md`.
+8. Record evidence under `docs/evidence/<date>-rebase-<version>/`: old/new
+   Chromium version, patch series diff, test results, 20/50-tab benchmark and
+   startup deltas against the previous base.
+9. Commit the regenerated patches and docs on the rebase branch, open a PR
+   through the usual Gitflow path, and only then tag the release.
+
+### Rollback
+
+The patch files in Git are the source of truth. If the rebase cannot be
+completed safely inside the security window, stay on the previous base,
+document the known Chromium security delta in the release notes, and ship only
+reviewed fixes. Never commit conflict markers or unverified conflict
+resolutions.
 
 ## Troubleshooting
 

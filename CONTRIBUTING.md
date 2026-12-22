@@ -174,7 +174,8 @@ same as on Windows.
 Run these before opening a pull request:
 
 ```powershell
-powershell -File scripts/tests/script-checks.ps1   # scripts and patch integrity
+powershell -File scripts/verify-patches.ps1           # patch hygiene + clean apply from HEAD (temp index)
+powershell -File scripts/tests/script-checks.ps1      # scripts and patch integrity
 powershell -File scripts/ui-audit.ps1 -CheckLavaUi # contrast, NTP contracts, built window
 node scripts/accessibility-audit.mjs               # AX, contrast, focus, reflow, preferences
 node scripts/ui-smoke.mjs --lang it                # Lava NTP and setup, IT

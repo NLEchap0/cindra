@@ -25,7 +25,9 @@ scripts fail closed rather than weakening those gates.
 ## Build and package
 
 1. Clean checkout at the release commit; apply the patch series
-   (`scripts/apply-patches.ps1`); verify with
+   (`scripts/apply-patches.ps1`). Verify the series with
+   `powershell -File scripts/verify-patches.ps1` (hygiene + clean cumulative
+   apply from upstream HEAD in a temporary index), then run
    `powershell -File scripts/tests/script-checks.ps1` (syntax, patch reverse
    apply, NTP/branding/adblock/version metadata checks, offline updater tests,
    installer metadata).
