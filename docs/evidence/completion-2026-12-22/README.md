@@ -19,6 +19,8 @@ ThinLTO + PGO phase 2) with patches 0001–0024 applied. Machine: Ryzen 5 7430U,
 | `node scripts/adblock-smoke.mjs` | **10 pass / 0 fail** | `adblock-smoke.json` |
 | Offline updater tests (inside script-checks) | **47 pass / 0 fail** | `scripts/tests/updater-tests.ps1` |
 | `scripts/tests/installer-tests.ps1 -AllowSystemChange` | **8 pass / 0 fail** | `installer-tests.txt` |
+| `scripts/tests/release-gates-tests.ps1` | **6 pass / 0 fail** (signing/feed/updater fail closed) | added in 0.2 hardening |
+| `node scripts/privacy-audit.mjs` | **8 hosts, 0 unexpected** | `privacy-audit.json` |
 | `scripts/verify-installer.ps1 -Config PgoUse` | **4 pass / 0 fail** (metadata/hash); signature status `NotSigned` | `installer-report.json` |
 | `scripts/collect-licenses.ps1` | 6 licence/notice files assembled | `THIRD_PARTY_NOTICES.md`, `dist/licenses/` |
 | `scripts/release-metadata.ps1` | generated | `release-metadata.json` |
@@ -46,6 +48,14 @@ What the new checks proved on this build:
   selector; automated live import was not run because this machine has a real
   Chrome profile with personal data. Manual PM-1..PM-9 pass on a disposable
   profile remains a release gate (`docs/extension-compat-checklist.md`).
+- **Privacy/network audit:** `node scripts/privacy-audit.mjs` captured a
+  fresh-profile NetLog and found 8 hosts, all expected: Chrome Web Store
+  (`chromewebstore.googleapis.com`), extension/component update
+  (`clients2.google.com`, `clients2.googleusercontent.com`,
+  `edgedl.me.gvt1.com`, `update.googleapis.com`), default Google static assets
+  (`fonts.gstatic.com`, `www.gstatic.com`), and Chromium's Secure DNS
+  auto-upgrade probe (`chrome.cloudflare-dns.com`). No telemetry/UKM/crash
+  upload hosts were contacted. See `privacy-audit.json`.
 
 ## Smoothness (32 tabs, 15 s settle, Cindra vs Chrome for Testing 162)
 

@@ -157,6 +157,7 @@ node scripts/ui-smoke.mjs --lang en                # Lava NTP and setup, EN
 node scripts/compat-smoke.mjs                      # extensions/MV3/DNR/SW/storage/DevTools
 node scripts/session-smoke.mjs                     # background trim keeps sessions
 node scripts/adblock-smoke.mjs                     # opt-in bundled ad blocker + Settings toggle
+node scripts/privacy-audit.mjs                     # NetLog host audit (no unexpected endpoints)
 node scripts/smoothness-smoke.mjs --tabs 32        # tab-switch latency and scroll frames
 powershell -File scripts/measure-baseline.ps1 -Urls <urls...> -Runs 3
 node scripts/startup-metrics.mjs --urls <urls...>

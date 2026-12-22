@@ -155,6 +155,10 @@ if ((Test-Path $nodeExe) -and (Test-Path $tscJs)) {
 "== 11. updater library offline tests =="
 $r = Invoke-PsFile (Join-Path $root 'scripts\tests\updater-tests.ps1')
 Check 'updater-tests pass' ($r.Exit -eq 0 -and $r.Output -match '== summary: \d+ pass, 0 fail ==') ($r.Output -split "`n" | Select-Object -Last 1).Trim()
+$r = Invoke-PsFile (Join-Path $root 'scripts\tests\release-gates-tests.ps1')
+Check 'release-gates-tests pass' ($r.Exit -eq 0 -and $r.Output -match '== summary: \d+ pass, 0 fail ==') ($r.Output -split "`n" | Select-Object -Last 1).Trim()
+$nodeCheck = & node --check (Join-Path $root 'scripts\privacy-audit.mjs') 2>&1
+Check 'privacy-audit.mjs syntax' ($LASTEXITCODE -eq 0)
 
 "== 12. installer metadata (read-only) =="
 $installer = Join-Path $root 'chromium\src\out\PgoUse\mini_installer.exe'
