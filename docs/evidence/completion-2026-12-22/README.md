@@ -128,6 +128,11 @@ Reports: `startup-cindra-cold.json`, `startup-cindra-warm.json`,
 - `release-metadata.json` records version `0.1.0`, Chromium base
   `162.0.8223.0`, tag `v0.1.0+chromium.162.0.8223.0`, git commit and artifact
   hashes.
+- `cindra-0.1.0-sbom.cdx.json` (+ `.sha256`) is a CycloneDX 1.5 SBOM generated
+  by `scripts/sbom.ps1`: Cindra app, Chromium, bundled Cindra Ad Block 1.0.0,
+  Instrument Sans and JetBrains Mono, licence IDs, artifact SHA-256 hashes and
+  dependency graph. It validates against the official CycloneDX 1.5 schema and
+  is covered by `script-checks.ps1` (55/55).
 
 ## Release blockers (fail-closed)
 

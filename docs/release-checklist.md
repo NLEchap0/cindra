@@ -21,6 +21,12 @@ scripts fail closed rather than weakening those gates.
   `powershell -File scripts/release-metadata.ps1` →
   `dist/release-metadata.json` (version, Chromium base, git commit, artifact
   SHA-256 hashes). Commit the repo-side version files, not `dist/`.
+- Generate the release SBOM from the built artifacts:
+  `powershell -File scripts/sbom.ps1` →
+  `dist/cindra-<version>-sbom.cdx.json` (CycloneDX 1.5: Cindra app, Chromium
+  base, bundled ad blocker, bundled fonts, licence IDs, artifact hashes and
+  dependency graph; deterministically serialised and checked by
+  `script-checks.ps1`). Publish it with a `.sha256` alongside the installer.
 
 ## Build and package
 
@@ -92,9 +98,10 @@ Blocked on the Authenticode certificate; **never bypass**.
   `powershell -File scripts/updater/install-updater.ps1 -PublisherThumbprint
   <64-hex SHA-256 cert hash>` (scheduled task at logon + daily, HKCU Run
   fallback; `-Uninstall` removes the task/Run entry and keeps logs).
-- Attach `mini_installer.exe`, its SHA-256, `release-metadata.json`, licences
-  and release notes to the GitHub release; attach `update.json` only after the
-  signed installer is uploaded and verified. Record the release under
+- Attach `mini_installer.exe`, its SHA-256, `release-metadata.json`,
+  `cindra-<version>-sbom.cdx.json` (+ `.sha256`), licences and release notes to
+  the GitHub release; attach `update.json` only after the signed installer is
+  uploaded and verified. Record the release under
   `docs/evidence/<build-id>/`.
 
 ## Tests on the release candidate
