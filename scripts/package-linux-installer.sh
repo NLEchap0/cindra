@@ -77,15 +77,39 @@ copy_runtime() {
   if [[ -f "${BUILD_DIR}/chrome-sandbox" ]]; then
     cp -a "${BUILD_DIR}/chrome-sandbox" "${dest}/chrome_sandbox"
   fi
+  # On Linux chrome::DIR_EXTERNAL_EXTENSIONS is <module dir>/extensions, so
+  # the bundled ad-block CRX must live next to the binary in every package
+  # layout (deb, portable tar.gz and installed portable tree).
+  if [[ -f "${ROOT}/src/overrides/adblock/cindra_adblock.crx" ]]; then
+    install -d "${dest}/extensions"
+    cp -a "${ROOT}/src/overrides/adblock/cindra_adblock.crx" \
+      "${dest}/extensions/cindra_adblock.crx"
+  fi
 }
 
-write_launcher() {
-  local path="$1" prefix="$2"
-  cat > "${path}" <<EOF
+write_deb_launcher() {
+  local path="$1"
+  cat > "${path}" <<'EOF'
 #!/bin/sh
 # Cindra launcher
-export CHROME_WRAPPER="\${CHROME_WRAPPER:-/usr/bin/cindra}"
-exec "${prefix}/chrome" "\$@"
+export CHROME_WRAPPER="${CHROME_WRAPPER:-/usr/bin/cindra}"
+exec "/usr/lib/cindra/chrome" "$@"
+EOF
+  chmod 755 "${path}"
+}
+
+write_portable_launcher() {
+  local path="$1"
+  cat > "${path}" <<'EOF'
+#!/bin/sh
+# Cindra portable launcher: works from the extracted tree and after install.sh
+HERE="$(cd "$(dirname "$0")" && pwd)"
+LIB="$HERE/../lib"
+if [ -x "$HERE/../lib/cindra/chrome" ]; then
+  LIB="$HERE/../lib/cindra"
+fi
+export CHROME_WRAPPER="${CHROME_WRAPPER:-$HERE/cindra}"
+exec "$LIB/chrome" "$@"
 EOF
   chmod 755 "${path}"
 }
@@ -147,9 +171,8 @@ fi
 # it on install as well.
 install -d "${DEB_ROOT}/usr/bin" "${DEB_ROOT}/usr/share/applications" \
   "${DEB_ROOT}/usr/share/icons/hicolor" "${DEB_ROOT}/usr/share/doc/cindra" \
-  "${DEB_ROOT}/usr/share/cindra/extensions" "${DEB_ROOT}/usr/lib/cindra/extensions" \
   "${DEB_ROOT}/DEBIAN"
-write_launcher "${DEB_ROOT}/usr/bin/cindra" "/usr/lib/cindra"
+write_deb_launcher "${DEB_ROOT}/usr/bin/cindra"
 write_desktop "${DEB_ROOT}/usr/share/applications/cindra.desktop" "/usr/bin/cindra %U" "cindra"
 for spec in 16:16x16 24:24x24 32:32x32 48:48x48 64:64x64 128:128x128 256:256x256; do
   size="${spec%%:*}"; dir="${spec#*:}"
@@ -160,11 +183,6 @@ for spec in 16:16x16 24:24x24 32:32x32 48:48x48 64:64x64 128:128x128 256:256x256
   fi
 done
 write_copyright "${DEB_ROOT}/usr/share/doc/cindra"
-# Bundle the opt-in ad-block CRX for future external loader parity.
-if [[ -f "${ROOT}/src/overrides/adblock/cindra_adblock.crx" ]]; then
-  cp -a "${ROOT}/src/overrides/adblock/cindra_adblock.crx" \
-    "${DEB_ROOT}/usr/lib/cindra/extensions/cindra_adblock.crx"
-fi
 
 cat > "${DEB_ROOT}/DEBIAN/control" <<EOF
 Package: cindra
@@ -174,7 +192,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: Cindra Authors <NLEchap0@users.noreply.github.com>
 Installed-Size: $(du -sk "${DEB_ROOT}" | cut -f1)
-Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libnspr4, libgbm1, libdrm2, libasound2 | libasound2t64, libxkbcommon0, libxcomposite1, libxdamage1, libxfixes3, libxrandr2, libx11-6, libxcb1, libxext6, libpango-1.0-0, libcairo2, libexpat1, libdbus-1-3, libudev1, libegl1, libgles2, libvulkan1, libva2
+Depends: libgtk-3-0 | libgtk-3-0t64, libatk1.0-0t64 | libatk1.0-0, libatk-bridge2.0-0t64 | libatk-bridge2.0-0, libcups2t64 | libcups2, libnss3, libnspr4, libgbm1, libdrm2, libasound2 | libasound2t64, libxkbcommon0, libxcomposite1, libxdamage1, libxfixes3, libxrandr2, libx11-6, libxcb1, libxext6, libxshmfence1, libpango-1.0-0, libcairo2, libcairo-gobject2, libexpat1, libdbus-1-3, libudev1, libegl1, libgles2, libvulkan1, libva2
 Suggests: fonts-noto-color-emoji
 Description: Cindra - a calm, privacy-respecting Chromium-based web browser
  Cindra is a Windows/Linux desktop browser built on Chromium 162. It removes
@@ -223,8 +241,8 @@ if [[ -f "${TAR_DIR}/lib/chrome_sandbox" ]]; then
 fi
 install -d "${TAR_DIR}/bin" "${TAR_DIR}/share/applications" \
   "${TAR_DIR}/share/icons/hicolor/128x128/apps" "${TAR_DIR}/share/doc/cindra"
-write_launcher "${TAR_DIR}/bin/cindra" "../lib"
-write_desktop "${TAR_DIR}/share/applications/cindra.desktop" "cindra %U" "${TAR_DIR}/share/icons/hicolor/128x128/apps/cindra.png"
+write_portable_launcher "${TAR_DIR}/bin/cindra"
+write_desktop "${TAR_DIR}/share/applications/cindra.desktop" "cindra %U" "cindra"
 if [[ -f "${ROOT}/branding/png/cindra-128.png" ]]; then
   cp -a "${ROOT}/branding/png/cindra-128.png" "${TAR_DIR}/share/icons/hicolor/128x128/apps/cindra.png"
 fi
@@ -239,7 +257,7 @@ install -d "$PREFIX/lib" "$PREFIX/bin" "$PREFIX/share/applications" \
   "$PREFIX/share/icons/hicolor/128x128/apps" "$PREFIX/share/doc/cindra"
 rm -rf "$PREFIX/lib/cindra"
 cp -a "$HERE/lib" "$PREFIX/lib/cindra"
-sed "s#../lib#$PREFIX/lib/cindra#" "$HERE/bin/cindra" > "$PREFIX/bin/cindra"
+cp "$HERE/bin/cindra" "$PREFIX/bin/cindra"
 chmod 755 "$PREFIX/bin/cindra"
 if [ -f "$PREFIX/lib/cindra/chrome_sandbox" ]; then
   chmod 4755 "$PREFIX/lib/cindra/chrome_sandbox" || true
