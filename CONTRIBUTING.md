@@ -144,6 +144,31 @@ scripts/export-patch.ps1 -Files <paths relative to chromium/src> -Name <name> -N
 See [`docs/patches.md`](docs/patches.md) for applying, rebasing and
 troubleshooting patches.
 
+## Linux build (preview)
+
+Cindra's build scripts are PowerShell-oriented on Windows; on Linux x64 use
+the Bash wrapper after syncing the Chromium checkout and applying the patch
+series (`apply-patches.ps1` under PowerShell 7, or `git apply` each patch in
+`src/patches/` in order):
+
+```bash
+scripts/build-linux.sh --jobs 10
+```
+
+The script copies `src/args/linux-release.gn` into `out/LinuxRelease`, runs
+`gn gen` and `ninja chrome`, then calls `scripts/package-linux-installer.sh`
+to produce in `dist/linux/`:
+
+- `cindra_<version>+chromium.<base>_amd64.deb` (Debian/Ubuntu installer);
+- `cindra-<version>-linux-x64.tar.gz` (portable tree with `install.sh`);
+- `cindra-<version>-linux-x64.sha256`.
+
+Linux requires Chromium's Linux clang/rust/sysroot dependencies, `gn`,
+`ninja`, Node and the system libraries installed by
+`build/install-build-deps.sh`. The prebuilt `cindra_adblock.crx` is installed
+under `/usr/lib/cindra/extensions/` and the Settings ad-block toggle works the
+same as on Windows.
+
 ## Tests and checks
 
 Run these before opening a pull request:
