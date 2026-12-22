@@ -55,3 +55,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/release-gates-tests.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: SBOM dry-run
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sbom.ps1 -OutFile "$env:TEMP\cindra-sbom.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
