@@ -1,0 +1,6 @@
+﻿{
+    "timestampUtc":  "2026-12-22T01:46:57.6848028Z",
+    "exe":  "chromium/src/out/PgoUse/chrome.exe",
+    "result":  "{\"eme\":\"unavailable\",\"widevineConfig\":null}",
+    "note":  "Widevine CDM is enabled in build args (enable_widevine=true) but the CDM component is not bundled in a fresh profile; EME becomes available after the WidevineCdm component is downloaded by component updater. Real DRM playback requires a licensed external test service."
+}

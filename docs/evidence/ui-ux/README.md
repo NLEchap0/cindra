@@ -87,3 +87,11 @@ capture.
 - `Importa preferiti` links to `chrome://settings/importData`, which in
   unbranded Chromium 162 supports bookmarks HTML / Firefox / IE / Edge but not
   a full Chrome profile import.
+
+## Completion build (2026-12-22)
+
+The final 0.1.0 build adds native Lava polish (38px tab strip, 44px toolbar,
+30px bookmark bar, 12px radii, 13px medium tab titles, rounded caption glyphs),
+opt-in ad-blocker and Chrome importer. Full test/benchmark evidence for that
+build is in [`../completion-2026-12-22/`](../completion-2026-12-22/README.md).
+The updated first-run window screenshot is `after/build-window.png`.

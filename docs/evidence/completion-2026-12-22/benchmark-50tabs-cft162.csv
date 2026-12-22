@@ -1,0 +1,4 @@
+﻿"Browser","Run","StartupMs","PrivateMB","PrivateWSMB","WorkingSetMB","Processes","Renderers","Breakdown"
+"cft162-50","1","856","1038","585","2253","57","52","browser=86MBx1; crashpad-handler=3MBx1; gpu-process=62MBx1; renderer=859MBx52; utility=27MBx2"
+"cft162-50","2","789","2694","2179","5649","58","52","browser=108MBx1; crashpad-handler=5MBx2; gpu-process=103MBx1; renderer=2434MBx52; utility=45MBx2"
+"cft162-50","3","792","2790","2281","5688","58","52","browser=115MBx1; crashpad-handler=5MBx2; gpu-process=94MBx1; renderer=2537MBx52; utility=39MBx2"
