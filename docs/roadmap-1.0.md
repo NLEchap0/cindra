@@ -17,8 +17,9 @@ Cindra 1.0 is a calm, private, accessible Chromium downstream for desktop:
 - **Not required for 1.0:** macOS, Windows ARM64, cloud sync, accounts,
   telemetry, AI features. These remain explicitly out of scope.
 - **Feature freeze for 1.0:** Lava UI/accessibility, session-preserving memory
-  policy, opt-in local ad blocker, Chrome importer, privacy defaults, Italian/
-  English Cindra strings. New large features land only after 1.0.
+  policy, opt-in local ad blocker, usable Chrome profile importer, automatic
+  update/release checker with data-preserving updates, privacy defaults,
+  Italian/English Cindra strings. New large features land only after 1.0.
 
 ## Milestones
 
@@ -37,6 +38,20 @@ Cindra 1.0 is a calm, private, accessible Chromium downstream for desktop:
 - Publish a signed update feed (`release-feed.ps1` with pinned SHA-256
   publisher thumbprint). Test a real two-version update, rollback and
   downgrade refusal on a clean VM.
+- **Automatic update check + user-visible update flow:** periodic background
+  check of the signed release feed plus a manual “Check for updates” action in
+  Settings/About; checks compare Cindra and Chromium versions, honor channels,
+  never downgrade, and surface “up to date / update available / error” in
+  Italian and English. Wire the verified installer flow (download, size/SHA-256
+  + pinned-publisher Authenticode check, install, health check, rollback) to
+  the same signed-feed gate and document what is automatic vs user-confirmed.
+- **Data-preserving updates:** updates must upgrade in place over the existing
+  user profile without deleting or resetting `User Data` (bookmarks, history,
+  passwords, cookies, sessions, settings, extensions and extension storage,
+  downloads metadata). Prove continuity with an automated pre/post-update
+  data-continuity test and a two-version clean-VM test; rollback must keep the
+  profile intact; Linux `.deb` upgrades and portable reinstalls must keep
+  `~/.config/cindra` and `~/.cache/cindra`.
 - Add signed ruleset/extension update path only if needed; keep the bundled
   ad blocker updated with Cindra releases.
 - Add CI for patch/static checks, smoke tests and packaging on self-hosted
@@ -49,8 +64,17 @@ Cindra 1.0 is a calm, private, accessible Chromium downstream for desktop:
 - Native Views typography (bundle Instrument Sans/JetBrains Mono TTF/OTF with
   DirectWrite loading and metric retuning, or explicitly freeze system font),
   complete Lava icon set, menu/dialog/tab-group consistency.
-- Importer: Linux Chrome profile support (or documented limitation), startup
-  pages if feasible, clear UI messaging for v20 app-bound passwords.
+- **Chrome profile importer made actually usable:** verify and harden profile
+  discovery (Local State `info_cache` + fallback scan, multi-profile display
+  names), expose a clear profile picker and import entry point in first-run and
+  Settings, make bookmarks, history, passwords (v10), search engines and
+  homepage import reliably from copied databases (including WAL sidecars and
+  a running Chrome), add progress/result feedback and explicit skipped-item
+  messaging (v20 app-bound passwords, unsupported entries), translate all UI
+  strings IT/EN, cover Linux Chrome profile import or document the limitation
+  clearly, and execute PM-1..PM-9 on a disposable Chrome profile without
+  modifying Chrome's original files. Add automated fixture/integration tests
+  for importer parsing and discovery where feasible.
 - Ad blocker: reviewed and larger self-authored list; signed rule updates;
   test corpus of common sites; no third-party list without licence review.
 - Linux memory policy evaluation with measured results; do not copy Windows
@@ -77,6 +101,16 @@ Cindra 1.0 is a calm, private, accessible Chromium downstream for desktop:
   version, update to the new signed version, verify version/profile/extensions,
   and reject bad hash, wrong signer, unsigned installer, HTTP feed and
   downgrade. Rollback path verified.
+- Automatic update checker is active by default (with manual “Check for
+  updates”), uses only the signed feed/HTTPS allowlist and reports status in
+  IT/EN. A real two-version update preserves all profile data and sessions
+  (data-continuity test green); rollback preserves the profile; Linux package
+  upgrades preserve `~/.config/cindra` and `~/.cache/cindra`.
+- Chrome importer: PM-1..PM-9 pass on a disposable Windows Chrome profile
+  (multi-profile discovery, bookmarks, history, classic passwords, search
+  engines, homepage, running-Chrome WAL copy, v20 skip messaging, no writes to
+  Chrome's profile); Linux import either passes equivalent checks or is
+  documented as a clear limitation.
 - Linux packages build from the tagged source and pass install/uninstall/
   launch/extension/ad-block smoke on a clean Ubuntu LTS environment; package
   checksums published.

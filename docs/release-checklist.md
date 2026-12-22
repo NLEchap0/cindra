@@ -121,14 +121,17 @@ Blocked on the Authenticode certificate; **never bypass**.
    --report docs/evidence/<build-id>/compat-smoke.json` and
    `node scripts/smoothness-smoke.mjs --exe <release chrome.exe> --tabs 32
    --report docs/evidence/<build-id>/smoothness.json`.
-5. Chrome profile importer manual/automated pass against
-   `docs/extension-compat-checklist.md` PM-1..PM-9 using a disposable Chrome
-   test profile (never the personal profile): discovery lists Google Chrome
-   profiles, bookmarks/history/password v10/search engines/homepage import
-   without touching Chrome files; v20 app-bound passwords are skipped with a
-   count; startup pages are not imported (documented limitation); Chrome file
-   hashes are unchanged before/after and importing while Chrome runs does not
-   corrupt either profile.
+5. Chrome profile importer usable end-to-end against
+   `docs/extension-compat-checklist.md` PM-1..PM-9 using disposable Chrome
+   profiles (never the personal profile): the profile picker lists multiple
+   Chrome profiles with readable names; import is reachable from first-run and
+   Settings; bookmarks, history, classic password v10, search engines and
+   homepage import reliably (including a running Chrome with WAL sidecars);
+   progress/result feedback and skipped-item counts are shown; v20 app-bound
+   passwords are skipped with a clear count/message; startup pages are
+   documented as not imported unless implemented; Chrome file hashes are
+   unchanged before/after and neither profile is corrupted. Linux import is
+   either verified equivalently or documented as a clear limitation.
 6. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
    sections 1–4 with evidence under `docs/evidence/<build-id>/`.
 7. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and
@@ -140,12 +143,19 @@ Blocked on the Authenticode certificate; **never bypass**.
 9. Clean-machine install, run, default-browser prompt, uninstall leaving user
    data intact (not yet automated: no VM tooling installed on the current
    machine; run before publishing).
-10. Update-cycle test: install previous signed version, publish new signed
-    version + update feed, verify automatic update, version, extensions and
-    profile survive; negative tests (bad signature, wrong thumbprint, corrupt
-    payload, hash mismatch, downgrade, HTTP URL) are rejected. Offline
-    negative tests run in `scripts/tests/updater-tests.ps1`; positive
-    signed-update validation needs the certificate and two releases.
+10. Update-cycle and continuity test: install previous signed version, publish
+    new signed version + update feed, verify the automatic check reports
+    availability and the manual “Check for updates” action matches; install the
+    update and verify version, extensions and **all profile data survive**
+    (bookmarks, history, passwords, cookies/logins, open sessions, settings,
+    extension storage, download records). Run the pre/post data-continuity
+    check, then repeat after rollback. Negative tests (bad signature, wrong
+    thumbprint, corrupt payload, hash mismatch, downgrade, HTTP URL) are
+    rejected. Offline negative tests run in
+    `scripts/tests/updater-tests.ps1`; positive signed-update validation needs
+    the certificate and two releases. On Linux, upgrade the `.deb` over the
+    previous version and reinstall the portable tree, verifying
+    `~/.config/cindra` and `~/.cache/cindra` are preserved.
 
 ## Publish
 
