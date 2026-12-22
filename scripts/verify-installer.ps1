@@ -5,6 +5,7 @@ param(
     [string]$InstallerPath,
     [string]$Config = 'PgoUse',
     [string]$ExpectedVersion,
+    [string]$PublisherThumbprint,
     [string]$OutFile,
     [switch]$RequireSigned
 )
@@ -41,9 +42,21 @@ if ($ExpectedVersion) {
 }
 $sig = Get-AuthenticodeSignature -LiteralPath $InstallerPath
 $isSigned = ($sig.Status -eq 'Valid')
-if ($RequireSigned) {
+$signerSha256 = ''
+if ($sig.SignerCertificate) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $signerSha256 = (($sha.ComputeHash($sig.SignerCertificate.RawData) | ForEach-Object { $_.ToString('X2') }) -join '')
+    } finally { $sha.Dispose() }
+}
+if ($RequireSigned -or $PublisherThumbprint) {
     Check 'installer Authenticode signature' $isSigned ("status=$($sig.Status)")
     if (-not $isSigned) { Check 'release signing requirement' $false 'unsigned installer refused for release' }
+    if ($PublisherThumbprint) {
+        if ($PublisherThumbprint -notmatch '^[0-9a-fA-F]{64}$') { throw 'PublisherThumbprint must be a 64-hex SHA-256 certificate hash.' }
+        $expectedThumb = $PublisherThumbprint.ToUpperInvariant()
+        Check 'installer publisher thumbprint matches pin' ($isSigned -and $signerSha256 -eq $expectedThumb) ("signer=$signerSha256 expected=$expectedThumb")
+    }
 } elseif ($isSigned) {
     Check 'installer Authenticode signature' $true ("status=$($sig.Status)")
 } else {
@@ -73,7 +86,12 @@ $report = [pscustomobject]@{
         fileVersion = $vi.FileVersion
         legalCopyright = $vi.LegalCopyright
     }
-    signature = [pscustomobject]@{ status = [string]$sig.Status; signerSubject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '' } }
+    signature = [pscustomobject]@{
+        status = [string]$sig.Status
+        signerSubject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '' }
+        signerSha256 = $signerSha256
+        expectedPublisherThumbprint = if ($PublisherThumbprint) { $PublisherThumbprint.ToUpperInvariant() } else { '' }
+    }
     hashes = $hashes
     checks = $checks
 }
