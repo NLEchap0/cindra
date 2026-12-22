@@ -44,9 +44,10 @@ scripts fail closed rather than weakening those gates.
    `powershell -File scripts/verify-installer.ps1 -Config PgoUse -OutFile
    dist/installer-report.json` (product name, description, company, Chromium
    version, hashes of `mini_installer.exe`/`setup.exe`/`chrome.exe`/
-   `chrome.dll`; add `-RequireSigned` for the release gate). There is no
-   `CHROME_VERSION` metadata file; metadata comes from the PE version resource
-   and `release-metadata.json`.
+   `chrome.dll`; add `-RequireSigned` for the release gate, and
+   `-PublisherThumbprint <64-hex SHA-256 cert hash>` to verify the pinned
+   signer). There is no `CHROME_VERSION` metadata file; metadata comes from the
+   PE version resource and `release-metadata.json`.
 5. Collect licences and notices:
    `powershell -File scripts/collect-licenses.ps1` → `dist/licenses/` and
    `THIRD_PARTY_NOTICES.md` (root + Chromium LICENSE, Instrument Sans and
@@ -76,7 +77,8 @@ Blocked on the Authenticode certificate; **never bypass**.
   3. `powershell -File scripts/sign-release.ps1 -Stage Installer
      -CertificateThumbprint <same cert>` signs `mini_installer.exe`.
 - Verify with `signtool verify /pa /all` and with
-  `verify-installer.ps1 -RequireSigned`.
+  `verify-installer.ps1 -RequireSigned -PublisherThumbprint <64-hex SHA-256
+  cert hash>`.
 - Build the update feed only for a signed installer and only with the pinned
   publisher thumbprint:
   `powershell -File scripts/release-feed.ps1 -Version 0.1.0 -InstallerPath
