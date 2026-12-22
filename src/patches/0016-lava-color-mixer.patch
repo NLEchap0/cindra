@@ -34,10 +34,10 @@ index 721cb586c2..4898b8ef8e 100644
      key.custom_theme->AddColorMixers(provider, key);
 diff --git a/chrome/browser/ui/color/cindra_color_mixer.cc b/chrome/browser/ui/color/cindra_color_mixer.cc
 new file mode 100644
-index 0000000000..6701715cf2
+index 0000000000..138ef90092
 --- /dev/null
 +++ b/chrome/browser/ui/color/cindra_color_mixer.cc
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,377 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -220,6 +220,17 @@ index 0000000000..6701715cf2
 +  mixer[ui::kColorFrameCaptionForegroundInactive] = {kMuted};
 +  mixer[kColorFrameCaptionActive] = {kGround};
 +  mixer[kColorFrameCaptionInactive] = {kGround};
++  // Lava caption controls: warm hairlines, ink glyphs and a danger close
++  // button instead of the system accent/pure white/black defaults.
++  mixer[kColorAccentBorderActive] = {kLine};
++  mixer[kColorAccentBorderInactive] = {kLine};
++  mixer[kColorCaptionForegroundActive] = {kInk};
++  mixer[kColorCaptionForegroundInactive] = {kMuted};
++  mixer[kColorCaptionButtonForegroundActive] = {kInk};
++  mixer[kColorCaptionButtonForegroundInactive] = {kMuted};
++  mixer[kColorCaptionButtonOnToolbar] = {kInk};
++  mixer[kColorCaptionCloseButtonBackgroundHovered] = {kDanger};
++  mixer[kColorCaptionCloseButtonForegroundHovered] = {kGround};
 +
 +  // Toolbar.
 +  mixer[kColorToolbar] = {kPanel};

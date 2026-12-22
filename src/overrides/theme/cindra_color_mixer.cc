@@ -180,6 +180,17 @@ void AddCindraColorMixer(ui::ColorProvider* provider,
   mixer[ui::kColorFrameCaptionForegroundInactive] = {kMuted};
   mixer[kColorFrameCaptionActive] = {kGround};
   mixer[kColorFrameCaptionInactive] = {kGround};
+  // Lava caption controls: warm hairlines, ink glyphs and a danger close
+  // button instead of the system accent/pure white/black defaults.
+  mixer[kColorAccentBorderActive] = {kLine};
+  mixer[kColorAccentBorderInactive] = {kLine};
+  mixer[kColorCaptionForegroundActive] = {kInk};
+  mixer[kColorCaptionForegroundInactive] = {kMuted};
+  mixer[kColorCaptionButtonForegroundActive] = {kInk};
+  mixer[kColorCaptionButtonForegroundInactive] = {kMuted};
+  mixer[kColorCaptionButtonOnToolbar] = {kInk};
+  mixer[kColorCaptionCloseButtonBackgroundHovered] = {kDanger};
+  mixer[kColorCaptionCloseButtonForegroundHovered] = {kGround};
 
   // Toolbar.
   mixer[kColorToolbar] = {kPanel};

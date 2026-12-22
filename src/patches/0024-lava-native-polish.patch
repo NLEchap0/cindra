@@ -1,0 +1,227 @@
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 01c89d9f34..212b325aa8 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -29,7 +29,8 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kBookmarkBarHeight: {
+       // The fixed margin ensures the bookmark buttons appear centered relative
+       // to the white space above and below.
+-      const int bookmark_bar_attached_vertical_margin = 6;
++      // Cindra: 28px bookmark buttons + 2px margin = 30px bar (Lava spec).
++const int bookmark_bar_attached_vertical_margin = 2;
+       return GetLayoutConstant(LayoutConstant::kBookmarkBarButtonHeight) +
+              bookmark_bar_attached_vertical_margin;
+     }
+@@ -119,7 +120,8 @@ int GetLayoutConstant(LayoutConstant constant) {
+       return GetLayoutConstant(LayoutConstant::kTabHeight) +
+              GetLayoutConstant(LayoutConstant::kTabStripPadding);
+     case LayoutConstant::kTabStripPadding:
+-      return 6;
++      // Cindra: Lava tab strip is 38px (35px tab + 3px padding on desktop).
++      return touch_ui ? 6 : 3;
+     case LayoutConstant::kTabSeparatorHeight:
+       return touch_ui ? 24 : 20;
+     case LayoutConstant::kTabPreTitlePadding:
+@@ -160,9 +162,11 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kDownloadIconSize:
+       return 20;
+     case LayoutConstant::kMainBackgroundRegionCornerRadius:
+-    case LayoutConstant::kToolbarCornerRadius:
+     case LayoutConstant::kVerticalTabCornerRadius:
+       return 8;
++    case LayoutConstant::kToolbarCornerRadius:
++      // Cindra: Lava 0.75rem corner radius.
++      return 12;
+     case LayoutConstant::kVerticalTabHeight:
+       return 30;
+     case LayoutConstant::kVerticalTabPinnedHeight:
+@@ -250,7 +254,8 @@ gfx::Insets GetLayoutInsets(LayoutInset inset) {
+       }
+ 
+     case TOOLBAR_INTERIOR_MARGIN:
+-      return touch_ui ? gfx::Insets::VH(4, 0) : gfx::Insets::VH(6, 6);
++      // Cindra: 34px controls + 2x5px vertical margin = 44px Lava toolbar.
++      return touch_ui ? gfx::Insets::VH(4, 0) : gfx::Insets::VH(5, 6);
+ 
+     case WEBUI_TAB_STRIP_TOOLBAR_INTERIOR_MARGIN:
+       return gfx::Insets::VH(4, 0);
+diff --git a/chrome/browser/ui/tabs/tab_style.cc b/chrome/browser/ui/tabs/tab_style.cc
+index 52d26ae7db..70e53e8179 100644
+--- a/chrome/browser/ui/tabs/tab_style.cc
++++ b/chrome/browser/ui/tabs/tab_style.cc
+@@ -95,7 +95,8 @@ int TabStyle::GetMinimumInactiveWidth() const {
+ }
+ 
+ int TabStyle::GetTopCornerRadius() const {
+-  return 10;
++  // Cindra: Lava tab corner radius (0.75rem).
++  return 12;
+ }
+ 
+ int TabStyle::GetBottomCornerRadius() const {
+diff --git a/chrome/browser/ui/views/chrome_layout_provider.cc b/chrome/browser/ui/views/chrome_layout_provider.cc
+index ebbc2e9127..615f2eade4 100644
+--- a/chrome/browser/ui/views/chrome_layout_provider.cc
++++ b/chrome/browser/ui/views/chrome_layout_provider.cc
+@@ -345,7 +345,7 @@ views::ShapeSysTokens GetShapeSysToken(views::ShapeContextToken id) {
+            views::ShapeSysTokens::kMediumSmall},
+           {kActionAppMenuBlockEntryCornerRadius,
+            views::ShapeSysTokens::kMediumSmall},
+-          {kOmniboxExpandedRadius, views::ShapeSysTokens::kMedium},
++          {kOmniboxExpandedRadius, views::ShapeSysTokens::kMediumSmall},
+       });
+   const auto it = shape_token_map.find(id);
+   return it == shape_token_map.end() ? views::ShapeSysTokens::kDefault
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
+index 3cf73b90e0..0f2f20463d 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
+@@ -267,10 +267,12 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
+   // pixels at the end of the top and bottom edges trigger diagonal resizing.
+   constexpr int kResizeCornerWidth = 16;
+ 
++  // Cindra: keep the top resize target at least 6px even though the tab strip
++  // padding is reduced to 3px for the 38px Lava tab strip.
+   const int top_border_thickness =
+       (GetBrowserView()->GetIsWebAppType() || IsFrameCondensed())
+           ? FrameTopBorderThickness(false)
+-          : GetLayoutConstant(LayoutConstant::kTabStripPadding);
++          : 6;
+ 
+   const int window_component = GetHTComponentForFrame(
+       point, gfx::Insets::TLBR(top_border_thickness, 0, 0, 0),
+diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
+index 96aaf9c332..91917b0704 100644
+--- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
+@@ -819,8 +819,7 @@ HorizontalTabStripRegionViewNew::HorizontalTabStripRegionViewNew(
+   if (browser && ShouldShowNewTabButton(browser)) {
+     auto new_tab_button = std::make_unique<shared::NewTabButton>(
+         browser, TabStripControlButton::kButtonSize.width(),
+-        TabStripControlButton::kIconSize,
+-        TabStripControlButton::kButtonSize.width() / 2.0f);
++        TabStripControlButton::kIconSize, 12.0f);
+     new_tab_button->SetBackgroundFrameActiveColorId(
+         kColorNewTabButtonBackgroundFrameActive);
+     new_tab_button->SetBackgroundFrameInactiveColorId(
+diff --git a/chrome/browser/ui/views/frame/windows_caption_button.cc b/chrome/browser/ui/views/frame/windows_caption_button.cc
+index a24088e544..cb79368e23 100644
+--- a/chrome/browser/ui/views/frame/windows_caption_button.cc
++++ b/chrome/browser/ui/views/frame/windows_caption_button.cc
+@@ -22,6 +22,7 @@
+ #include "ui/base/ui_base_features.h"
+ #include "ui/gfx/animation/tween.h"
+ #include "ui/gfx/color_utils.h"
++#include "ui/gfx/geometry/insets_f.h"
+ #include "ui/gfx/geometry/rect_conversions.h"
+ #include "ui/gfx/geometry/skia_conversions.h"
+ #include "ui/gfx/scoped_canvas.h"
+@@ -128,10 +129,10 @@ void WindowsCaptionButton::OnPaintBackground(gfx::Canvas* canvas) {
+     hovered_alpha = SK_AlphaOPAQUE;
+     pressed_alpha = 0x98;
+   } else {
+-    // Match the native buttons.
++    // Cindra: subtle Lava hover (rgba(242,233,225,.06)) with a rounded shape.
+     base_color = GetBaseForegroundColor();
+-    hovered_alpha = 0x1A;
+-    pressed_alpha = 0x33;
++    hovered_alpha = 0x0F;
++    pressed_alpha = 0x24;
+ 
+     if (theme_alpha > 0) {
+       // Theme buttons have slightly increased opacity to make them stand out
+@@ -149,7 +150,13 @@ void WindowsCaptionButton::OnPaintBackground(gfx::Canvas* canvas) {
+     alpha = gfx::Tween::IntValueBetween(hover_animation().GetCurrentValue(),
+                                         SK_AlphaTRANSPARENT, hovered_alpha);
+   }
+-  canvas->FillRect(bounds, SkColorSetA(base_color, alpha));
++  // Cindra: rounded hover/pressed pill instead of a full-bleed rectangle.
++  gfx::RectF rounded_bounds(bounds);
++  rounded_bounds.Inset(gfx::InsetsF::TLBR(2, 3, 2, 3));
++  cc::PaintFlags background_flags;
++  background_flags.setStyle(cc::PaintFlags::kFill_Style);
++  background_flags.setColor(SkColorSetA(base_color, alpha));
++  canvas->DrawRoundRect(rounded_bounds, 8, background_flags);
+ }
+ 
+ void WindowsCaptionButton::PaintButtonContents(gfx::Canvas* canvas) {
+@@ -219,10 +226,13 @@ void WindowsCaptionButton::PaintSymbol(gfx::Canvas* canvas) {
+       gfx::Size(symbol_size_pixels, symbol_size_pixels));
+ 
+   cc::PaintFlags flags;
+-  flags.setAntiAlias(false);
++  // Cindra: anti-aliased 1.5px rounded strokes for the Lava caption glyphs.
++  flags.setAntiAlias(true);
+   flags.setColor(symbol_color);
+   flags.setStyle(cc::PaintFlags::kStroke_Style);
+-  const int stroke_width = base::ClampRound(scale);
++  flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
++  flags.setStrokeJoin(cc::PaintFlags::kRound_Join);
++  const int stroke_width = base::ClampRound(1.5f * scale);
+   flags.setStrokeWidth(stroke_width);
+ 
+   switch (button_type_) {
+diff --git a/chrome/browser/ui/views/tabs/tab/tab_title.cc b/chrome/browser/ui/views/tabs/tab/tab_title.cc
+index b0b58ef943..1bc41b00c8 100644
+--- a/chrome/browser/ui/views/tabs/tab/tab_title.cc
++++ b/chrome/browser/ui/views/tabs/tab/tab_title.cc
+@@ -6,12 +6,15 @@
+ 
+ #include "chrome/browser/ui/tab_contents/core_tab_helper.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
++#include "ui/views/style/typography.h"
+ 
+ TabTitle::TabTitle() {
+   SetHorizontalAlignment(gfx::ALIGN_TO_HEAD);
+   SetElideBehavior(gfx::FADE_TAIL);
+   SetHandlesTooltips(false);
+   SetAutoColorReadabilityEnabled(false);
++  // Cindra: Lava tab title is 13px medium.
++  SetTextStyle(views::style::STYLE_BODY_3_MEDIUM);
+   SetText(CoreTabHelper::GetDefaultTitle());
+   SetBackgroundColor(SK_ColorTRANSPARENT);
+   // Title paints on top of an opaque region (the tab background) of a
+diff --git a/chrome/browser/ui/views/tabs/tab_strip_control_button.cc b/chrome/browser/ui/views/tabs/tab_strip_control_button.cc
+index 3eedc591ed..23551ff7f7 100644
+--- a/chrome/browser/ui/views/tabs/tab_strip_control_button.cc
++++ b/chrome/browser/ui/views/tabs/tab_strip_control_button.cc
+@@ -222,7 +222,8 @@ void TabStripControlButton::UpdateIcon() {
+ }
+ 
+ int TabStripControlButton::GetCornerRadius() const {
+-  return TabStripControlButton::kButtonSize.width() / 2;
++  // Cindra: Lava 0.75rem radius for tab strip controls.
++  return 12;
+ }
+ 
+ int TabStripControlButton::GetFlatCornerRadius() const {
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_button.cc b/chrome/browser/ui/views/toolbar/toolbar_button.cc
+index f231f89dc2..81e414779b 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_button.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_button.cc
+@@ -165,8 +165,8 @@ void ToolbarButton::ClearHighlight() {
+ }
+ 
+ int ToolbarButton::GetRoundedCornerRadius() const {
+-  return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+-      views::Emphasis::kMaximum, GetTargetSize());
++  // Cindra: Lava 0.75rem radius for toolbar controls instead of a pill.
++  return 12;
+ }
+ 
+ float ToolbarButton::GetCornerRadiusFor(ToolbarButton::Edge edge) const {
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc b/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+index 248c124163..ad9a725ec7 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+@@ -40,8 +40,8 @@ class ToolbarButtonHighlightPathGenerator
+     gfx::Rect rect(view->size());
+     rect.Inset(GetToolbarInkDropInsets(view));
+ 
+-    const int radii = ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+-        views::Emphasis::kMaximum, rect.size());
++    // Cindra: match the Lava 0.75rem toolbar button radius.
++    const int radii = 12;
+ 
+     return SkPath::RRect(
+         SkRRect::MakeRectXY(gfx::RectToSkRect(rect), radii, radii));

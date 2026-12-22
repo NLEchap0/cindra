@@ -1,7 +1,18 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 637d079de6..c2a938a1ce 100644
+index 637d079de6..6652a42d0a 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -562,8 +562,8 @@ int LocationBarView::GetBorderRadius() const {
+ 
+ // static
+ int LocationBarView::ComputeBorderRadius(gfx::Size size) {
+-  return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+-      views::Emphasis::kMaximum, size);
++  // Cindra: Lava 0.75rem omnibox radius, clamped for tiny sizes.
++  return std::min(12, std::min(size.width(), size.height()) / 2);
+ }
+ 
+ // static
 @@ -1545,7 +1545,14 @@ void LocationBarView::RefreshBackground() {
      background_color_ = gfx::Tween::ColorValueBetween(opacity, normal, hovered);
    }
