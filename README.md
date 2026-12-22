@@ -183,6 +183,7 @@ Contributions, bug reports, accessibility findings, translations and testing are
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for build instructions, repository layout, patch workflow and the test suite.
 - Open an [issue](https://github.com/NLEchap0/cindra/issues) to report a bug or request a feature. Include your Windows version, Cindra/Chromium version, steps to reproduce and expected/actual behaviour.
 - UI and accessibility standards are in [`docs/quality-standards.md`](docs/quality-standards.md); compatibility and release gates are in [`docs/extension-compat-checklist.md`](docs/extension-compat-checklist.md) and [`docs/release-checklist.md`](docs/release-checklist.md).
+- Privacy commitments are in [`PRIVACY.md`](PRIVACY.md); vulnerability reporting is in [`SECURITY.md`](SECURITY.md); the path to 1.0 is in [`docs/roadmap-1.0.md`](docs/roadmap-1.0.md).
 
 ## Credits and license
 

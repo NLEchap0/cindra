@@ -183,6 +183,7 @@ Contributi, segnalazioni di bug, problemi di accessibilità, traduzioni e test s
 - Leggi [`CONTRIBUTING.md`](CONTRIBUTING.md) per istruzioni di build, struttura del repository, flusso delle patch e suite di test.
 - Apri una [issue](https://github.com/NLEchap0/cindra/issues) per segnalare un bug o chiedere una funzione. Includi versione di Windows, versione Cindra/Chromium, passi per riprodurre e comportamento atteso/effettivo.
 - Gli standard UI e di accessibilità sono in [`docs/quality-standards.md`](docs/quality-standards.md); i criteri di compatibilità e rilascio sono in [`docs/extension-compat-checklist.md`](docs/extension-compat-checklist.md) e [`docs/release-checklist.md`](docs/release-checklist.md).
+- Gli impegni privacy sono in [`PRIVACY.md`](PRIVACY.md); le segnalazioni di sicurezza in [`SECURITY.md`](SECURITY.md); il percorso verso la 1.0 in [`docs/roadmap-1.0.md`](docs/roadmap-1.0.md).
 
 ## Crediti e licenza
 
