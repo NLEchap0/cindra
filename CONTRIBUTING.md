@@ -166,8 +166,20 @@ to produce in `dist/linux/`:
 Linux requires Chromium's Linux clang/rust/sysroot dependencies, `gn`,
 `ninja`, Node and the system libraries installed by
 `build/install-build-deps.sh`. The prebuilt `cindra_adblock.crx` is installed
-under `/usr/lib/cindra/extensions/` and the Settings ad-block toggle works the
-same as on Windows.
+next to the binary under `extensions/` (`/usr/lib/cindra/extensions/` in the
+`.deb`, `lib/extensions/` in the portable tree) so the Settings ad-block toggle
+works the same as on Windows. The portable launcher resolves its own directory
+both before and after running `install.sh`.
+
+After packaging, validate the artifacts offline with:
+
+```bash
+scripts/tests/linux-package-checks.sh --out-dir dist/linux
+```
+
+It verifies checksums, `.deb` metadata/dependencies/setuid sandbox/CRX/icons,
+portable archive layout, relocatable desktop entries and that both launchers
+run from another working directory.
 
 ## Tests and checks
 
