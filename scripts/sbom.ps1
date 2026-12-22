@@ -74,14 +74,21 @@ else {
     $GeneratedAt = $parsed.ToUniversalTime().ToString('o')
 }
 
+$gitHead = ''
 $gitCommit = ''
 $gitBranch = ''
 $gitDirty = $null
+$tagCommit = ''
 try {
-    $gitCommit = (& git -C $root rev-parse HEAD 2>$null | Out-String).Trim()
+    $gitHead = (& git -C $root rev-parse HEAD 2>$null | Out-String).Trim()
     $gitBranch = (& git -C $root rev-parse --abbrev-ref HEAD 2>$null | Out-String).Trim()
     $gitDirty = [bool]((& git -C $root status --porcelain 2>$null | Out-String).Trim())
+    $candidate = (& git -C $root rev-list -n 1 "refs/tags/$tag" 2>$null | Out-String).Trim()
+    if ($LASTEXITCODE -eq 0 -and $candidate) { $tagCommit = $candidate }
 } catch { }
+# Prefer the release tag commit for provenance when the tag exists; otherwise
+# use the current HEAD.
+$gitCommit = if ($tagCommit) { $tagCommit } else { $gitHead }
 
 # Built artifacts: SHA-256 + size as SBOM properties, and hashes for the
 # primary installer when present. Optional Linux packages are listed too.
@@ -117,6 +124,7 @@ $appProps = New-Object System.Collections.Generic.List[object]
 $appProps.Add((New-Prop 'cindra:chromiumVersion' $chromiumVersion))
 $appProps.Add((New-Prop 'cindra:tag' $tag))
 if ($gitCommit) { $appProps.Add((New-Prop 'cindra:gitCommit' $gitCommit)) }
+if ($tagCommit -and $gitHead -and $gitHead -ne $tagCommit) { $appProps.Add((New-Prop 'cindra:gitHead' $gitHead)) }
 if ($gitBranch) { $appProps.Add((New-Prop 'cindra:gitBranch' $gitBranch)) }
 if ($null -ne $gitDirty) { $appProps.Add((New-Prop 'cindra:gitDirty' ([string]$gitDirty).ToLowerInvariant())) }
 $appProps.Add((New-Prop 'cindra:buildConfig' $Config))
