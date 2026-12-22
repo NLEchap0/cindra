@@ -30,11 +30,14 @@ foreach ($file in Get-ChildItem (Join-Path $root 'scripts'), (Join-Path $root 'b
   Check "syntax $($file.Name)" ($errors.Count -eq 0) $(if ($errors.Count -gt 0) { $errors[0].Message } else { '' })
 }
 
-"== 2. patch series reverse-applies cleanly =="
+"== 2. patch series verification =="
 $patchDir = Join-Path $root 'src\patches'
 $patches = @(Get-ChildItem $patchDir -Filter '*.patch' -File | Sort-Object Name)
 $src = Join-Path $root 'chromium\src'
+$verifyPatches = Join-Path $root 'scripts\verify-patches.ps1'
 if (Test-Path -LiteralPath (Join-Path $src '.git')) {
+  $r = Invoke-PsFile $verifyPatches
+  Check 'verify-patches: hygiene + clean apply from HEAD' ($r.Exit -eq 0 -and $r.Output -match 'hygiene: OK' -and $r.Output -match 'clean apply from HEAD: OK' -and $r.Output -match '== verify-patches: PASS ==') (($r.Output -split "`n" | Where-Object { $_ -match 'FAIL|clean apply' } | Select-Object -First 1).Trim())
   $allReverse = $true
   foreach ($p in $patches) {
     & git -C $src apply --check --reverse $p.FullName 2>$null
@@ -46,7 +49,46 @@ if (Test-Path -LiteralPath (Join-Path $src '.git')) {
     Check 'apply-patches.ps1 idempotent skip' ($r.Exit -eq 0 -and $r.Output -match "0 applied, $($patches.Count) already applied")
   }
 } else {
-  'SKIP  chromium checkout not present'
+  'SKIP  chromium checkout not present (verify-patches -SkipCheckout still covered below)'
+}
+
+# verify-patches.ps1 positive/negative cases in a throw-away git repo.
+$tmpPatches = Join-Path $env:TEMP ("cindra-patches-test-" + [guid]::NewGuid().ToString('N'))
+try {
+  $repo = Join-Path $tmpPatches 'repo'
+  $goodDir = Join-Path $tmpPatches 'good'
+  $badDir = Join-Path $tmpPatches 'bad'
+  $evilDir = Join-Path $tmpPatches 'evil'
+  New-Item -ItemType Directory -Force $repo, $goodDir, $badDir, $evilDir | Out-Null
+  & git -C $repo init -q 2>$null
+  & git -C $repo config core.autocrlf false
+  & git -C $repo config user.email 'test@cindra.local'
+  & git -C $repo config user.name 'Cindra Test'
+  [IO.File]::WriteAllText((Join-Path $repo 'a.txt'), "one`n")
+  & git -C $repo add -- a.txt 2>$null
+  & git -C $repo commit -q -m 'base' 2>$null
+  [IO.File]::WriteAllText((Join-Path $repo 'a.txt'), "one`ntwo`n")
+  $goodPatchPath = Join-Path $goodDir '0001-append-two.patch'
+  & git -C $repo diff "--output=$goodPatchPath" -- a.txt 2>$null
+  & git -C $repo checkout -q -- a.txt 2>$null
+  $r = Invoke-PsFile $verifyPatches @('-PatchDir', $goodDir, '-Checkout', $repo)
+  Check 'verify-patches temp repo clean apply PASS' ($r.Exit -eq 0 -and $r.Output -match 'clean apply from HEAD: OK \(1/1 patches' -and $r.Output -match 'working tree: not applied') (($r.Output -split "`n" | Select-Object -Last 3) -join ' | ')
+
+  $goodPatch = Get-Content -LiteralPath $goodPatchPath -Raw
+  $badPatch = $goodPatch -replace '(?m)^ one$', ' nope'
+  [IO.File]::WriteAllText((Join-Path $badDir '0001-append-two.patch'), $badPatch, (New-Object Text.UTF8Encoding($false)))
+  $r = Invoke-PsFile $verifyPatches @('-PatchDir', $badDir, '-Checkout', $repo)
+  Check 'verify-patches rejects stale context' ($r.Exit -ne 0 -and $r.Output -match 'does not apply cleanly')
+
+  [IO.File]::WriteAllText((Join-Path $evilDir '0001-evil.patch'), "diff --git a/../evil b/../evil`n--- a/../evil`n+++ b/../evil`n@@ -1 +1 @@`n-a`n+b`n", (New-Object Text.UTF8Encoding($false)))
+  $r = Invoke-PsFile $verifyPatches @('-PatchDir', $evilDir, '-Checkout', $repo)
+  Check 'verify-patches rejects path traversal' ($r.Exit -ne 0 -and $r.Output -match 'unsafe path')
+
+  [IO.File]::WriteAllText((Join-Path $evilDir '0001-evil.patch'), $goodPatch.Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding($false)))
+  $r = Invoke-PsFile $verifyPatches @('-PatchDir', $evilDir, '-Checkout', $repo)
+  Check 'verify-patches rejects CRLF patches' ($r.Exit -ne 0 -and $r.Output -match 'CRLF')
+} finally {
+  Remove-Item -LiteralPath $tmpPatches -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 "== 3. build.ps1 rejects invalid -Config =="

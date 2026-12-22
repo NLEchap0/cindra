@@ -40,6 +40,9 @@ jobs:
           assert 0 < len(rules) <= 30000
           print('metadata ok:', v, 'rules=', len(rules))
           PY
+      - name: Patch series hygiene
+        shell: pwsh
+        run: ./scripts/verify-patches.ps1 -SkipCheckout
 
   powershell-tests:
     runs-on: windows-latest
