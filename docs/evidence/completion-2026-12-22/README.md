@@ -125,9 +125,11 @@ Reports: `startup-cindra-cold.json`, `startup-cindra-warm.json`,
    `Cert:\CurrentUser\My` or `Cert:\LocalMachine\My`, and no PFX/P12 was found
    in the user folders checked. `scripts/verify-installer.ps1 -RequireSigned`
    refuses the unsigned installer; `sign-release.ps1`, `release-feed.ps1` and
-   the updater install gate fail closed. The unsigned installer is **not**
-   published as a release asset. Once a certificate with private key is
-   installed, run `scripts/sign-release.ps1 -Stage PreArchive`, rebuild
+   the updater install gate fail closed. On explicit user request, the fresh
+   build is attached to the 0.1.0 pre-release as an **unsigned test installer**
+   named `CindraSetup-0.1.0-x64-unsigned.exe` with its SHA-256 file and a clear
+   SmartScreen/unknown-publisher warning. Once a certificate with private key
+   is installed, run `scripts/sign-release.ps1 -Stage PreArchive`, rebuild
    `mini_installer`, run `-Stage Installer`, then build the feed with the
    pinned SHA-256 publisher thumbprint.
 2. **Clean VM / two-machine install and update cycle:** no VM tooling

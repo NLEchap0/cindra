@@ -21,7 +21,7 @@ Cindra è un browser per Windows basato su Chromium 162. Mantiene tutto quello c
 <img src="docs/evidence/ui-ux/after/build-window.png" alt="Finestra di Cindra al primo avvio: interfaccia Lava scura e calda con la scheda di benvenuto e il campo di ricerca" width="100%">
 
 > [!IMPORTANT]
-> **Cindra è in anteprima per sviluppatori.** Non esiste ancora un installer firmato pubblico: Cindra non distribuisce binari non firmati. Oggi puoi compilare Cindra dal sorgente; installer firmato e aggiornamenti automatici sono in preparazione. Vedi [Download e installazione](#download-e-installazione).
+> **Cindra è in anteprima per sviluppatori.** Non esiste ancora un installer firmato. Un **installer di test 0.1.0 non firmato** è disponibile nella [pagina Releases](https://github.com/NLEchap0/cindra/releases): Windows segnalerà che l'editore è sconosciuto. Installer firmato e aggiornamenti automatici sono in preparazione. Vedi [Download e installazione](#download-e-installazione).
 
 ## Perché Cindra?
 
@@ -115,10 +115,14 @@ Altri screenshot (desktop, riflusso a 390px e 320px, testo al 200%) sono in [`do
 
 ## Download e installazione
 
-Cindra è attualmente un'**anteprima per sviluppatori disponibile come codice sorgente**. Non c'è ancora un installer pubblico da scaricare: le build firmate per Windows non sono pronte e Cindra non pubblica di proposito binari non firmati.
+Cindra è attualmente un'**anteprima per sviluppatori**. L'**installer di test 0.1.0 non firmato** è allegato alla [pre-release 0.1.0](https://github.com/NLEchap0/cindra/releases/tag/v0.1.0%2Bchromium.162.0.8223.0) come `CindraSetup-0.1.0-x64-unsigned.exe` con il relativo file `.sha256`.
 
-- **Prova Cindra oggi:** [compila dal sorgente](CONTRIBUTING.md) con la serie di patch riproducibile e gli script di build di questo repository.
-- **Segui le release:** metti una stella o controlla la [pagina Releases](https://github.com/NLEchap0/cindra/releases) per installer firmato e aggiornamenti automatici.
+> [!WARNING]
+> Questo installer **non è firmato** (`NotSigned`): Windows SmartScreen mostrerà l'avviso “Editore sconosciuto”. Eseguilo solo se ne comprendi il rischio e verifica prima l'hash SHA-256:
+> `85787cdb7fbdf96a3b5438454a2314a865da5185d2f5ec042f3d1b02ab16f464  CindraSetup-0.1.0-x64-unsigned.exe`
+
+- **Installa dall'anteprima non firmata:** scarica l'installer dalla [pagina Releases](https://github.com/NLEchap0/cindra/releases), oppure [compila dal sorgente](CONTRIBUTING.md).
+- **Build firmate:** installer Authenticode e aggiornamenti automatici sono in preparazione; segui le Releases.
 - **Note di rilascio:** [`docs/releases/`](docs/releases/).
 
 ## Compatibilità in sintesi
@@ -164,7 +168,7 @@ Sì. Impostazioni → Importa preferiti e impostazioni elenca i profili di Chrom
 No. Su un profilo nuovo è disattivato finché non lo attivi nella configurazione iniziale o in Impostazioni → Privacy. Disattivandolo, il blocco integrato viene rimosso.
 
 **Dov'è l'installer?**
-Non è ancora pubblicato. Cindra non distribuisce installer non firmati: installer firmato e aggiornamenti automatici sono in preparazione. Nel frattempo puoi compilare dal sorgente seguendo [CONTRIBUTING.md](CONTRIBUTING.md).
+L'anteprima 0.1.0 ha un **installer di test non firmato** nella [pagina Releases](https://github.com/NLEchap0/cindra/releases) (`CindraSetup-0.1.0-x64-unsigned.exe`). Poiché non è firmato, Windows mostrerà l'avviso “Editore sconosciuto”: verifica l'hash SHA-256 prima di eseguirlo. Installer firmato Authenticode e aggiornamenti automatici sono ancora in preparazione.
 
 **Quali lingue supporta Cindra?**
 Nuova scheda, configurazione iniziale, stringhe del blocco annunci nelle Impostazioni e gruppo dei preferiti importati da Chrome sono localizzati in italiano e inglese e seguono la lingua di sistema. Il resto dell'interfaccia usa la localizzazione di Chromium.

@@ -198,10 +198,12 @@ Benchmark evidence goes under `docs/evidence/`; UI evidence goes under
 - Tags follow `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
   (for example `v0.1.0+chromium.162.0.8223.0`).
 - The release process is in [`docs/release-checklist.md`](docs/release-checklist.md).
-- **Cindra does not publish unsigned binaries.** Installer and updater
-  tooling exist and pass offline negative tests, but signing and the signed
-  update cycle remain blocked on the Authenticode certificate; releases before
-  that are source-only developer previews. Release notes live in
+- **Signed binaries are the goal; unsigned preview installers must be clearly
+  labelled.** Installer and updater tooling exist and pass offline negative
+  tests, but signing and the signed update cycle remain blocked on the
+  Authenticode certificate. The 0.1.0 preview exposes an explicitly named
+  `-unsigned` test installer with a published SHA-256 and warning; prefer
+  building from source. Release notes live in
   [`docs/releases/`](docs/releases/).
 - Record tests, benchmarks and compatibility evidence in `docs/evidence/`.
 
