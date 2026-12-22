@@ -1,0 +1,506 @@
+diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
+index 7d0623573c..606a75e80f 100644
+--- a/chrome/app/settings_strings.grdp
++++ b/chrome/app/settings_strings.grdp
+@@ -4314,4 +4314,10 @@
+       Turning this on will download a local Live Caption and Transcription Model. You can manage all your on-device models <ph name="BEGIN_LINK">&lt;a href="$1"&gt;</ph>here<ph name="END_LINK">&lt;/a&gt;</ph>.
+     </message>
+   </if>
++  <message name="IDS_SETTINGS_CINDRA_ADBLOCK_TITLE" desc="Label for the toggle that enables Cindra's bundled ad blocker.">
++    Block ads and trackers
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_ADBLOCK_DESCRIPTION" desc="Sublabel explaining what Cindra's bundled ad blocker does.">
++    Cindra blocks known advertising and tracking domains. The list is built in and updates only with Cindra.
++  </message>
+ </grit-part>
+diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
+index 4df23976b3..d9ae78fe02 100644
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -292,6 +292,8 @@ source_set("extensions") {
+     "chrome_url_request_util.h",
+     "chrome_zipfile_installer.cc",
+     "chrome_zipfile_installer.h",
++    "cindra_adblock_external_loader.cc",
++    "cindra_adblock_external_loader.h",
+     "commands/command_service.cc",
+     "commands/command_service.h",
+     "component_extensions_allowlist/allowlist.cc",
+diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+index 88cfd84184..6bfc5a933c 100644
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -451,6 +451,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {::content_settings::kThirdPartyCookieBlockingSetting,
+        settings_api::PrefType::kNumber},
+       {::prefs::kEnableDoNotTrack, settings_api::PrefType::kBoolean},
++      {::prefs::kCindraAdblockEnabled, settings_api::PrefType::kBoolean},
+       {universal_optout::prefs::kUniversalOptOutEnabled,
+        settings_api::PrefType::kBoolean},
+ 
+diff --git a/chrome/browser/extensions/cindra_adblock_external_loader.cc b/chrome/browser/extensions/cindra_adblock_external_loader.cc
+new file mode 100644
+index 0000000000..4fc27122d1
+--- /dev/null
++++ b/chrome/browser/extensions/cindra_adblock_external_loader.cc
+@@ -0,0 +1,84 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "chrome/browser/extensions/cindra_adblock_external_loader.h"
++
++#include <string>
++#include <utility>
++
++#include "base/check.h"
++#include "base/files/file_path.h"
++#include "base/path_service.h"
++#include "base/values.h"
++#include "chrome/browser/extensions/external_provider_impl.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/common/chrome_paths.h"
++#include "chrome/common/extensions/extension_constants.h"
++#include "chrome/common/pref_names.h"
++#include "components/prefs/pref_service.h"
++#include "content/public/browser/browser_thread.h"
++#include "extensions/browser/extension_prefs.h"
++#include "extensions/buildflags/buildflags.h"
++
++static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
++
++namespace extensions {
++
++CindraAdblockExternalLoader::CindraAdblockExternalLoader(Profile* profile)
++    : profile_(profile), prefs_(*profile->GetPrefs()) {
++  CHECK_CURRENTLY_ON(content::BrowserThread::UI);
++  pref_registrar_.Init(&prefs_.get());
++  pref_registrar_.Add(
++      ::prefs::kCindraAdblockEnabled,
++      base::BindRepeating(
++          &CindraAdblockExternalLoader::OnAdblockPrefChanged,
++          base::Unretained(this)));
++}
++
++CindraAdblockExternalLoader::~CindraAdblockExternalLoader() = default;
++
++base::DictValue CindraAdblockExternalLoader::BuildPrefs() const {
++  base::DictValue prefs;
++  if (!prefs_->GetBoolean(::prefs::kCindraAdblockEnabled)) {
++    return prefs;
++  }
++
++  base::DictValue entry;
++  entry.Set(ExternalProviderImpl::kExternalCrx, "cindra_adblock.crx");
++  entry.Set(ExternalProviderImpl::kExternalVersion,
++            extension_misc::kCindraAdblockVersion);
++  prefs.Set(extension_misc::kCindraAdblockExtensionId, std::move(entry));
++  return prefs;
++}
++
++void CindraAdblockExternalLoader::StartLoading() {
++  CHECK_CURRENTLY_ON(content::BrowserThread::UI);
++  LoadFinished(BuildPrefs());
++}
++
++const base::FilePath CindraAdblockExternalLoader::GetBaseCrxFilePath() {
++  base::FilePath path;
++  if (!base::PathService::Get(chrome::DIR_EXTERNAL_EXTENSIONS, &path)) {
++    return base::FilePath();
++  }
++  return path;
++}
++
++void CindraAdblockExternalLoader::OnAdblockPrefChanged() {
++  CHECK_CURRENTLY_ON(content::BrowserThread::UI);
++  // Re-enabling after an explicit removal from chrome://extensions must
++  // reinstall the bundled CRX rather than staying on the external uninstall
++  // deny list.
++  if (prefs_->GetBoolean(::prefs::kCindraAdblockEnabled)) {
++    if (ExtensionPrefs* extension_prefs = ExtensionPrefs::Get(profile_.get())) {
++      extension_prefs->ClearExternalExtensionUninstalled(
++          extension_misc::kCindraAdblockExtensionId);
++    }
++  }
++  if (has_owner()) {
++    OnUpdated(BuildPrefs());
++  }
++}
++
++}  // namespace extensions
+diff --git a/chrome/browser/extensions/cindra_adblock_external_loader.h b/chrome/browser/extensions/cindra_adblock_external_loader.h
+new file mode 100644
+index 0000000000..4f3fac1250
+--- /dev/null
++++ b/chrome/browser/extensions/cindra_adblock_external_loader.h
+@@ -0,0 +1,52 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_BROWSER_EXTENSIONS_CINDRA_ADBLOCK_EXTERNAL_LOADER_H_
++#define CHROME_BROWSER_EXTENSIONS_CINDRA_ADBLOCK_EXTERNAL_LOADER_H_
++
++#include "base/files/file_path.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/raw_ref.h"
++#include "chrome/browser/extensions/external_loader.h"
++#include "components/prefs/pref_change_registrar.h"
++#include "extensions/buildflags/buildflags.h"
++
++static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
++
++class Profile;
++class PrefService;
++
++namespace extensions {
++
++// Provides Cindra's bundled ad-block CRX to ExternalProviderImpl while the
++// profile pref cindra.adblock_enabled is true, and withdraws it when the user
++// turns the blocker off. The CRX lives in chrome::DIR_EXTERNAL_EXTENSIONS.
++class CindraAdblockExternalLoader : public ExternalLoader {
++ public:
++  explicit CindraAdblockExternalLoader(Profile* profile);
++
++  CindraAdblockExternalLoader(const CindraAdblockExternalLoader&) = delete;
++  CindraAdblockExternalLoader& operator=(const CindraAdblockExternalLoader&) =
++      delete;
++
++  // ExternalLoader:
++  void StartLoading() override;
++  const base::FilePath GetBaseCrxFilePath() override;
++
++ protected:
++  friend class base::RefCountedThreadSafe<ExternalLoader>;
++  ~CindraAdblockExternalLoader() override;
++
++ private:
++  base::DictValue BuildPrefs() const;
++  void OnAdblockPrefChanged();
++
++  raw_ptr<Profile> profile_;
++  const raw_ref<PrefService> prefs_;
++  PrefChangeRegistrar pref_registrar_;
++};
++
++}  // namespace extensions
++
++#endif  // CHROME_BROWSER_EXTENSIONS_CINDRA_ADBLOCK_EXTERNAL_LOADER_H_
+diff --git a/chrome/browser/extensions/default_extensions/BUILD.gn b/chrome/browser/extensions/default_extensions/BUILD.gn
+index cdcfd5c147..4a205cf128 100644
+--- a/chrome/browser/extensions/default_extensions/BUILD.gn
++++ b/chrome/browser/extensions/default_extensions/BUILD.gn
+@@ -4,7 +4,10 @@
+ 
+ if (is_win) {
+   copy("default_extensions") {
+-    sources = [ "external_extensions.json" ]
++    sources = [
++      "cindra_adblock.crx",
++      "external_extensions.json",
++    ]
+     outputs = [ "$root_out_dir/extensions/{{source_file_part}}" ]
+   }
+ } else {
+diff --git a/chrome/browser/extensions/default_extensions/cindra_adblock.crx b/chrome/browser/extensions/default_extensions/cindra_adblock.crx
+new file mode 100644
+index 0000000000000000000000000000000000000000..cca58940292899d592509ab77ec693f60bc4721f
+GIT binary patch
+literal 10989
+zcmb7qWmH_v)@C<O8h3Yh2@(kIP6*n#ORxY5?(S~E-5Y{C4Fq>jAUFhf_aXPrx9;3`
+z&HR|tYoF>mtDah?<k@FSNjP!6g#`crQZN7jRwdk<Vi=A9AQcBH0y0yGY{(5N5D0_^
+zzy<)(0k6;Bzytt+0EnEkZeyoA@?^GTEU!8reWdCYk0=RL->4}JgKdi?(LX*7#a&)=
+zZCv%!1uXXSw>?W9Z+g=7O7+b3@e+O*UlQk{5T76N6o(iaUqur5p`)u@nC*5#`AVL+
+zJ7t0&JB8CJQ)J=q<iGrsoj87n)1c(0liQ(n@sWV|c|b&GI@oUVt4!mLHebS-bm+r3
+zp*Doaj};vIr<;)WL-5Lvn`Z-7H*3^Wlbho?N+!FP4>~sZy6Ni4g{a$klalhYpG7z7
+z=|-?G8mY5)lZJj2oR3hPzoUiE@qYui1Eai8p3ymDRr3rHbqqC;X&e*)0xAn=KQpQd
+zl?jiwCc~NHTJONX0s%lQKNtt=w<Q!cJ<9>yl?sCZ+hSOzx(C8gyG#D-U7ytc)%3Qu
+zXSuLMuCn-%L8`8WDk&ZIMbmI21&&_;c)uZv1=^;*&l<H%rqEw1-foPDh`RP{;DuIE
+zD2e1r&8?=~LfzZG>2F$GrKaV&v3DJQ=HyRIsuh)dB!dr@2xUoiacQ`!I6p-dQx9XJ
+zzh5~G7Ubs`-!^V_dlL$W#7WX+7FTJ@iIRbtW&}Q1&3Q3cl#YPRS-ZPp5qOx_tyvT+
+zNpTo`LJ-u|mPQhGxW(r0cali$imE{k$4O<eoY4sRJj^s?zz+f{s+TT>2T5+DnziOu
+zaHtXThy{0FVG0;QHqd}GIIK4qCgKg)>YnFRc6fUgjslBRstT}hIIkND=~XE8yo<v`
+zF@ONT?W>@^KCv^lx3(~Mc44z|cCc59<8%n*zzDv1j7UsnV@1V~`q0?u84A$|it?6&
+zK*j75(J)^+8o$GU=9gV>R)mg;0aJ3t++eNcN$q_dk~}XoKl9K|4Dug~vTie{E7#?i
+zm~6dN6OF&V9^2FpPp)C5^X0J2Qa2n26YS^uA&htUhdhWNlyxLgD|i8ih%)2Lk%Nx~
+z<!tM8+(l>NQB&rbeLd;t<f%!QPqCNrpJRjr_=}jyDotFH<t~w2W1sv8buaaoVx^5|
+zBfVwckH?`Qt1GI?>5Jsk$FLmW^~P~iL!cDPJe3I88Bf|T%vhNlp69EKD{?l<iICwN
+zV^&_n3vb?2+Pm;tZCRblq2rpkWn-mtlVC4QothQJ4B!8rI(jar&R=f;0EJ2*;I#la
+zeX%un{@1)6Esr?;ZYB&_@2KwCzG@y3&<@oTg;2DW4dKW>D~Y4R;Gk96n>(F|DP+%D
+zF)g*%-Qhu;J|;<?F(#}bt_@7&2>U*3z1-Yg;EQ<QE$vj~tcckDDmgs3L(llF?H%FW
+z`|#|oAmlJF;!7w_gl@Rf`1~+1ZW@vJa`DU>+V!ByYS_8gv<g{ZJkFo<^|{--5vom|
+zJ-2$<6=}Kb@OeH9elD83yFCzYn|p5aTm>(litx@m*VLxXq3aGDHlgc2?*BnwZB{w!
+zMYDFRJ?l-GAxZ%^*-nfNhgRDPkNZBpPdQq!)g30k2HTw<#}XUZGCUo6zn|^=Zh=3N
+z)79oc4$kZe4OITJXL&iWW4MAV{1kUfeZ(VsQ0&Ik##vP>W$U22lo0Eldd{K;cZ1g_
+z1cr28I_HnzV?U1@blN-UDmUbaWE4g*uI3FtBxyB3IDUKL@ReY=Y@0NrA3oiE@;+;D
+zh~uDplzmfu%+ps*daqYrrPiNR-5Ec+gm*N1NrZBra5lFa0lL0kh)AQRGp+Q2RM74@
+zweqz?R^mDIxrV-}5eGzf$0A}n|1eA9DS3-{aAY+iBk~Ol&b=T#)*JVpn9{$-eT(QF
+zE1|`A5b-B(C~jn6NSU2|W7};g=#vuUdZ5;=rJK~OHkmh)o~Qhs9@o5l6<SN=-p01q
+zkm9FLy^F+C1zztAx#ouLPQANWOGXHjxJnd@b>~nS;lI51Yd5RaU@x18keQGCOt7B+
+zrJJUC#pK^^7II}%5vk#75tph6F(@&ftYEiP=+`v=($eWlZ+%Mo&J&(Ag(sS^&@F|1
+z$FmQu4YXJK7;z~zV8;4Hw`}MWS&OQAi*Q7uH?vkWvbU1&9jHqjG_s!1q7nIoua{rZ
+z^zz&4E9I`Dh4uj6j?whC%gNMu@Dbx4Jo2nLJ;AZ=bts;zN`@Dqp^L}*16iwA3k<2P
+z&zBk!rI{`<!?#`EH1S=XQ&>$$Qu?M{KBT2qMK$PLD{<e888-6I&ks-Y-Z^zTT2}`C
+zD(*DIN~?;{;9d0{vgbPEYPZ#|wArN6L%9JCXuKnxzQMdk?ViA!`;M+jW?oRyYUZon
+zg}FN-t+g{7Ac8~yXK_)XHNsQ^yPtnH=i^X7M{3+?<+4q$wLDJ0&ed#X-%#9rISKz|
+zYLe-`fNyRX=>GbzjG4Spin`*sgzK1rJzX2shl#y2Cek3RnMb|zJM^hWZ_Gy5zsJmk
+zCx{%Re}sVA9N<;`Vbub$q{WQlZ~I?*r9N{{gm9fw{!i_*oMjVXICOOtdDkLF@553z
+zX?rX3vLb_XO`xTxLQIeM<!V8d?1U!KZ0L;pFw*`*1fS}MlnvU~z~9Znt{PzyGI+9x
+zFFW$RLuX@^dNNOWSoQQduDBhcyW&BNg=%0%sgEO~8@fsS(ppb)otY=D^G%Co*RUxZ
+z^j-sR$XW66EB>7Jj+$li*ncWhHvKAU@OEsNeTLu@nvH@p)asjt>0W)S59bOZ*Vwn;
+zldFL|(f+j^;&v5+Jo+t}Z0ROS7EeLyN+;664yx;4xT-*){RHIsErl_k%8KmHH1>2O
+zrLtlTYI8Atu8!KPw__gX0j*|M=JX&4U6E$)3G9Bxih%$2$enO)CoOqV<eqRsdU6)4
+zM#&A8a;jq0b$4=6tK%(aqH2E>XS)7T-7f`vr1F@cyM&>+-}5@=OLF>LEnu%Qh>f4%
+zpaO!HLb(c2jo5xd_uO=szN-aB>S)#Dngl_@2$%r}hc1!1>rZM@@8t%)(mG=F(B<$z
+zT8u#|$AIV65%IomdF)dOnbM4(&L8HaJ1+hK5fA}fXNdpBArDL>EnQ$`$)ABb`)QU_
+z);D@=CDwCHiItp$R-}5_i7u~Wn|$*;bO2P`UnyvnnPG6vOpB`TS$Cf{LVJCMT5<U$
+zn>G!FF!5F`vjp619#3E)?M%f@K1wUAbL&F=F`nX;v#jy!KrF8)@|w+T8j4*`ztS2`
+zrYcsl6^+fllLaM~X*g)(&Zt?Go(S!G?$c|vzwRTQzQY0Yopwh`J+3<WiV9`tSkaYF
+zT=nvwQ4o2mR9Bg27b0>BX1Jh*9O(u{WBCcpYOhRBn3)DK9J4MqMs)H)vM+CGgNF{8
+z8U(hK|7h{#$(eF>EV7(Dv^d+H<H_`q6kZ4&v^Of?uo|nTq15vF*48*DI#T|Y!E;@;
+z8EN$rTPNlkS?npo3w0AS;2K_>{<;S@&%hFM^KF|{UuO$+pCC7%GGjrhJui!fm#$df
+z$Xh8~9xipC;6Cr{{QY{Vo{l2E$F<(^du1Bz-x;<YXu_4^iN>I%ORQ|qJgB7;3jbit
+zH9l;dneXy$S(j`0UkdJd+~r-c2R%aikZc7Do36f-O`WuR+@M*F#$zjd*U~4iw?zv5
+zVDm2!y5&5v72OoR1<qTgo?H$>>tvjn+#+PT6~UyNw5x2%{e%yiBG(>7`1m{>7(70r
+z(as{25rx*KTw_djb-#0d_^6+7ls{%EHrO=sY!{(oAp}>e8jCd7I24`GnPJ?0lghSC
+zPM7j_&|dZURYm-1g`-@NPPbvNgP@OAqRJ;NrQ-fYXI)U8zsb>uU6ILjJWa7F#-|o%
+z+AG`HCL>Mk4`Rx@qAM1|$s5co@5aKuWzOG%Tr&cmppTA$_n~5I%p^Zgl3n9^7U~@r
+z%MG6@$|v(j%_^_HIWgTayzUK@`rqbh=62vWB)D`RtMbTSnyunVUpZ4B!kb#E)?3P+
+zZV}zB@6%_`x)JO~u4*7cRu1xbOz1I-;jy^!Xw-4F!nn;It-WRqQv0Zhqx2@xcs_HQ
+z<gg-=Ewh50XEq_Ivp=sQW5HgCc}_fUNc|IM(_VC19W8bh?HqmTtHyu*luU<=T+%M5
+ziy3lF2;8b^R_Khe%-=q<bIsckQPVkB&E@doE5WYI8F9^nRdkcsN*_cmz*7db@FH&r
+z;OMBU(z=u(0?}Qt-oLI;R}n4Xi>7Hf!9*+DREG2Ttoh~_<u<*QCpTSCEe9w8J6OD8
+z=}(=@JN^2glw^g5n5n8(k-#5T@KyW!Y2eCzMCs@uoQl>lrPmJ)`P8t^p8$sn-xLmp
+zD9!PR?Sqq>-QSWZn2B<l%=V|0r3Q$|ihs1(8SQl1Y1j!(v-C3$3){F$6hgEQnz1=h
+z75lXvHeJw^hnu;GETb8hcF$+!#<o8kFvU;r2KDxB3#5JQ!eWe4=2tve+Ga6AxxFVA
+z;2+UtDCVj!WGA#~VMOKCxMGQiniZPM9HcdX9W1Q@WR{A>VCyP(qCU`hLfQP6)>Kxj
+zNW9TEWBrAEG&lrVrfDjP5Ce?Vs9H^})baqU(i7PGuj=Cmnjhy5X=c-+YV^G2_Rr|u
+zs|NuUw!HTp<PB(`s?mP!DZXHB8g?R+tVSGG&FZ;hRnxCZ5=|#JdnI`2mK_}agJww$
+z!Mr<~v)d{#iS8-emvc%oBXg-f7F#F+t9hspg)vfADpc&%3-m2DeNFebSm}z*wWO@P
+zx?ahg){1m`k?48FV@gs-HZiZGyyqv&0?#q96FVe7`zq;)`w#gY*jeN8@c;v%R=}!E
+zUQqXWMtz!?1=lLkW9*^Cm-nisTpQ<~a{^)!J2>KdcGId{7|(O(@%9wxbY*;XO6qN7
+z0nt$@vta#W^81|6^%VOr>{lg*!cU0*Z2$+t$iwHo`VHByg7RtrTbnxAJF|20vN_sY
+z9-y2$?`$V*m>3zYU0pgN!%V|ajCLc?Y>T|8z^O&`i5)AW9E=aO!#QbBlX{a967XI-
+zzsQ-vpT7gWr-~#bxJ3)(*gSj0WfVp2&t{9E#Csk>7UeMZxQ7K!(ci)J#M&QJklwL7
+zOf(8y++FN!ps?%I^#zgZ+*D^mDXt3*R1T8%#o(*37ankhG=4~u_vJXJT{o_c-nd6~
+z!zi_Ow7)bOBHR7s_xx_3fvQql7Ld1?^Fp8Q`m*H1)4sRa^YhnBP6@k`_GkXcb;-q`
+zw-yV@FLTWaSo2o<J`w278=ra6OuwFv=ypA;bOzj4-w&HNy{uMw-56?Z?Y_+D>&X!g
+z)S|JtHy!zwR+z(Fv{qF5?!%G`PMEYe$DO@=>97jns#Ds)hX}tlwvxN??7ig|6ZvhF
+z1rb(ok}HE}moR}w-0<;*UmeEyXbg5*1w)?}u?7mGnQ@*|>)>%(6t&_W9(ncG?k*fd
+z(pkS{V=e#AsUnU@wdL5gWR6O*buxeYwK{fHR=W<u?p?Y9MjoGr{RW0G29{Lhj0ltj
+z(E<K@DfdF0<m+F<4ArmlpQYsH`n#0CYFO3Ba8+d))Hg(b{Tx&|SxL3mlH#u*A-vw5
+zJv=U73!t-_j5q)?PO|q}fwL4-5(5Cf$ATV>;a}^>j<Pz=003I=UjYs{l$rqmu#$3;
+zV(Qv5eX07gI3I8ZcD^^cbXk10wCuNY{n|hF)l!rD(-~+lP_40akf9(T2nmK-JWs9g
+zoRU!<35AM0Kl{9hOgx~TtTy+M5*dg5hv@L=FvC<R_KtlUKli8QzAvP=-^p(_UvivJ
+zgt$YE6;mOycCAdxQW~Ej4A6-|D$odU2ioGOthDW*DL+kAN7up|LZhq|M5(jo)0%a+
+zR$Dd3#BT{bxUYf_J}YHPCj3Dip`Od!W9i?Zi(o;#VjWmBs)Em~rZEgyacBFHX!Q22
+zR2t2Q|ECyZK3A}{7uiBP9?mi62aU(RcjqjmPX3SxP!t)C#TaS}70U(ps7KdBMhm4D
+z1C`*wnhp=&q*_x)2!$h?0x@c7)^~sJvn-CcKhZ^mqlpQKeP9RB$ZIZN@CgZ_ZS70T
+z<`~{WlZYzhB5xl<yI|oBMs8iq%yJ*3=`qv35d=5>;a=OZrD(%myXmLC;^2Kuxh#uH
+z2KSc)E&@V?7|B+_z=#1f;&$aQB(%vNKP)Lv{AyUlHEa{jAJtTe-R4$hP+aO8F+St4
+zFgkXpd?ESqNRo7?9VV}ABJMOLB2$X8=8=CpFm<zLdSNV-gAscm?B)bP%g(9_#{N#h
+z>EG}8PFqmlq=3uO>g9O$PtVW?xIP2DpCHE)%(eLs1cHW$+rSt}AoW(>Xr(&Bsa2l;
+z%7YLBYys(&BngB(sJe>T3gG&d$c>NRNIPI=jxx=56}Il^b8{oJtu_o>hJv4>QWOSu
+z15Y@1+>BC~UhB_H`S;~eHg^<G@p{)-RbnVhnqrq#e!hAWO@5qV5Trs&HYag_n8ms9
+zb^Ntet(jX7lHx@Eh(b+y4K2vvZ^~jj+q@FQbZi%YXA#hyY2-u3^2dFZ`lnu{PCu(u
+zKSDw-QV3xVI?^$w7fZ&&6S|4$Rg2b9Gy_E~NKyM5vPk?PewDj-Et2w6fr!8_IA%KO
+zk3j}QN11$lkhcc&F%8{_bXf7{HB3%|yWBsWy2E75j9d8`%EE^kXpR`pFIJsDkmvH-
+zdnqM@@ianFKB_VBT1A{nxd^fZ*20I7p8TfDZm$ua59m=~(X26mI)6iTWXr@}c#nJC
+zwLtDY=mqCJw9WBKGJu?vvLr;@DB!=@O)1*!?f*(buUGjGyWjHvi``!Ef%pFxcK_{;
+z<6rF7g1HNQt^9wp8y@p7yR9VVzUkWHXpr>ZO!0aC8c}q$EN)s(U+y_pWM3>64TR(1
+z=?|%&E>vY_6eEh3janr5PPAyl@IhXD`dn1%BbNACH<lugY_uG6cs(5!N;DlD@>GBw
+z@C4oWBC9nci(CJ298bVAVfC11XY|*J;EpdFx1~M=XDEyzcAs*uGH>XmlIdz9AosA~
+zLG1BnnCDJKKbcL#MxMKx-8`Z%i9|nHxr&J~O+%8;{en#I15Bq^1Wx#chb&Qb1OrU<
+zLek`Z2-8!3Sa#Q4geH-WOCm&`Z<xm&u{wh`EEeJEB42R9sqQ1j?{}b%JVsKwGbG~r
+z_Qbw{v+ZqF7KY_YBt~!#z+@%dIPpys2*sYRlZuKj85jTe7U&(R2Ig^6=ys}p2$Pb0
+zr<Ve-gxbStXmX1X{|{K0TQ>{=)|rikz)QL@7dN~~|8|YL7QS+k&Fhr#SC0_4Q6<_8
+z_fq3@XGb-sV~6z<SfNExM-#Rv7`QL;Q$a+@SEk9QGa+G9=An#5-K1p|ZNvh=`q<m&
+zz+&=|)A@?)fKcufye}Ubg(?ai9HNYb7M)+UOhqZ0*{)f=P)3&WTdJVXJS=Bj+FK%K
+z5eh4>Do5!I`{_^EH_f)Gb8$`HN_I%0`0aA(<f@7Zm%aEO<fh5AxxSYYF=#hp${AW~
+zv;zdj#k$u!_7)4!@ou=z?E8i01Nr)B_#W6U+R_QBOD7LJvr9fo1lk^+eklpGgH5x$
+zO$l{F3R2a-RyEH{El=Rsf|uaXV%mz|8lpAqY&dqQv0IxC{+#Ic;~ki6gAym;Q-qhg
+zF4g2BmcO?a{#_bln%@+aA={nMyOh?M?i65<O6_fW#SF`zsahobuxeJk(w!lqZ~HdI
+zWlb5ovIj(9EhdhSxDlzr`2BDm{?#I+wuDyJHXMYv`*oOfbSw8(d)dWA`LPBRL|!qw
+zvcyyCC3`;`!SlrE`1ffaE(12kSfXqRcb8V}xEyaq`9S3LOkn&fk>w>DEER87m$s7l
+z{Qyv25GU4kn+`$v-F5F^ivQEY%3DHc{Sa}pPt6=nHkxfwS1VDbG2o+Ntv@z7injRf
+zk8xDGv&(V3`+U1-ZgC`#O0EBeX@M<Rk?hBT1iXvI0yXm4&eB1t@P=zYML&f57r^S*
+zx%RbU0U)Es40cr|=A$H@B8U(y&>1GyT!2^Gx){pRak>trv@rQz1qa#GMGkYQT$R=L
+z6x{8*=2ckUGg<<ym3-vj;grr;(BO^_JG%{G>r9VCFc;u8TItRw>pU(>hzA~S-l390
+zhab<*#5^iY(Rt<^%nohsif>v4_ZF#CKIO!s=<XXZ5fTE@;_<lS(PAA|jLKZg%xnQh
+znypKLN=$V0<K~wvfRsK_5*Ejo8&UMr_mBM*>^jFyy|qMPfrR_X%SVStu#L-xF+SqG
+z5`p0h%x>E~tEQ=*CTl)DD5Vjn#5wV-9I*VOo3Au@+sRxkfAPu;KfVJt{lw}!A@>x;
+zl0aAyiA0AM6pcNU;U3aXznSiIvhi!ZFA?W{m<eo%UcY8Q{7TWmg$Ln*C*@)JGJ*cY
+z{5@MB!Fb2-x1Y?lSF-snq`2Oe;nVwi8JGA^h6fj_C~a)YEj)Tp<@(Nt2NDJH>M@M(
+zQCg!IPkd4-bW$ptmzYkT_Pas<{X?rB3kT2b_*n#5xSP_WKrhjEKs*%JftG<8bLZ4G
+zCygmf`AQ|(7YP4#6zO5eQ1$<<s<#-Z8XeF90Gn6&8;}3rHZ|A3b+rw8^6CFYSNpv-
+z^!t~t?iDs3d9D0^>uR)@zq;DZ;3(@;6!9GHz(u^na%e}R>rwi0^yYvCU)!f0xk1=z
+zI3#%9*aT4u8c}%)c(vU3;15)|NZV6MA$SRD!JSx4w8Np&qBG_2VB`q(o=~+yY1VQp
+zc-(T)ZP?S`k5AP*qcJBx$D>>qT3o%VFR?2v-*abQbnRq%9%l_z>dgEee%GeT^s`L?
+z{y@FOD$#g9DPn%9D8IqAJ5Gph)q!@=YUP+6zskE=b+5;oe@Vt&P|mp$4z<{mA#oRv
+zrd6P{<N$<#*vZ~3)2s!!v48KN5t(Pyp~a-F!blkcFY$Gn^RdLszj>`kG~!Twl)(L)
+zAID^PzZ0Pj%D~i}S=*=^F=>O~u#~4ti;?#a{EsBE;h<#p6^@QVY<+Q*QwSL)l$yp|
+za7;GCu!gS}^=xRp*zv=8Fp))ydgVtquuAh2T$WnnLOm}Hl~+%^?c${y{BES{)TEJv
+zhPJlx(#~LGhFUN1vyreIZ{n$b*!rPKk;!0}u&bn_&7u=5Nm!^$n4s+ORwD5%U<Im#
+z1DX#l3h2;ov@HFDa<bC>3dBB`qbEGTa8I8x79l0CWluOFDt%{fc<J@SlZNzs2*oB~
+zy(xnNuQK-A8$^<esf*~dD>FzUNxo=kUYqS^YjmCW53kMZEBJLI1Gb|WG&8{kTY??u
+zMh7h6Coz-3f<W$h<TW~Z_yce5*+@JBDyI^A{!qVGVS4X#F%*x$^UuAie&E`V%7yi1
+zr&4G%=kI-0>x7{l<mOU$BOz9Pj1~i+%yKT_4H%WZZ<QjgxxySNt|dwIdO#xqOmZsa
+zK|?M{5DP!1L9W%)3N9ekQ|T~P_!K4+6vhK5i*$;}<a0hAVzr@(baCCNV`3ir`NghJ
+z)FE>R*+BG{7R%P#NWn!!6y&V;YuIjp?{PCMYqsoe!`esykia%6%2dcF7;ymIa}#+c
+zA`;NZmf^%GjCb%(4|sXg?=47>k6IkA4@|=peemz2f&kP$*KJjhib<&=K~aE9*jj*d
+z1PRZz5P*ANo{$wWaCB^}Sb<$nicjAaRp_+JbN3-uSh7p#b7h1Kd9$G{EHS&GLb};y
+zXn#B&G@=N!*V)!3?d!2e^K>HeVjH2Q{49?|T^<mY37DLjYFqW$)X3p18SYYkks|T*
+zD%=&UhDb^SY;Vz5o-!sJxx4dVAA&>Ut0nmA@kJX&SWUiGps)x225ux)E8y4T0TKk7
+z&3`deAuQBvk6?Em%mD4+{kD{OfBgCb#g4U3Ww4<KG(Vb#=3Fg%Y4BeyDu8Lj!N>qU
+zJU;Ety>frdFgB`5X~6CsH)nkYBL>>mYAzKR3Gf*gp74&2ub14%Ie@J5#i09o?7(_+
+zaW0@@-cTI<q|EEN4ST?A6*RKCdS7?qS{jB2!|$}~cY+YQo;pERsOzey(5n-9?<rtS
+z!8w$Rc(U^oy~oYsW%IJTt;Bl(CE!s|UD6$xi^9D6GZ%WQ(Eq1Znq1Lk>d*||Txe8I
+zsVB#n9Gagdl7ySRPVUgLE+`|!@ixgfGJ=5>FuS@<Obpk2$}@uB7GhaYm*-q&KYaD|
+zV<*Bb$x=tYpQB@De5I6#Q1hy5Cpedh@r4ZcgC-#CA*|p$S_pf$tN{hRpa%*+xuDe7
+znPyb#iuH_QBtnTKgJM8Qk@?sr27EJA&Ne4z4v*0|2^(m;T5mu=4k7NZ=4v;+%<Ci=
+zJBpm*kR5=hMtkIIG!?-M)<WWElk}T(dJO9#Gu{Wx06bLE7KIb)E9Uh#2)d?qJ3>M!
+zgQrL(CKLv&-f|CV(-~adv@4F{24P4zD3Tx!m|}{W@vr7jwOmd<-MnFIHA+8eDve2i
+zff9guov4q0Hxv|~O?kF7_2$|ha#r;4*U)C#iH1??W1_`uULhpMP0D>$p*P>in#DgU
+zRCh(BwRt2<{-6v<Gf77M9p;UG^m*Bbbu*Ieg!6rrUhSrOqo<XRuU!r5Lk$5197(8@
+z-=m+DpW|8t#XO}X#S7hEsBwt*1i7G-^k$^ND+;AOw<{D6?Q$~zImqZc>`U}f?r%fP
+zfK#M&`CUIgF<B!O=sTcfT#T!lLuFvX^7CpD(=alHVhg^6(D*fG#sQ(>rQ1NM?I|rR
+zvH(5`T?JvOZLcs!I7YzorU$GWc9>r;a0d<}pAToSOF<(E3;OLM^)5;eU457TIMTMu
+z|Ey)9EreWgT8%?cZbxp7`xVRrca3mLb%@MQvev$$nwx>IDi07_7O8zcSDin4a_kEm
+zaU7HVX|`EF-y65P%)y4z!IDw9{fnl`=#Tny<V1~9SoayyA!-m(rXwKUxODK&4`Lw7
+z2!#9cQrhqC*|l(0;Mya)TXlFHe3oU<W&1T@KE}-I1Xp2qmlc1e43Tdp16@x{rmHoi
+zv+gsd9RYc6va^~v3I@!3n9c(an6?2Wl#V>8Ad?Y$Zf}?<Auwp@ne)%hmCw*suPWp$
+zD;s@twb3H!`Jo_7GSq?k{*F~rWJ&5WF(VA^i01xGYj=~rX@>d$fAX#+>GTZ*i9`hu
+z+Y?S1i{j{mgc;z{;YVlu+NqIJmhCP$cOzASJ_x{nArs$!^rYO6E<w32L1MW{-uw)c
+zzw>p0M_8yXaChxWQpHflx80OgKTcsv9?w4!+mRuz!w>Sequ&h=7CGNP`4e`6kI6$Y
+zHofVuJ@rL4?y5dX!xHECG)M0u>h5_G|IvEyPfu^e4n@uzgwHglqz_EN6m<)r^V7RM
+zLwjmJCYK}fVDMnNd5#R_M*X|vW}Ykd>ISL{SudF10TU#yVKB6wIC8bfa-#qNZ1>I1
+z3#bsl*6qX)d7CfhgC)K7%lvj;w2F!?<)SMsX^Vw*GCq{^vn?9zselui5!@u48&sV4
+zD=WvQRx&`~EC(JcA%X{px_;D8<uUiVKeq7jzOji1QBdN*5GY2NZjxxg>{gJW5dni}
+zb}<~UYUQu04PXXgPWxYGV(sjPZ!dr1UY<2AOfe}VWWD!;_j8=#z??Or`TKIh-48_?
+zBNCvs4*DiOb1x4wYVYf{AWTtaBqA8zN_|oRxc2kt@Zu;H^y-qX6?<_}1*H4>iD+HE
+zU}YF|3S`@!+j>`0(l(C|QUE&SOr6u_2HQihn+&jd-3hm5p2Kk@pT+z7^6GW4=myF+
+znTA&UC|lu_+$fn;Vg~^2&;>=xU1&;CUi8a>-JFD|1Enky6eplKHaA%`DPXF%J=|zc
+zQZ-QRRQE;+j`#WDMo%^swd5crfSA@#v%MFIg2k9F(2YTx8QtnFVLj8TLRa&3J2%lw
+zpWV)MQLlCUE%Jf`T_9LuatClN@abinL)BH_XB`q;w$aWsNr&U6yny!!E#yqa_etF2
+z^Fxcv&9MCFjS`~Z_f<v22?{Z6vG@6X+yVahLHr6(ihxOwIL*Su_Z-hI$T2wsEug(u
+zh4-sar~3nhiG8w`);N1~wT(vc_(`DIH#Z4zDj99N>oI5`iUwbcRNT&x6zzZ)JkBDf
+z&_glE4P*%@V*yz<Iiv(P`Q<VPrX6L>-%0v4AL4eq2oq3|VRNI0jItQF1NLDeWtdL@
+z9I+w6GIGG6D;S5)>)MBFbR9VEGe-tu@*Uj{TTG#wLotu1?Zgd#O%~g3Pt>i|LMHh)
+zfS@xN07BX&T(TpDG$Qw<8$Xun`%EfB#K3{2?bSl6;WxSIO@T&ceoT~-&;r;TjN)~8
+zOgBD&0WWQip>$|dC=)XP!zEx4lugtVMQOtA30sY!jWX6wg)q?T5hU$^cox8yG1Mi;
+zlY|FAYE_j)pfv7XWN#Js0~*WX!S;q&n8F^yQjqb!?@^e%f#novXHs?tuGvwFEr8}>
+zV&hCPkrO1V2?z+%&wOH@YF;9OH}g;@C>WD`V{I7N0e&SRz3p7ZWZDXj0}#@l=mMEu
+zD3`W#7)Ai1YEL^J1dl$3?D`3BZc-dTG5TJNpx9<hdY6M_RvG}%xpHv}(DZ}T?DWB%
+zk_P}lG64``e%&=gj`(U_je2YVw9@#e_y=a_f$>>&+TcP37x)ce?dnV{hu#*R;Nsx?
+zt1A2A8$YpF!HgBaJLHWH`xkYTf(}61l6_}hQ40_y7GM0}=RwD--2yNMc6??EF5vd(
+zkEKE1Ntmdnj>q!DkHVt}*}LTnS<|U8!fgmECCCo11hlg-#)j|dAi+3;qMz>w35Xxo
+zbfkiCy|jc4lB__$S=eymgu&9QeUADD0E#rgE|%F(y?v%>3d6hqJUs$19d5rWEpho-
+z$S*76j+ZDOwY`(sue(0GNKxX#3~M<NCe4)A>(#bX@^$c10|fggIUq{Z`!Be{bEJ&i
+ze&vwN*bptJ@>A>fK!2IRKRG`#3!@8%pfTaHUIXSS6A|n2HJRw54B5cd<3z8<bPqZ8
+zFX7dg5UYU9YAS%|L?v#cw{n@4cL2JgRE>}*yeblfCB8*oa>P95M|3N6)l28!FM>U{
+zR@?bPl+v(wQL-3Y?1cHfvb?Nte|;EzAQHQ3jk2-Cit>G@Ss23a2hMYe-D)go0Hvp*
+zEekj)B3+Nd23ogp^z{4H<ZeELnF?a|4SVWbnHW2OpGN*j5b@@8*Zz-TJ-u0*77rUr
+z-g{ed|7YkGy5$2MNW{{{5&b8oq3Gwqs5h4g>zUYHul|i%qw81*DJJu&lp@g}BF`>x
+zz#HdY9^Ui2?M?{l9Y70d?7hEF?usFkb`A)*b!1oT4a>uZaW)7If)x^-V8><d|La}V
+z>Ps{@O|9rKfpeUcjj$xXh#_vLo&0zzG4te|!w_*>21p}Xgq4yF{WNPl2|CWIB`ulF
+z{Gl3!rb;hr;FmazZ(=0`+ws{oGd6}uU>&rWNts`YjpPtFkw*BV4$0<0Z{^FzQ-y!1
+z$4Be!_Kt)OU?}{Bt=IuH;dp2xX67Jc?6PE<sUS$c0}!>t`h5}3go8R{4_;a(AawlC
+z^=-fvCEeHk`D@)dN6e!9tLsAM@-1YEzz!<OwGDqvDUMqo%EkhTJX4M3C3*2qOPAT>
+zIJ?i9#3=;Gocy0a`|Igx9Q>mr?xro|E;VXXi;*x{UaKY3&*-taOMfB}MB!eY=l>&!
+z3WUJ{{J+o2{cZdADtyg<{o~}Es=|Lm|9MvIFW~Q02o!t;|L5e`KXLy|vHctM7x(@(
+zko$io-2RFDXGZ5gNJO;%LH;|x^H1bIqs9M0Ze#ur^53!Je<J@Gy!a0?4*!3Uoc|7G
+Xs4Bq!%^U#`UVnP8Q@}+3xAwmP2z>G(
+
+literal 0
+HcmV?d00001
+
+diff --git a/chrome/browser/extensions/external_provider_impl.cc b/chrome/browser/extensions/external_provider_impl.cc
+index 6063cf9b38..2c23d675a5 100644
+--- a/chrome/browser/extensions/external_provider_impl.cc
++++ b/chrome/browser/extensions/external_provider_impl.cc
+@@ -32,6 +32,7 @@
+ #include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/browser_process_platform_part.h"
++#include "chrome/browser/extensions/cindra_adblock_external_loader.h"
+ #include "chrome/browser/extensions/extension_management.h"
+ #include "chrome/browser/extensions/extension_migrator.h"
+ #include "chrome/browser/extensions/external_component_loader.h"
+@@ -844,6 +845,19 @@ void ExternalProviderImpl::CreateExternalProviders(
+     provider_list->push_back(std::move(recommended_provider));
+   }
+ 
++#if BUILDFLAG(IS_WIN)
++  // Cindra: optional bundled ad blocker. Off by default; toggled at runtime by
++  // the profile pref and installed from the local CRX in Extensions\.
++  auto cindra_adblock_provider = std::make_unique<ExternalProviderImpl>(
++      service, base::MakeRefCounted<CindraAdblockExternalLoader>(profile),
++      profile, ManifestLocation::kExternalPref,
++      ManifestLocation::kInvalidLocation, Extension::NO_FLAGS);
++  cindra_adblock_provider->set_auto_acknowledge(true);
++  cindra_adblock_provider->set_install_immediately(true);
++  cindra_adblock_provider->set_allow_updates(true);
++  provider_list->push_back(std::move(cindra_adblock_provider));
++#endif
++
+   // In tests don't install pre-installed apps.
+   // It would only slowdown tests and make them flaky.
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+index 87fca507f2..852a8e5957 100644
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -54,6 +54,11 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+       @click="${this.onSiteSettingsLinkRowClick_}"
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
++  <settings-toggle-button id="cindraAdblockToggle" class="hr"
++      pref-key="cindra.adblock_enabled"
++      label="$i18n{cindraAdblockTitle}"
++      sub-label="$i18n{cindraAdblockDescription}">
++  </settings-toggle-button>
+   <cr-toast id="deleteBrowsingDataToast" duration="5000">
+     <div>${this.dbdDeletionConfirmationToastLabel_}</div>
+   </cr-toast>
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+index 7d10a1e92d..3a7e5724f2 100644
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+@@ -12,6 +12,7 @@ import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
+ import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
+ import '../icons.html.js';
+ import '../privacy_icons.html.js';
++import '../controls/settings_toggle_button.js';
+ import '../settings_page/settings_section.js';
+ import './privacy_guide/privacy_guide_dialog.js';
+ 
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+index 558d22db87..8afb512f09 100644
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -2665,6 +2665,8 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+       {"privacyPageTitle", IDS_SETTINGS_PRIVACY},
+       {"privacyPageMore", IDS_SETTINGS_PRIVACY_MORE},
+       {"doNotTrack", IDS_SETTINGS_ENABLE_DO_NOT_TRACK},
++      {"cindraAdblockTitle", IDS_SETTINGS_CINDRA_ADBLOCK_TITLE},
++      {"cindraAdblockDescription", IDS_SETTINGS_CINDRA_ADBLOCK_DESCRIPTION},
+       {"doNotTrackDialogTitle", IDS_SETTINGS_ENABLE_DO_NOT_TRACK_DIALOG_TITLE},
+       {"doNotTrackDialogMessage", IDS_SETTINGS_ENABLE_DO_NOT_TRACK_DIALOG_TEXT},
+       {"doNotTrackDialogLearnMoreA11yLabel",
+diff --git a/chrome/common/extensions/extension_constants.h b/chrome/common/extensions/extension_constants.h
+index 2520cf52e4..5240bb770b 100644
+--- a/chrome/common/extensions/extension_constants.h
++++ b/chrome/common/extensions/extension_constants.h
+@@ -231,6 +231,12 @@ inline constexpr auto kBuiltInFirstPartyExtensionIds =
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
+     });
+ 
++// Cindra's bundled optional ad-block extension (CRX signed with the local
++// extension key in src/overrides/adblock).
++inline constexpr char kCindraAdblockExtensionId[] =
++    "gceclfbdfehlpcccgnbgojklhadknkcc";
++inline constexpr char kCindraAdblockVersion[] = "1.0.0";
++
+ }  // namespace extension_misc
+ 
+ #endif  // CHROME_COMMON_EXTENSIONS_EXTENSION_CONSTANTS_H_

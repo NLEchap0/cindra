@@ -36,7 +36,7 @@ index 2f5570231f..d8b9d40e29 100644
  
  std::unique_ptr<content::TracingDelegate>
 diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/browser/extensions/updater/extension_updater.cc
-index b986d6a3db..5a2d73762a 100644
+index b986d6a3db..3ecb2e7ac3 100644
 --- a/chrome/browser/extensions/updater/extension_updater.cc
 +++ b/chrome/browser/extensions/updater/extension_updater.cc
 @@ -22,6 +22,7 @@
@@ -47,7 +47,15 @@ index b986d6a3db..5a2d73762a 100644
  #include "build/chromeos_buildflags.h"
  #include "chrome/browser/extensions/corrupted_extension_reinstaller.h"
  #include "chrome/browser/extensions/extension_management.h"
-@@ -220,7 +221,14 @@ void ExtensionUpdater::Start() {
+@@ -33,6 +34,7 @@
+ #include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
+ #include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "chrome/common/extensions/extension_constants.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/update_client/update_query_params.h"
+ #include "content/public/browser/browser_context.h"
+@@ -220,7 +222,14 @@ void ExtensionUpdater::Start() {
    alive_ = true;
    // Check soon, and set up the first delayed check.
    if (!g_skip_scheduled_checks_for_tests) {
@@ -63,6 +71,17 @@ index b986d6a3db..5a2d73762a 100644
      ScheduleNextCheck();
    }
  }
+@@ -394,6 +403,10 @@ void ExtensionUpdater::EraseUnupdatableIds(std::set<ExtensionId>& ids) const {
+   const bool check_low_trust_block =
+       extension_management->IsDseNtpOverrideBlockingActive();
+   std::erase_if(ids, [&](const ExtensionId& id) {
++    // Cindra: the bundled ad blocker is updated only with Cindra itself.
++    if (id == extension_misc::kCindraAdblockExtensionId) {
++      return true;
++    }
+     // Don't update blocked extensions.
+     if (registry_->blocked_extensions().Contains(id)) {
+       return true;
 diff --git a/chrome/browser/performance_manager/policies/background_tab_loading_policy.h b/chrome/browser/performance_manager/policies/background_tab_loading_policy.h
 index 4e1ba8981c..3beed3a0d3 100644
 --- a/chrome/browser/performance_manager/policies/background_tab_loading_policy.h

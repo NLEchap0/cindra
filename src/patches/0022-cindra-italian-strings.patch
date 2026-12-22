@@ -1,0 +1,14 @@
+diff --git a/chrome/app/resources/generated_resources_it.xtb b/chrome/app/resources/generated_resources_it.xtb
+index 9ed5954008..8311536281 100644
+--- a/chrome/app/resources/generated_resources_it.xtb
++++ b/chrome/app/resources/generated_resources_it.xtb
+@@ -7639,4 +7639,8 @@ Conserva il file di chiave in un luogo sicuro. Ti servirà per creare nuove vers
+ <translation id="998347228911661591">Sincronizza i gruppi di schede</translation>
+ <translation id="998747458861718449">I&amp;speziona</translation>
+ <translation id="998852291477823323">L'azione non è stata consentita dalle policy configurate.</translation>
++<translation id="6563782719181757479">Blocca annunci e tracker</translation>
++<translation id="1078803128722206063">Cindra blocca i domini pubblicitari e di tracciamento noti. La lista è integrata e viene aggiornata solo con Cindra.</translation>
++<translation id="8540666473246803645">Google Chrome</translation>
++<translation id="50990470410139065">Importati da Chrome</translation>
+ </translationbundle>
+\ No newline at end of file
