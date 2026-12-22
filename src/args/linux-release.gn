@@ -1,0 +1,18 @@
+# Cindra Linux x64 preview build (Debian/Ubuntu packaging).
+# Official release settings without ThinLTO so the Linux port can be built and
+# iterated on in a container without a multi-hour LTO link.
+is_debug = false
+is_component_build = false
+is_official_build = true
+use_thin_lto = false
+chrome_pgo_phase = 0
+symbol_level = 0
+blink_symbol_level = 0
+target_cpu = "x64"
+target_os = "linux"
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+enable_widevine = true
+dcheck_always_on = false
+is_cfi = false
+treat_warnings_as_errors = false
