@@ -45,3 +45,12 @@ SHA-256 hashes: `docs/evidence/batch2/installer-hashes.txt`.
 - Update the distribution tag `_chromium` passed by
   `chrome/installer/mini_installer/BUILD.gn` if needed for Cindra identity.
 - Implement the minimal signed updater and its feed.
+
+## Update 2026-12-22
+
+Installer/updater tooling is implemented (see `docs/release-checklist.md`,
+`scripts/verify-installer.ps1`, `scripts/release-feed.ps1`,
+`scripts/sign-release.ps1`, `scripts/updater/` and 47 offline updater tests).
+The final 0.1.0 completion build also bundles the opt-in ad-block CRX in
+`Extensions\` via `default_extensions`; signing and clean-VM validation remain
+blocked on the user's Authenticode certificate and VM tooling.

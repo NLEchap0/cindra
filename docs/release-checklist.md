@@ -1,37 +1,97 @@
 # Cindra release checklist (M5)
 
-Run this for every published build. Nothing is published unsigned.
+Run this for every published build. **Nothing is published unsigned.**
+Several gates stay blocked until the user provides an Authenticode
+certificate in the Windows certificate store and a clean VM is available;
+scripts fail closed rather than weakening those gates.
 
 ## Versioning
 
 - Base: Chromium `MAJOR.MINOR.BUILD.PATCH` from `chromium/src/chrome/VERSION`.
+- Cindra release: `version.json` (`version`, `chromiumVersion`); keep
+  `VersionUI::kCindraVersion` in `chrome/browser/ui/webui/version/version_ui.h`
+  and the About page prefix in
+  `chrome/browser/resources/settings/about_page/about_page.html.ts` in sync,
+  and bump the bundled ad-block manifest version if its rules/package changed.
+  `chrome://version` shows `0.1.0 (Chromium 162.0.8223.0)` and
+  `chrome://settings/help` shows `Cindra 0.1.0 · Version 162.0.8223.0 ...`.
 - Cindra release tag: `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
-  (for example `v0.1.0+chromium.162.0.8223.0`). Record the exact base and the
-  repo commit in the release notes.
-- Update the version shown in Cindra's about page before tagging (M5 task).
+  (for example `v0.1.0+chromium.162.0.8223.0`).
+- Generate machine-readable metadata before publishing:
+  `powershell -File scripts/release-metadata.ps1` →
+  `dist/release-metadata.json` (version, Chromium base, git commit, artifact
+  SHA-256 hashes). Commit the repo-side version files, not `dist/`.
 
 ## Build and package
 
 1. Clean checkout at the release commit; apply the patch series
-   (`scripts/apply-patches.ps1`); verify with `scripts/tests/script-checks.ps1`.
-2. Build the release args with PGO phase 2:
+   (`scripts/apply-patches.ps1`); verify with
+   `powershell -File scripts/tests/script-checks.ps1` (syntax, patch reverse
+   apply, NTP/branding/adblock/version metadata checks, offline updater tests,
+   installer metadata).
+2. Prepare the bundled ad-block CRX if its rules/manifest/icons changed:
+   `python scripts/build-adblock-override.py` (needs the local, untracked
+   `src/overrides/adblock/cindra_adblock.key.pem`; the CRX is committed via
+   patch `0020-cindra-adblock` and copied to `out/PgoUse/extensions/` by the
+   `default_extensions` target). Never commit the key.
+3. Build the release args with PGO phase 2:
    `scripts/build.ps1 -Config PgoUse` (profile merged by
-   `scripts/collect-pgo.ps1`; V8 builtins profiles downloaded).
-3. Build the installer target: `ninja -C out/PgoUse mini_installer` and copy
-   `mini_installer.exe` plus `CHROME_VERSION` metadata. Verify the installer
-   icon, product name, uninstall entry and install path are Cindra's.
-4. Bundle `LICENSE`, Chromium's `LICENSE`/`about:credits` and third-party
-   notices (OFL fonts, Widevine terms). Update docs/evidence with the
-   licence files.
+   `scripts/collect-pgo.ps1`; V8 builtins profiles downloaded). For the normal
+   incremental verification build use
+   `powershell -File scripts/build-installer.ps1` or
+   `ninja -C out/PgoUse chrome mini_installer`.
+4. Verify the installer with
+   `powershell -File scripts/verify-installer.ps1 -Config PgoUse -OutFile
+   dist/installer-report.json` (product name, description, company, Chromium
+   version, hashes of `mini_installer.exe`/`setup.exe`/`chrome.exe`/
+   `chrome.dll`; add `-RequireSigned` for the release gate). There is no
+   `CHROME_VERSION` metadata file; metadata comes from the PE version resource
+   and `release-metadata.json`.
+5. Collect licences and notices:
+   `powershell -File scripts/collect-licenses.ps1` → `dist/licenses/` and
+   `THIRD_PARTY_NOTICES.md` (root + Chromium LICENSE, Instrument Sans and
+   JetBrains Mono OFL texts, Widevine files, and the bundled ad-block
+   extension's self-authored scope note).
+6. Optional opt-in installer integration test (backs up/restores
+   `HKCU\Software\Cindra`, refuses to run if an installed Cindra already
+   exists): `powershell -File scripts/tests/installer-tests.ps1
+   -AllowSystemChange`. Silent install success is exit 0; silent uninstall
+   (`setup.exe --uninstall --force-uninstall`) returns 19 (or 29) and removes
+   the app directory plus `HKCU\Software\Cindra`; `%LOCALAPPDATA%\Cindra\User
+   Data` survives unless `--delete-profile` is passed.
 
-## Signing
+## Signing and release feed
 
-- Sign `chrome.exe`, `chrome.dll`, `chrome_elf.dll`, `chrome_renderer.dll`,
-  `elevation_service.exe`, `notification_helper.exe`, `mini_installer.exe`
-  and the updater binary with SHA-256 Authenticode and a timestamp.
-- Verify with `signtool verify /pa /all`.
-- Never commit certificates or passwords; use the secure store. SmartScreen
-  reputation starts at zero for a new certificate.
+Blocked on the Authenticode certificate; **never bypass**.
+
+- Signing order is mandatory because the installer embeds signed binaries:
+  1. `powershell -File scripts/sign-release.ps1 -Stage PreArchive
+     -CertificateThumbprint <40-hex SHA-1 or 64-hex SHA-256 cert hash>`
+     signs `chrome.exe`, `chrome.dll`, `chrome_elf.dll`,
+     `chrome_renderer.dll`, `chrome_proxy.exe`, `chrome_pwa_launcher.exe`,
+     `notification_helper.exe`, `chrome_wer.dll`, `elevation_service.exe` (if
+     present) and `setup.exe` with SHA-256 Authenticode + timestamp.
+  2. Build/repackage `mini_installer.exe` from those signed binaries (e.g.
+     `ninja -C out/PgoUse mini_installer`).
+  3. `powershell -File scripts/sign-release.ps1 -Stage Installer
+     -CertificateThumbprint <same cert>` signs `mini_installer.exe`.
+- Verify with `signtool verify /pa /all` and with
+  `verify-installer.ps1 -RequireSigned`.
+- Build the update feed only for a signed installer and only with the pinned
+  publisher thumbprint:
+  `powershell -File scripts/release-feed.ps1 -Version 0.1.0 -InstallerPath
+  <signed mini_installer.exe> -Url https://github.com/.../mini_installer.exe
+  -PublisherThumbprint <64-hex SHA-256 Authenticode cert hash>`.
+  `release-feed.ps1` rejects unsigned/invalid installers, wrong publishers and
+  versions that do not match `version.json`.
+- Install the updater only with the same pinned SHA-256 thumbprint:
+  `powershell -File scripts/updater/install-updater.ps1 -PublisherThumbprint
+  <64-hex SHA-256 cert hash>` (scheduled task at logon + daily, HKCU Run
+  fallback; `-Uninstall` removes the task/Run entry and keeps logs).
+- Attach `mini_installer.exe`, its SHA-256, `release-metadata.json`, licences
+  and release notes to the GitHub release; attach `update.json` only after the
+  signed installer is uploaded and verified. Record the release under
+  `docs/evidence/<build-id>/`.
 
 ## Tests on the release candidate
 
@@ -42,21 +102,39 @@ Run this for every published build. Nothing is published unsigned.
 3. `node scripts/accessibility-audit.mjs --exe <release chrome.exe>` green
    (AX tree, rendered contrast, targets, keyboard/focus order, reflow, 200%
    text, reduced motion, high contrast, forced colors CSS), plus
-   `node scripts/ui-smoke.mjs` and `node scripts/session-smoke.mjs`.
-4. `node scripts/compat-smoke.mjs --exe <release chrome.exe> --report
-   docs/evidence/<build-id>/compat-smoke.json` green.
-5. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
-   sections 1-4 with evidence under `docs/evidence/<build-id>/`.
-6. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and
-   `scripts/startup-metrics.mjs` (Startup.BrowserWindow.FirstPaint) against
-   Chrome for Testing of the same Chromium version; record results.
-7. Manual assistive-technology pass: NVDA/Narrator on first-run card and new
-   tab page, Windows High Contrast visual check, 200% display scaling check.
-8. Clean-machine install, run, default-browser prompt, uninstall leaving user
-   data intact.
-9. Update-cycle test: install previous version, publish new version, verify
-   automatic update, version, extensions and profile survive; negative tests
-   (bad signature, corrupted payload, downgrade) are rejected.
+   `node scripts/ui-smoke.mjs` (IT and EN) and `node scripts/session-smoke.mjs`.
+4. `node scripts/adblock-smoke.mjs --exe <release chrome.exe>` green
+   (bundled extension off by default; pref on installs CRX and blocks;
+   Settings toggle/allowlist works; off uninstalls and allows; persists across
+   restart), plus `node scripts/compat-smoke.mjs --exe <release chrome.exe>
+   --report docs/evidence/<build-id>/compat-smoke.json` and
+   `node scripts/smoothness-smoke.mjs --exe <release chrome.exe> --tabs 32
+   --report docs/evidence/<build-id>/smoothness.json`.
+5. Chrome profile importer manual/automated pass against
+   `docs/extension-compat-checklist.md` PM-1..PM-9 using a disposable Chrome
+   test profile (never the personal profile): discovery lists Google Chrome
+   profiles, bookmarks/history/password v10/search engines/homepage import
+   without touching Chrome files; v20 app-bound passwords are skipped with a
+   count; startup pages are not imported (documented limitation); Chrome file
+   hashes are unchanged before/after and importing while Chrome runs does not
+   corrupt either profile.
+6. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
+   sections 1–4 with evidence under `docs/evidence/<build-id>/`.
+7. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and
+   `scripts/startup-metrics.mjs` against Chrome for Testing 162.0.8223.0
+   (same Chromium base); record medians and raw runs.
+8. Manual assistive-technology pass: NVDA/Narrator on first-run card, new tab
+   page and Settings ad-block toggle; Windows High Contrast visual check;
+   200% display scaling check.
+9. Clean-machine install, run, default-browser prompt, uninstall leaving user
+   data intact (not yet automated: no VM tooling installed on the current
+   machine; run before publishing).
+10. Update-cycle test: install previous signed version, publish new signed
+    version + update feed, verify automatic update, version, extensions and
+    profile survive; negative tests (bad signature, wrong thumbprint, corrupt
+    payload, hash mismatch, downgrade, HTTP URL) are rejected. Offline
+    negative tests run in `scripts/tests/updater-tests.ps1`; positive
+    signed-update validation needs the certificate and two releases.
 
 ## Publish
 
@@ -65,3 +143,15 @@ Run this for every published build. Nothing is published unsigned.
   uploaded and verified.
 - Record the release in `docs/evidence/<build-id>/` and update the README
   status.
+
+## Known blocked/manual-only items (as of 2026-12-22)
+
+- Authenticode signing, SmartScreen reputation and positive signed updater
+  cycle: blocked on the user's code-signing certificate.
+- Clean-VM/two-machine install test: no VM tooling (VirtualBox/VMware/Hyper-V/
+  QEMU) on this machine.
+- Widevine DRM playback and signed-in/Web Store paid content: build has
+  Widevine enabled and component update reachable; real DRM playback needs a
+  licensed external test service.
+- v20 app-bound Chrome passwords: undecryptable by design outside Chrome's
+  app-bound key; importer skips them.

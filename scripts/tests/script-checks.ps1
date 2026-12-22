@@ -152,5 +152,67 @@ if ((Test-Path $nodeExe) -and (Test-Path $tscJs)) {
   'SKIP  TypeScript compiler not present in checkout'
 }
 
+"== 11. updater library offline tests =="
+$r = Invoke-PsFile (Join-Path $root 'scripts\tests\updater-tests.ps1')
+Check 'updater-tests pass' ($r.Exit -eq 0 -and $r.Output -match '== summary: \d+ pass, 0 fail ==') ($r.Output -split "`n" | Select-Object -Last 1).Trim()
+
+"== 12. installer metadata (read-only) =="
+$installer = Join-Path $root 'chromium\src\out\PgoUse\mini_installer.exe'
+if (Test-Path -LiteralPath $installer) {
+  $r = Invoke-PsFile (Join-Path $root 'scripts\verify-installer.ps1') @('-Config', 'PgoUse')
+  Check 'installer metadata is Cindra' ($r.Exit -eq 0 -and $r.Output -match 'summary: \d+ pass, 0 fail') ($r.Output -split "`n" | Select-Object -Last 1).Trim()
+} else {
+  'SKIP  mini_installer.exe not built'
+}
+
+"== 13. version and bundled ad-block metadata =="
+$version = Get-Content -LiteralPath (Join-Path $root 'version.json') -Raw | ConvertFrom-Json
+Check 'version.json schema' ($version.name -eq 'Cindra' -and $version.version -match '^\d+\.\d+\.\d+$' -and $version.chromiumVersion -match '^\d+\.\d+\.\d+\.\d+$') "v$($version.version)+chromium.$($version.chromiumVersion)"
+$vuiPath = Join-Path $root 'chromium\src\chrome\browser\ui\webui\version\version_ui.h'
+$vui = if (Test-Path -LiteralPath $vuiPath) { Get-Content -LiteralPath $vuiPath -Raw } else { '' }
+Check 'version_ui.h Cindra version matches version.json' ($vui -match [regex]::Escape("kCindraVersion[] = `"$($version.version)`""))
+$vfile = Join-Path $root 'chromium\src\chrome\VERSION'
+if (Test-Path -LiteralPath $vfile) {
+  $vv = @{}
+  foreach ($line in Get-Content -LiteralPath $vfile) { if ($line -match '^([A-Z]+)=(\d+)$') { $vv[$Matches[1]] = $Matches[2] } }
+  $actualChromium = "$($vv['MAJOR']).$($vv['MINOR']).$($vv['BUILD']).$($vv['PATCH'])"
+  Check 'version.json Chromium version matches chrome/VERSION' ($version.chromiumVersion -eq $actualChromium) "$($version.chromiumVersion) vs $actualChromium"
+}
+$metaFile = Join-Path $env:TEMP ("cindra-release-meta-$([guid]::NewGuid().ToString('N')).json")
+try {
+  $r = Invoke-PsFile (Join-Path $root 'scripts\release-metadata.ps1') @('-OutFile', $metaFile)
+  $metaOk = $false
+  if ($r.Exit -eq 0 -and (Test-Path -LiteralPath $metaFile)) {
+    $rm = Get-Content -LiteralPath $metaFile -Raw | ConvertFrom-Json
+    $metaOk = ($rm.name -eq 'Cindra' -and $rm.version -eq $version.version -and $rm.chromiumVersion -eq $version.chromiumVersion -and $rm.tag -eq "v$($version.version)+chromium.$($version.chromiumVersion)")
+  }
+  Check 'release-metadata.ps1 outputs expected metadata' $metaOk
+} finally { Remove-Item -LiteralPath $metaFile -Force -ErrorAction SilentlyContinue }
+$aboutPath = Join-Path $root 'chromium\src\chrome\browser\resources\settings\about_page\about_page.html.ts'
+$aboutHtml = if (Test-Path -LiteralPath $aboutPath) { Get-Content -LiteralPath $aboutPath -Raw } else { '' }
+Check 'About page shows Cindra release version' ($aboutHtml -match [regex]::Escape("Cindra $($version.version) ·"))
+$adblockScript = Join-Path $root 'scripts\build-adblock-override.py'
+$r = & python $adblockScript --check 2>&1 | Out-String
+Check 'adblock CRX, rules and C++ constants are in sync' ($LASTEXITCODE -eq 0) ($r.Trim() -split "`n" | Select-Object -Last 1)
+$manifest = Get-Content -LiteralPath (Join-Path $root 'src\overrides\adblock\manifest.json') -Raw | ConvertFrom-Json
+$extConstPath = Join-Path $root 'chromium\src\chrome\common\extensions\extension_constants.h'
+$extConst = if (Test-Path -LiteralPath $extConstPath) { Get-Content -LiteralPath $extConstPath -Raw } else { '' }
+Check 'bundled adblock version matches manifest' ($manifest.version -eq '1.0.0' -and $extConst -match 'kCindraAdblockVersion\[\]\s*=\s*"1\.0\.0"')
+$privacyHtml = Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\resources\settings\privacy_page\privacy_page.html.ts') -Raw
+$privacyTs = Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\resources\settings\privacy_page\privacy_page.ts') -Raw
+$prefsUtil = Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\extensions\api\settings_private\prefs_util.cc') -Raw
+$privacyStrings = Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\ui\webui\settings\settings_localized_strings_provider.cc') -Raw
+$browserPrefs = Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\prefs\browser_prefs.cc') -Raw
+$itXtb = Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\app\resources\generated_resources_it.xtb') -Raw -Encoding UTF8
+Check 'adblock Settings toggle and strings wired' (
+  $privacyHtml -match 'pref-key="cindra\.adblock_enabled"' -and
+  $privacyTs -match "settings_toggle_button\.js" -and
+  $prefsUtil -match 'kCindraAdblockEnabled' -and
+  $privacyStrings -match 'cindraAdblockTitle' -and
+  $privacyStrings -match 'cindraAdblockDescription' -and
+  $itXtb -match 'Blocca annunci e tracker')
+Check 'adblock pref is registered and off by default' ($browserPrefs -match 'RegisterBooleanPref\(prefs::kCindraAdblockEnabled, false\)')
+Check 'bundled CRX is packaged in default_extensions' ((Get-Content -LiteralPath (Join-Path $root 'chromium\src\chrome\browser\extensions\default_extensions\BUILD.gn') -Raw) -match 'cindra_adblock\.crx')
+
 "== summary: $pass pass, $fail fail =="
 if ($fail -gt 0) { exit 1 }

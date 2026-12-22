@@ -3,6 +3,7 @@
 
 # Build output
 /out/
+/dist/
 
 # Agent scratch and session material
 /.superpowers/
