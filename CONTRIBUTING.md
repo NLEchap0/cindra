@@ -48,9 +48,15 @@ in issues or pull requests.
   - `new_tab_page/` - Lava NTP HTML template, CSS and TypeScript; built into
     the checkout's `new_tab_page.html` by `scripts/build-ntp-override.py`.
   - `theme/` - Lava `ui::ColorProvider` mixer.
+  - `adblock/` - bundled opt-in MV3 ad-block extension source, local rules
+    seed list and reserved CRX key (the untracked `.key.pem` stays local);
+    rebuilt with `python scripts/build-adblock-override.py`.
 - `scripts/` - sync, patch apply/export, build, PGO collection, benchmarking,
-  UI/accessibility audits, session smoke, compatibility smoke and the script
-  test suite.
+  UI/accessibility audits, session/adblock/smoothness/compatibility smoke,
+  installer/licence/release-metadata/feed/signing helpers, updater library and
+  the script test suite.
+- `version.json` - machine-readable Cindra release and Chromium base version
+  (keep in sync with the version UI and release tags).
 - `branding/` - Lava icons, wordmark, PNG exports and bundled OFL fonts.
 - `tests/` - fixtures, including the MV3/DNR compatibility extension.
 - `docs/` - design specs, architecture notes, release notes, checklists,
@@ -150,9 +156,24 @@ node scripts/ui-smoke.mjs --lang it                # Lava NTP and setup, IT
 node scripts/ui-smoke.mjs --lang en                # Lava NTP and setup, EN
 node scripts/compat-smoke.mjs                      # extensions/MV3/DNR/SW/storage/DevTools
 node scripts/session-smoke.mjs                     # background trim keeps sessions
+node scripts/adblock-smoke.mjs                     # opt-in bundled ad blocker + Settings toggle
+node scripts/smoothness-smoke.mjs --tabs 32        # tab-switch latency and scroll frames
 powershell -File scripts/measure-baseline.ps1 -Urls <urls...> -Runs 3
 node scripts/startup-metrics.mjs --urls <urls...>
+powershell -File scripts/release-metadata.ps1      # dist/release-metadata.json
+powershell -File scripts/verify-installer.ps1      # installer metadata/hashes (add -RequireSigned for release)
 ```
+
+Optional installer integration (backs up/restores `HKCU\Software\Cindra`;
+refuses to run if an installed Cindra already exists):
+
+```powershell
+powershell -File scripts/tests/installer-tests.ps1 -AllowSystemChange
+```
+
+Signing and release-feed scripts fail closed without a certificate and pinned
+publisher thumbprint; see [`docs/release-checklist.md`](docs/release-checklist.md).
+Never commit certificates, `.pem` keys or personal Chrome profiles.
 
 Reports can be written with `--report <json>` / `--screenshots <dir>`.
 Benchmark evidence goes under `docs/evidence/`; UI evidence goes under
@@ -177,9 +198,11 @@ Benchmark evidence goes under `docs/evidence/`; UI evidence goes under
 - Tags follow `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
   (for example `v0.1.0+chromium.162.0.8223.0`).
 - The release process is in [`docs/release-checklist.md`](docs/release-checklist.md).
-- **Cindra does not publish unsigned binaries.** The Windows installer,
-  signing and updater are pending; releases before those are source-only
-  developer previews. Release notes live in [`docs/releases/`](docs/releases/).
+- **Cindra does not publish unsigned binaries.** Installer and updater
+  tooling exist and pass offline negative tests, but signing and the signed
+  update cycle remain blocked on the Authenticode certificate; releases before
+  that are source-only developer previews. Release notes live in
+  [`docs/releases/`](docs/releases/).
 - Record tests, benchmarks and compatibility evidence in `docs/evidence/`.
 
 ## Credits and license
