@@ -1,7 +1,16 @@
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index d7ec5131e4..ba02155f2b 100644
+index d7ec5131e4..b37e0cc00f 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -59,7 +59,7 @@ export function getHtml(this: SettingsAboutPageElement) {
+         </div>
+         <a class="secondary settings-supporting-text"
+             ?hidden="${!this.shouldShowLearnMoreLink_()}" target="_blank"
+-            href="https://support.google.com/chrome?p=update_error"
++            href="https://cindra.webdevinnovations.ch/"
+             aria-label="$i18n{aboutLearnMoreUpdatingErrors}">
+           $i18n{learnMore}
+         </a>
 @@ -75,7 +75,7 @@ export function getHtml(this: SettingsAboutPageElement) {
        </span>
  </if>

@@ -1,0 +1,1523 @@
+diff --git a/chrome/app/profiles_strings.grdp b/chrome/app/profiles_strings.grdp
+index 4ce3db9dcc..18227b47dd 100644
+--- a/chrome/app/profiles_strings.grdp
++++ b/chrome/app/profiles_strings.grdp
+@@ -1042,8 +1042,8 @@
+     </message>
+ 
+     <!-- First Run Experience strings -->
+-    <message name="IDS_FRE_WELCOME_TITLE" desc="This string is the main headline of the first onboarding screen intended to introduce users to Google Chrome. It highlights productivity as a core value proposition. The tone should be motivating and professional. (CHAR LIMIT = 45)">
+-      The browser that gets more done
++    <message name="IDS_FRE_WELCOME_TITLE" desc="This string is the main headline of the first onboarding screen intended to introduce users to Cindra. (CHAR LIMIT = 45)">
++      Welcome to Cindra
+     </message>
+ 
+     <message name="IDS_FRE_SIGN_IN_SUBTITLE_0"
+diff --git a/chrome/app/theme/chromium/product_logo.svg b/chrome/app/theme/chromium/product_logo.svg
+index 5e0b254b8d..e5b5746cd5 100644
+--- a/chrome/app/theme/chromium/product_logo.svg
++++ b/chrome/app/theme/chromium/product_logo.svg
+@@ -1 +1,18 @@
+-<svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#a)"><path d="M128 191.995c35.346 0 64-28.654 64-64 0-35.347-28.654-64-64-64-35.346 0-64 28.654-64 64 0 35.346 28.654 64 64 64Z" fill="#fff"/><path d="M96.01 183.41a63.681 63.681 0 0 1-23.42-23.43l-.007.004-55.425-96a128.027 128.027 0 0 0 110.841 192.018l55.436-96.018a63.985 63.985 0 0 1-16.465 18.775 64.007 64.007 0 0 1-70.96 4.651Z" fill="#669DF6"/><path d="M191.991 127.984a63.683 63.683 0 0 1-8.581 31.996l.007.004-55.426 96a128.029 128.029 0 0 0 110.872-192H127.991a64 64 0 0 1 64 64Z" fill="#AECBFA"/><path d="M128 180c28.719 0 52-23.281 52-52s-23.281-52-52-52-52 23.281-52 52 23.281 52 52 52Z" fill="#1A73E8"/><path d="M95.99 72.59a63.684 63.684 0 0 1 32.001-8.566v-.008h110.851A128.035 128.035 0 0 0 127.991.026 128.028 128.028 0 0 0 17.13 63.999l55.436 96.018a64.003 64.003 0 0 1 4.65-70.961A64 64 0 0 1 95.991 72.59Z" fill="#1967D2"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h256v256H0z"/></clipPath></defs></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Cindra">
++  <defs>
++    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
++      <stop offset="0%" stop-color="#FF7A45" stop-opacity="0.32"/>
++      <stop offset="100%" stop-color="#FF7A45" stop-opacity="0"/>
++    </radialGradient>
++    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
++      <stop offset="0%" stop-color="#FFB27A"/>
++      <stop offset="100%" stop-color="#FF7A45"/>
++    </linearGradient>
++  </defs>
++  <rect width="256" height="256" rx="60" fill="#16120F"/>
++  <rect x="2" y="2" width="252" height="252" rx="58" fill="none" stroke="#33291F" stroke-width="4"/>
++  <circle cx="128" cy="128" r="96" fill="url(#halo)"/>
++  <circle cx="128" cy="128" r="52" fill="none" stroke="#F2E9E1" stroke-width="20"
++          stroke-linecap="round" stroke-dasharray="240 87" transform="rotate(46.5 128 128)"/>
++  <circle cx="128" cy="128" r="16" fill="url(#ember)"/>
++</svg>
+diff --git a/chrome/app/theme/chromium/product_logo_animation.svg b/chrome/app/theme/chromium/product_logo_animation.svg
+index 3b0ebc6520..db6ec94217 100644
+--- a/chrome/app/theme/chromium/product_logo_animation.svg
++++ b/chrome/app/theme/chromium/product_logo_animation.svg
+@@ -1,43 +1,18 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+-  <g opacity="1" style="mix-blend-mode:normal">
+-    <defs>
+-      <clipPath id="a" width="200%" height="200%" x="-50%" y="-50%">
+-        <path fill="#fff" d="M0 160V0h160v160z" clip-rule="nonzero" />
+-      </clipPath>
+-    </defs>
+-    <g clip-path="url(#a)">
+-      <g transform="matrix(0 -1 1 0 .01 160)">
+-        <g id="b" opacity="0" style="mix-blend-mode:normal">
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#669DF6" fill-opacity="1" fill-rule="nonzero" d="M59.994 74.641a39.8 39.8 0 0 1-14.637-14.643l-.004.002L10.712 0a80.017 80.017 0 0 0 69.275 120.011l34.648-60.01a39.99 39.99 0 0 1-24.288 18.637 40.004 40.004 0 0 1-30.353-3.997z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(0 39.973)" />
+-          </g>
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#AECBFA" fill-opacity="1" fill-rule="nonzero" d="M40 40a39.802 39.802 0 0 1-5.363 19.998l.004.002L0 120A80.018 80.018 0 0 0 69.295 0H0a40 40 0 0 1 40 40z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(79.983 39.973)" />
+-          </g>
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#1967D2" fill-opacity="1" fill-rule="nonzero" d="M49.288 45.352a39.802 39.802 0 0 1 20-5.354v-.005h69.282A80.022 80.022 0 0 0 69.288 0 80.017 80.017 0 0 0 0 39.982l34.647 60.011a40.002 40.002 0 0 1 14.641-54.64z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(10.694)" />
+-          </g>
+-        </g>
+-      </g>
+-      <g transform="translate(40 39.997)">
+-        <g id="c" opacity="0" style="mix-blend-mode:normal">
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#FFF" fill-opacity="1" fill-rule="nonzero" d="M40 80c22.091 0 40-17.909 40-40S62.091 0 40 0 0 17.909 0 40s17.909 40 40 40z" opacity="1" style="mix-blend-mode:NORMAL" />
+-          </g>
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#1A73E8" fill-opacity="1" fill-rule="nonzero" d="M32.5 65C50.45 65 65 50.45 65 32.5S50.45 0 32.5 0 0 14.55 0 32.5 14.55 65 32.5 65z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(7.5 7.503)" />
+-          </g>
+-        </g>
+-      </g>
+-    </g>
+-  </g>
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="rotate" values="0 79.9912 79.9923;0 79.9912 79.9923;90 79.9912 79.9923" />
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="79.9912 79.9923;79.9912 79.9923;79.9912 79.9923" />
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="scale" values="1 1;1 1;0.5625 0.5625" />
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="-79.9912 -79.9923;-79.9912 -79.9923;-79.9912 -79.9923" />
+-  <animate attributeName="opacity" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" values="0;0;1" />
+-  <animateTransform additive="sum" fill="freeze" attributeName="transform" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="40 40.0001;40 40.0001;40 40.0001" />
+-  <animateTransform additive="sum" fill="freeze" attributeName="transform" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="scale" values="0.3 0.3;2 2;0.56 0.56" />
+-  <animateTransform additive="sum" fill="freeze" attributeName="transform" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="-40 -40.0001;-40 -40.0001;-40 -40.0001" />
+-  <animate attributeName="opacity" fill="freeze" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" values="0;1;1" />
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Cindra">
++  <defs>
++    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
++      <stop offset="0%" stop-color="#FF7A45" stop-opacity="0.32"/>
++      <stop offset="100%" stop-color="#FF7A45" stop-opacity="0"/>
++    </radialGradient>
++    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
++      <stop offset="0%" stop-color="#FFB27A"/>
++      <stop offset="100%" stop-color="#FF7A45"/>
++    </linearGradient>
++  </defs>
++  <rect width="160" height="160" rx="38" fill="#16120F"/>
++  <rect x="1.5" y="1.5" width="157" height="157" rx="36.5" fill="none" stroke="#33291F" stroke-width="3"/>
++  <circle cx="80" cy="80" r="60" fill="url(#halo)"/>
++  <circle cx="80" cy="80" r="32.5" fill="none" stroke="#F2E9E1" stroke-width="12.5"
++          stroke-linecap="round" stroke-dasharray="150 54" transform="rotate(46.5 80 80)"/>
++  <circle cx="80" cy="80" r="10" fill="url(#ember)"/>
+ </svg>
+diff --git a/chrome/browser/cindra/BUILD.gn b/chrome/browser/cindra/BUILD.gn
+new file mode 100644
+index 0000000000..1ff530b2e4
+--- /dev/null
++++ b/chrome/browser/cindra/BUILD.gn
+@@ -0,0 +1,26 @@
++# Copyright 2026 The Cindra Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++source_set("cindra") {
++  sources = [ "cindra_backup_service.cc" ]
++  public = [ "cindra_backup_service.h" ]
++  deps = [
++    "//base",
++    "//chrome/browser/bookmarks",
++    "//chrome/browser/history",
++    "//chrome/browser/importer",
++    "//chrome/browser/profiles:profile",
++    "//chrome/browser/search_engines",
++    "//chrome/common",
++    "//components/bookmarks/browser",
++    "//components/bookmarks/common",
++    "//components/history/core/browser",
++    "//components/prefs",
++    "//components/search_engines",
++    "//components/user_data_importer/common",
++    "//components/version_info",
++    "//sql",
++    "//url",
++  ]
++}
+diff --git a/chrome/browser/cindra/cindra_backup_service.cc b/chrome/browser/cindra/cindra_backup_service.cc
+new file mode 100644
+index 0000000000..22fc013071
+--- /dev/null
++++ b/chrome/browser/cindra/cindra_backup_service.cc
+@@ -0,0 +1,597 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "chrome/browser/cindra/cindra_backup_service.h"
++
++#include <stdint.h>
++
++#include <algorithm>
++#include <iterator>
++#include <memory>
++#include <optional>
++#include <set>
++#include <string>
++#include <string_view>
++#include <utility>
++#include <vector>
++
++#include "base/files/file_path.h"
++#include "base/files/file_util.h"
++#include "base/functional/bind.h"
++#include "base/json/json_reader.h"
++#include "base/json/json_writer.h"
++#include "base/logging.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/threading/thread_restrictions.h"
++#include "base/time/time.h"
++#include "base/values.h"
++#include "chrome/browser/bookmarks/bookmark_model_factory.h"
++#include "chrome/browser/history/history_service_factory.h"
++#include "chrome/browser/importer/profile_writer.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/search_engines/template_url_service_factory.h"
++#include "chrome/common/pref_names.h"
++#include "components/bookmarks/browser/bookmark_model.h"
++#include "components/bookmarks/common/bookmark_pref_names.h"
++#include "components/history/core/browser/history_service.h"
++#include "components/history/core/browser/history_types.h"
++#include "components/prefs/pref_service.h"
++#include "components/search_engines/template_url.h"
++#include "components/search_engines/template_url_service.h"
++#include "components/user_data_importer/common/imported_bookmark_entry.h"
++#include "components/user_data_importer/common/importer_data_types.h"
++#include "components/version_info/version_info.h"
++#include "sql/database.h"
++#include "sql/statement.h"
++#include "url/gurl.h"
++
++namespace cindra {
++namespace {
++
++inline constexpr char kBackupFormat[] = "cindra-backup";
++inline constexpr int kBackupFormatVersion = 1;
++
++inline constexpr sql::Database::Tag kBackupDatabaseTag{"ChromeImporter"};
++
++constexpr const char* kExportedPrefs[] = {
++    prefs::kCindraAdblockEnabled,
++    "cindra.quick_links",
++    prefs::kHomePage,
++    prefs::kHomePageIsNewTabPage,
++    prefs::kShowHomeButton,
++    prefs::kRestoreOnStartup,
++    prefs::kURLsToRestoreOnStartup,
++    bookmarks::prefs::kShowBookmarkBar,
++};
++
++std::optional<base::DictValue> ReadJsonDictFile(const base::FilePath& path) {
++  std::string contents;
++  if (!base::ReadFileToString(path, &contents)) {
++    return std::nullopt;
++  }
++  return base::JSONReader::ReadDict(contents,
++                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++}
++
++
++// Copies a SQLite database and its sidecars to a temporary directory, then
++// opens the copy. This avoids interfering with the live profile database and
++// captures committed WAL frames.
++std::unique_ptr<sql::Database> CopyAndOpenDatabase(
++    const base::FilePath& source_dir,
++    const std::string& file_name,
++    const base::FilePath& temp_dir) {
++  const base::FilePath source = source_dir.AppendASCII(file_name);
++  if (!base::PathExists(source)) {
++    return nullptr;
++  }
++  const base::FilePath dest = temp_dir.AppendASCII(file_name);
++  if (!base::CopyFile(source, dest)) {
++    return nullptr;
++  }
++  const base::FilePath::StringType kSidecarSuffixes[] = {
++      FILE_PATH_LITERAL("-wal"), FILE_PATH_LITERAL("-shm"),
++      FILE_PATH_LITERAL("-journal")};
++  for (const auto& suffix : kSidecarSuffixes) {
++    const base::FilePath source_sidecar(source.value() + suffix);
++    if (!base::PathExists(source_sidecar)) {
++      continue;
++    }
++    const base::FilePath dest_sidecar(dest.value() + suffix);
++    base::CopyFile(source_sidecar, dest_sidecar);
++  }
++  auto db = std::make_unique<sql::Database>(kBackupDatabaseTag);
++  if (!db->Open(dest)) {
++    return nullptr;
++  }
++  return db;
++}
++
++base::Time ParseBackupTimestamp(const base::DictValue& node,
++                                std::string_view key) {
++  const base::Value* value = node.Find(key);
++  if (!value) {
++    return base::Time();
++  }
++  int64_t microseconds = 0;
++  if (std::optional<std::string_view> string_value = value->GetIfStr()) {
++    if (!base::StringToInt64(*string_value, &microseconds)) {
++      return base::Time();
++    }
++  } else if (std::optional<int> int_value = value->GetIfInt()) {
++    microseconds = *int_value;
++  } else if (std::optional<double> double_value = value->GetIfDouble()) {
++    microseconds = static_cast<int64_t>(*double_value);
++  } else {
++    return base::Time();
++  }
++  if (microseconds <= 0) {
++    return base::Time();
++  }
++  return base::Time::FromDeltaSinceWindowsEpoch(
++      base::Microseconds(microseconds));
++}
++
++std::u16string GetBookmarkNodeTitle(const base::DictValue& node) {
++  if (std::optional<std::string_view> name = node.FindStr("name")) {
++    return base::UTF8ToUTF16(*name);
++  }
++  return std::u16string();
++}
++
++void AppendBookmarkChildren(
++    const base::DictValue& folder,
++    bool in_toolbar,
++    const std::vector<std::u16string>& path,
++    int* count,
++    std::vector<user_data_importer::ImportedBookmarkEntry>* bookmarks) {
++  const base::ListValue* children = folder.FindList("children");
++  if (!children) {
++    return;
++  }
++  for (const base::Value& child_value : *children) {
++    const base::DictValue* child = child_value.GetIfDict();
++    if (!child) {
++      continue;
++    }
++    const std::u16string title = GetBookmarkNodeTitle(*child);
++    const base::Time creation_time = ParseBackupTimestamp(*child, "date_added");
++    const std::optional<std::string_view> type = child->FindStr("type");
++    if (type && *type == "url") {
++      const std::optional<std::string_view> url_string = child->FindStr("url");
++      if (!url_string) {
++        continue;
++      }
++      const GURL url(*url_string);
++      if (!url.is_valid()) {
++        continue;
++      }
++      user_data_importer::ImportedBookmarkEntry entry;
++      entry.in_toolbar = in_toolbar;
++      entry.is_folder = false;
++      entry.url = url;
++      entry.path = path;
++      entry.title = title;
++      entry.creation_time = creation_time;
++      bookmarks->push_back(std::move(entry));
++      ++(*count);
++    } else if (type && *type == "folder") {
++      const base::ListValue* grandchildren = child->FindList("children");
++      if (!grandchildren || grandchildren->empty()) {
++        user_data_importer::ImportedBookmarkEntry entry;
++        entry.in_toolbar = in_toolbar;
++        entry.is_folder = true;
++        entry.path = path;
++        entry.title = title;
++        entry.creation_time = creation_time;
++        bookmarks->push_back(std::move(entry));
++      } else {
++        std::vector<std::u16string> child_path = path;
++        child_path.push_back(title);
++        AppendBookmarkChildren(*child, in_toolbar, child_path, count,
++                               bookmarks);
++      }
++    }
++  }
++}
++
++std::unique_ptr<TemplateURL> CreateTemplateURLFromBackup(
++    const base::DictValue& entry) {
++  auto short_name = entry.FindStr("shortName");
++  auto keyword = entry.FindStr("keyword");
++  auto url = entry.FindStr("url");
++  if (!short_name || !keyword || !url || url->empty() || keyword->empty()) {
++    return nullptr;
++  }
++  TemplateURLData data;
++  data.SetKeyword(base::UTF8ToUTF16(*keyword));
++  data.SetShortName(base::UTF8ToUTF16(*short_name));
++  data.SetURL(TemplateURLRef::DisplayURLToURLRef(base::UTF8ToUTF16(*url)));
++  return std::make_unique<TemplateURL>(data);
++}
++
++}  // namespace
++
++std::string DefaultQuickLinksJson() {
++  return R"([{"title":"WebDev Innovations","url":"https://www.webdevinnovations.ch/"},{"title":"Cindra","url":"https://cindra.webdevinnovations.ch/"}])";
++}
++
++bool IsValidQuickLinksJson(const std::string& json) {
++  std::optional<base::ListValue> list =
++      base::JSONReader::ReadList(json, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++  if (!list) {
++    return false;
++  }
++  if (list->size() > 24) {
++    return false;
++  }
++  for (const base::Value& item : *list) {
++    const base::DictValue* dict = item.GetIfDict();
++    if (!dict) {
++      return false;
++    }
++    auto title = dict->FindStr("title");
++    auto url = dict->FindStr("url");
++    if (!title || title->empty() || title->size() > 80) {
++      return false;
++    }
++    if (!url || url->empty() || url->size() > 2048) {
++      return false;
++    }
++    GURL parsed(*url);
++    if (!parsed.is_valid() || !parsed.SchemeIsHTTPOrHTTPS()) {
++      return false;
++    }
++  }
++  return true;
++}
++
++base::DictValue BuildBackup(Profile* profile, const BackupOptions& options) {
++  base::DictValue backup;
++  backup.Set("format", kBackupFormat);
++  backup.Set("formatVersion", kBackupFormatVersion);
++  backup.Set("createdAt", base::Time::Now().InSecondsFSinceUnixEpoch());
++  backup.Set("chromiumVersion", version_info::GetVersionNumber());
++
++  base::DictValue exported_options;
++  exported_options.Set("bookmarks", options.bookmarks);
++  exported_options.Set("history", options.history);
++  exported_options.Set("preferences", options.preferences);
++  exported_options.Set("searchEngines", options.search_engines);
++  backup.Set("options", std::move(exported_options));
++
++  const base::FilePath profile_path = profile->GetPath();
++  const std::string quick_links =
++      profile->GetPrefs()->GetString(kQuickLinksPref);
++
++  if (options.bookmarks) {
++    std::optional<base::DictValue> bookmarks =
++        ReadJsonDictFile(profile_path.AppendASCII("Bookmarks"));
++    if (bookmarks) {
++      backup.Set("bookmarks", std::move(*bookmarks));
++    }
++  }
++
++  if (options.history) {
++    base::FilePath temp_dir;
++    if (base::CreateNewTempDirectory(FILE_PATH_LITERAL("cindra-backup-"),
++                                     &temp_dir)) {
++      base::ListValue history;
++      if (std::unique_ptr<sql::Database> db =
++              CopyAndOpenDatabase(profile_path, "History", temp_dir)) {
++        const char query[] =
++            "SELECT url, title, visit_count, typed_count, last_visit_time, "
++            "hidden FROM urls";
++        sql::Statement s(db->GetUniqueStatement(query));
++        if (s.is_valid()) {
++          while (s.Step()) {
++            const std::string url = s.ColumnString(0);
++            if (url.empty()) {
++              continue;
++            }
++            base::DictValue row;
++            row.Set("url", url);
++            row.Set("title", s.ColumnString(1));
++            row.Set("visitCount", s.ColumnInt(2));
++            row.Set("typedCount", s.ColumnInt(3));
++            row.Set("lastVisit",
++                    base::NumberToString(s.ColumnInt64(4)));
++            row.Set("hidden", s.ColumnInt(5) != 0);
++            history.Append(std::move(row));
++          }
++        }
++      }
++      base::DeletePathRecursively(temp_dir);
++      backup.Set("history", std::move(history));
++    }
++  }
++
++  if (options.search_engines) {
++    base::FilePath temp_dir;
++    if (base::CreateNewTempDirectory(FILE_PATH_LITERAL("cindra-backup-"),
++                                     &temp_dir)) {
++      base::ListValue engines;
++      if (std::unique_ptr<sql::Database> db =
++              CopyAndOpenDatabase(profile_path, "Web Data", temp_dir)) {
++        const bool has_is_active =
++            db->IsSQLValid("SELECT is_active FROM keywords LIMIT 1");
++        const std::string query =
++            has_is_active
++                ? "SELECT short_name, keyword, url FROM keywords "
++                  "WHERE is_active = 1"
++                : "SELECT short_name, keyword, url FROM keywords";
++        sql::Statement s(db->GetUniqueStatement(query));
++        if (s.is_valid()) {
++          while (s.Step()) {
++            const std::string short_name = s.ColumnString(0);
++            const std::string keyword = s.ColumnString(1);
++            const std::string url = s.ColumnString(2);
++            if (keyword.empty() || url.empty()) {
++              continue;
++            }
++            base::DictValue row;
++            row.Set("shortName", short_name.empty() ? keyword : short_name);
++            row.Set("keyword", keyword);
++            row.Set("url", url);
++            engines.Append(std::move(row));
++          }
++        }
++      }
++      base::DeletePathRecursively(temp_dir);
++      backup.Set("searchEngines", std::move(engines));
++    }
++    TemplateURLService* service =
++        TemplateURLServiceFactory::GetForProfile(profile);
++    if (service && service->loaded()) {
++      if (const TemplateURL* default_engine =
++              service->GetDefaultSearchProvider()) {
++        base::DictValue default_engine_dict;
++        default_engine_dict.Set("keyword",
++                                base::UTF16ToUTF8(default_engine->keyword()));
++        default_engine_dict.Set(
++            "shortName", base::UTF16ToUTF8(default_engine->short_name()));
++        backup.Set("defaultSearchEngine", std::move(default_engine_dict));
++      }
++    }
++  }
++
++  if (options.preferences) {
++    base::DictValue prefs;
++    PrefService* pref_service = profile->GetPrefs();
++    for (const char* pref_name : kExportedPrefs) {
++      const PrefService::Preference* pref =
++          pref_service->FindPreference(pref_name);
++      if (!pref || pref->IsManaged()) {
++        continue;
++      }
++      prefs.Set(pref_name, pref_service->GetValue(pref_name).Clone());
++    }
++    prefs.Set(kQuickLinksPref,
++              (!quick_links.empty() && IsValidQuickLinksJson(quick_links))
++                  ? quick_links
++                  : DefaultQuickLinksJson());
++    backup.Set("preferences", std::move(prefs));
++  }
++
++  return backup;
++}
++
++bool WriteBackupFile(const base::FilePath& path,
++                     const base::DictValue& backup,
++                     std::string* error) {
++  std::string json;
++  if (!base::JSONWriter::WriteWithOptions(
++          backup, base::JSONWriter::OPTIONS_PRETTY_PRINT, &json)) {
++    if (error) {
++      *error = "serialization_failed";
++    }
++    return false;
++  }
++  if (!base::WriteFile(path, json)) {
++    if (error) {
++      *error = "write_failed";
++    }
++    return false;
++  }
++  return true;
++}
++
++bool ReadBackupFile(const base::FilePath& path,
++                    base::DictValue* backup,
++                    std::string* error) {
++  std::string contents;
++  if (!base::ReadFileToString(path, &contents)) {
++    if (error) {
++      *error = "read_failed";
++    }
++    return false;
++  }
++  std::optional<base::DictValue> parsed = base::JSONReader::ReadDict(
++      contents, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++  if (!parsed) {
++    if (error) {
++      *error = "invalid_json";
++    }
++    return false;
++  }
++  if (parsed->FindStr("format") != kBackupFormat) {
++    if (error) {
++      *error = "invalid_format";
++    }
++    return false;
++  }
++  const std::optional<int> version = parsed->FindInt("formatVersion");
++  if (!version || *version < 1 || *version > kBackupFormatVersion) {
++    if (error) {
++      *error = "unsupported_version";
++    }
++    return false;
++  }
++  *backup = std::move(*parsed);
++  return true;
++}
++
++bool ImportBackup(Profile* profile,
++                  const base::DictValue& backup,
++                  ImportSummary* summary,
++                  std::string* error) {
++  if (backup.FindStr("format") != kBackupFormat) {
++    if (error) {
++      *error = "invalid_format";
++    }
++    return false;
++  }
++  const std::optional<int> version = backup.FindInt("formatVersion");
++  if (!version || *version < 1 || *version > kBackupFormatVersion) {
++    if (error) {
++      *error = "unsupported_version";
++    }
++    return false;
++  }
++
++  ImportSummary result;
++  auto writer = base::MakeRefCounted<ProfileWriter>(profile);
++
++  // Bookmarks.
++  if (const base::DictValue* bookmarks = backup.FindDict("bookmarks")) {
++    const base::DictValue* roots = bookmarks->FindDict("roots");
++    if (roots) {
++      bookmarks::BookmarkModel* model =
++          BookmarkModelFactory::GetForBrowserContext(profile);
++      if (!model || !model->loaded()) {
++        if (error) {
++          *error = "bookmarks_not_ready";
++        }
++        return false;
++      }
++      std::vector<user_data_importer::ImportedBookmarkEntry> entries;
++      int count = 0;
++      if (const base::DictValue* bar = roots->FindDict("bookmark_bar")) {
++        std::u16string root_name = GetBookmarkNodeTitle(*bar);
++        if (root_name.empty()) {
++          root_name = u"Bookmarks bar";
++        }
++        AppendBookmarkChildren(*bar, /*in_toolbar=*/true, {root_name}, &count,
++                               &entries);
++      }
++      if (const base::DictValue* other = roots->FindDict("other")) {
++        AppendBookmarkChildren(*other, /*in_toolbar=*/false, {}, &count,
++                               &entries);
++      }
++      if (const base::DictValue* synced = roots->FindDict("synced")) {
++        std::u16string root_name = GetBookmarkNodeTitle(*synced);
++        if (root_name.empty()) {
++          root_name = u"Mobile bookmarks";
++        }
++        AppendBookmarkChildren(*synced, /*in_toolbar=*/false, {root_name},
++                               &count, &entries);
++      }
++      if (!entries.empty()) {
++        writer->AddBookmarks(entries, u"Backup Cindra");
++        result.bookmarks = count;
++      }
++    }
++  }
++
++  // History.
++  if (const base::ListValue* history = backup.FindList("history")) {
++    history::URLRows rows;
++    for (const base::Value& item : *history) {
++      const base::DictValue* entry = item.GetIfDict();
++      if (!entry) {
++        continue;
++      }
++      auto url_string = entry->FindStr("url");
++      if (!url_string) {
++        continue;
++      }
++      GURL url(*url_string);
++      if (!url.is_valid()) {
++        continue;
++      }
++      history::URLRow row(url);
++      if (auto title = entry->FindStr("title")) {
++        row.set_title(base::UTF8ToUTF16(*title));
++      }
++      row.set_visit_count(entry->FindInt("visitCount").value_or(1));
++      row.set_typed_count(entry->FindInt("typedCount").value_or(0));
++      base::Time last_visit = ParseBackupTimestamp(*entry, "lastVisit");
++      row.set_last_visit(last_visit.is_null() ? base::Time::Now() : last_visit);
++      row.set_hidden(entry->FindBool("hidden").value_or(false));
++      rows.push_back(std::move(row));
++    }
++    if (!rows.empty()) {
++      writer->AddHistoryPage(rows, history::SOURCE_BROWSED);
++      result.history = static_cast<int>(rows.size());
++    }
++  }
++
++  // Search engines (and default keyword if present).
++  if (const base::ListValue* engines = backup.FindList("searchEngines")) {
++    TemplateURLService::OwnedTemplateURLVector turls;
++    for (const base::Value& item : *engines) {
++      const base::DictValue* entry = item.GetIfDict();
++      if (!entry) {
++        continue;
++      }
++      if (std::unique_ptr<TemplateURL> turl =
++              CreateTemplateURLFromBackup(*entry)) {
++        turls.push_back(std::move(turl));
++      }
++    }
++    if (!turls.empty()) {
++      result.search_engines = static_cast<int>(turls.size());
++      writer->AddKeywords(std::move(turls), /*unique_on_host_and_path=*/true);
++    }
++  }
++  if (const base::DictValue* default_engine =
++          backup.FindDict("defaultSearchEngine")) {
++    auto keyword = default_engine->FindStr("keyword");
++    TemplateURLService* service =
++        TemplateURLServiceFactory::GetForProfile(profile);
++    if (keyword && service && service->loaded()) {
++      if (TemplateURL* turl =
++              service->GetTemplateURLForKeyword(base::UTF8ToUTF16(*keyword))) {
++        service->SetUserSelectedDefaultSearchProvider(turl);
++      }
++    }
++  }
++
++  // Preferences.
++  if (const base::DictValue* prefs = backup.FindDict("preferences")) {
++    PrefService* pref_service = profile->GetPrefs();
++    std::set<std::string> allowed(std::begin(kExportedPrefs),
++                                  std::end(kExportedPrefs));
++    for (const auto entry : *prefs) {
++      const std::string& name = entry.first;
++      const base::Value& value = entry.second;
++      if (!allowed.contains(name)) {
++        continue;
++      }
++      const PrefService::Preference* pref = pref_service->FindPreference(name);
++      if (!pref || pref->IsManaged()) {
++        continue;
++      }
++      if (name == kQuickLinksPref) {
++        const std::string* json = value.GetIfString();
++        if (!json || !IsValidQuickLinksJson(*json)) {
++          continue;
++        }
++      }
++      if (pref->GetValue()->type() != value.type()) {
++        continue;
++      }
++      pref_service->Set(name, value);
++      ++result.preferences;
++    }
++  }
++
++  if (summary) {
++    *summary = result;
++  }
++  return true;
++}
++
++}  // namespace cindra
+diff --git a/chrome/browser/cindra/cindra_backup_service.h b/chrome/browser/cindra/cindra_backup_service.h
+new file mode 100644
+index 0000000000..902a8e1d7b
+--- /dev/null
++++ b/chrome/browser/cindra/cindra_backup_service.h
+@@ -0,0 +1,66 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_BROWSER_CINDRA_CINDRA_BACKUP_SERVICE_H_
++#define CHROME_BROWSER_CINDRA_CINDRA_BACKUP_SERVICE_H_
++
++#include <string>
++
++#include "base/files/file_path.h"
++#include "base/values.h"
++
++class Profile;
++
++namespace cindra {
++
++// Preference storing the user's new tab quick links as a JSON array.
++inline constexpr char kQuickLinksPref[] = "cindra.quick_links";
++
++struct BackupOptions {
++  bool bookmarks = true;
++  bool history = true;
++  bool preferences = true;
++  bool search_engines = true;
++};
++
++// Default quick links for a fresh Cindra profile.
++std::string DefaultQuickLinksJson();
++
++// True when `json` is a valid Cindra quick-links list (possibly empty).
++bool IsValidQuickLinksJson(const std::string& json);
++
++// Builds a versioned JSON backup of local profile data. Bookmarks and history
++// are exported from copies of the profile databases so a running browser is
++// never modified.
++base::DictValue BuildBackup(Profile* profile, const BackupOptions& options);
++
++// Writes `backup` to `path` as UTF-8 pretty-printed JSON.
++bool WriteBackupFile(const base::FilePath& path,
++                     const base::DictValue& backup,
++                     std::string* error);
++
++// Reads and validates a .cindra backup file.
++bool ReadBackupFile(const base::FilePath& path,
++                    base::DictValue* backup,
++                    std::string* error);
++
++struct ImportSummary {
++  int bookmarks = 0;
++  int history = 0;
++  int search_engines = 0;
++  int preferences = 0;
++};
++
++// Merges a parsed backup into `profile`. Existing data is preserved: bookmarks
++// from a non-empty bookmark bar are placed in a "Backup Cindra" folder, history
++// entries are merged, and preferences are applied only when the backing pref
++// exists and is not managed.
++bool ImportBackup(Profile* profile,
++                  const base::DictValue& backup,
++                  ImportSummary* summary,
++                  std::string* error);
++
++}  // namespace cindra
++
++#endif  // CHROME_BROWSER_CINDRA_CINDRA_BACKUP_SERVICE_H_
+diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
+index 21777fe87d..86c20ad468 100644
+--- a/chrome/browser/net/profile_network_context_service.cc
++++ b/chrome/browser/net/profile_network_context_service.cc
+@@ -641,8 +641,9 @@ void ProfileNetworkContextService::ConfigureNetworkContextParams(
+ // static
+ void ProfileNetworkContextService::RegisterProfilePrefs(
+     user_prefs::PrefRegistrySyncable* registry) {
++  // Cindra: do not contact Google for network error suggestions.
+   registry->RegisterBooleanPref(embedder_support::kAlternateErrorPagesEnabled,
+-                                true);
++                                false);
+   registry->RegisterBooleanPref(prefs::kQuicAllowed, true);
+   registry->RegisterBooleanPref(prefs::kGloballyScopeHTTPAuthCacheEnabled,
+                                 false);
+diff --git a/chrome/browser/profiles/profile.cc b/chrome/browser/profiles/profile.cc
+index b25b3f1e5d..41223eaf66 100644
+--- a/chrome/browser/profiles/profile.cc
++++ b/chrome/browser/profiles/profile.cc
+@@ -356,9 +356,10 @@ const char Profile::kProfileKey[] = "__PROFILE__";
+ 
+ // static
+ void Profile::RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
++  // Cindra: never send address-bar keystrokes to the search engine by default.
+   registry->RegisterBooleanPref(
+       prefs::kSearchSuggestEnabled,
+-      true,
++      false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+ #if BUILDFLAG(IS_ANDROID)
+   registry->RegisterStringPref(
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index 6df3083f79..004aec1525 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -15,7 +15,7 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+       @click="${this.onPromoteUpdaterClick_}">
+     <div class="flex">
+       ${this.promoteUpdaterStatus_.text}
+-      <a href="https://support.google.com/chrome?p=update_chrome"
++      <a href="https://cindra.webdevinnovations.ch/"
+           target="_blank" id="updaterLearnMore"
+           @click="${this.onLearnMoreClick_}"
+           aria-label="$i18n{aboutLearnMoreUpdating}">
+diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/browser/resources/settings/page_visibility.ts
+index efc65967cf..8961fdcb90 100644
+--- a/chrome/browser/resources/settings/page_visibility.ts
++++ b/chrome/browser/resources/settings/page_visibility.ts
+@@ -36,7 +36,7 @@ export interface PageVisibility {
+ function createAll(visible: boolean): PageVisibility {
+   return {
+     a11y: visible,
+-    ai: visible,
++    ai: false,
+     appearance: visible,
+     bookmarksBar: visible,
+     defaultBrowser: visible,
+diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
+index e7626eeec5..a3574a5c7c 100644
+--- a/chrome/browser/resources/settings/people_page/people_page.html.ts
++++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
+@@ -3,11 +3,6 @@
+ // found in the LICENSE file.
+ 
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+-// clang-format off
+-// <if expr="not is_chromeos">
+-import {ChromeSigninAccessPoint} from '/shared/settings/people_page/sync_browser_proxy.js';
+-// </if>
+-// clang-format on
+ 
+ import type {SettingsPeoplePageElement} from './people_page.js';
+ 
+@@ -15,136 +10,62 @@ export function getHtml(this: SettingsPeoplePageElement) {
+   return html`<!--_html_template_start_-->
+ <settings-section page-title="$i18n{peoplePageTitle}">
+   <div>
+-
+-<if expr="not is_chromeos">
+-    ${this.shouldShowSyncAccountControl_() ? html`
+-      <settings-sync-account-control .syncStatus="${this.syncStatus!}"
+-          promo-label-with-account="$i18n{peopleSignInPrompt}"
+-          promo-label-with-no-account="$i18n{peopleSignInPrompt}"
+-          promo-secondary-label-with-account="$i18n{peopleSignInPromptSecondaryWithAccount}"
+-          promo-secondary-label-with-no-account="$i18n{peopleSignInPromptSecondaryWithNoAccount}"
+-          .accessPoint="${ChromeSigninAccessPoint.SETTINGS}">
+-      </settings-sync-account-control>
+-    ` : ''}
+-
+-    ${this.shouldLinkToProfileRow_() ? html`
+-      <div id="profile-row" class="cr-row first two-line"
+-          ?actionable="${this.isProfileActionable_}"
+-          @click="${this.onProfileClick_}">
+-        ${this.syncStatus ? html`
+-          <div id="profile-icon"
+-              style="background-image: ${
+-                  this.getIconImageSet_(this.profileIconUrl_)}">
+-          </div>
+-          <div class="flex cr-row-gap cr-padded-text text-elide">
+-            <span id="profile-name">${this.profileName_}</span>
+-          </div>
+-          <!-- The subpage arrow and role description are intentionally kept
+-               even when replaceManageProfileWithDialog opens a dialog, as
+-               this page is being replaced by Settings Home
+-               (kSettingsRefresh2026). -->
+-          <cr-icon-button class="subpage-arrow" aria-label="$i18n{editPerson}"
+-              aria-describedby="profile-name"
+-              aria-roledescription="$i18n{subpageArrowRoleDescription}">
+-          </cr-icon-button>
+-        ` : ''}
+-      </div>
+-    ` : ''}
+-</if>
+-
+-<if expr="is_chromeos">
+-    ${!this.shouldLinkToAccountSettingsPage_() ? html`
+-      <div id="profile-row" class="cr-row first two-line"
+-          ?actionable="${this.isProfileActionable_}"
+-          @click="${this.onProfileClick_}">
+-        ${this.syncStatus ? html`
+-          <div id="profile-icon"
+-              style="background-image: ${
+-                  this.getIconImageSet_(this.profileIconUrl_)}">
+-          </div>
+-          <div class="flex cr-row-gap cr-padded-text text-elide">
+-            <span id="profile-name">${this.profileName_}</span>
+-            <div class="secondary" ?hidden="${!this.isSyncing_()}">
+-              ${this.syncStatus.signedInUsername}
+-            </div>
+-          </div>
+-          <cr-icon-button class="icon-external" id="profile-subpage-arrow"
+-              ?hidden="${!this.isProfileActionable_}"
+-              aria-label="$i18n{accountManagerSubMenuLabel}"
+-              aria-describedby="profile-name">
+-          </cr-icon-button>
+-        ` : ''}
+-      </div>
+-    ` : ''}
+-</if>
+-
+-    <!-- Shared Elements -->
+-    <cr-link-row id="account-subpage-row" class="cr-row first"
+-        @click="${this.onAccountClick_}" .label="${this.primaryAccountName_}"
+-        .subLabel="${this.getAccountRowSubtitle_()}"
+-        role-description="$i18n{subpageArrowRoleDescription}"
+-        button-aria-description="$i18n{accountPageTitle}"
+-        ?hidden="${!this.shouldLinkToAccountSettingsPage_()}">
++    <div id="profile-row" class="cr-row first two-line"
++        ?actionable="${this.isProfileActionable_}"
++        @click="${this.onProfileClick_}">
+       <div id="profile-icon"
+           style="background-image: ${
+-              this.getIconImageSet_(this.primaryAccountIconUrl_)}">
++              this.getIconImageSet_(this.profileIconUrl_)}">
+       </div>
++      <div class="flex cr-row-gap cr-padded-text text-elide">
++        <span id="profile-name">${this.profileName_}</span>
++      </div>
++      <cr-icon-button class="subpage-arrow" aria-label="$i18n{editPerson}"
++          aria-describedby="profile-name"
++          aria-roledescription="$i18n{subpageArrowRoleDescription}">
++      </cr-icon-button>
++    </div>
++
++    <cr-link-row id="edit-profile" label="$i18n{profileNameAndPicture}"
++        @click="${this.onProfileClick_}">
+     </cr-link-row>
+ 
+-    <cr-link-row id="sync-setup" label="$i18n{syncAndNonPersonalizedServices}"
+-        .subLabel="${this.getSyncAndNonPersonalizedServicesSubtext_()}"
+-        @click="${this.onSyncClick_}"
+-        role-description="$i18n{subpageArrowRoleDescription}"
+-        ?hidden="${!this.isSyncing_()}">
++    <cr-link-row id="importDataDialogTrigger" label="$i18n{importTitle}"
++        @click="${this.onImportDataClick_}">
+     </cr-link-row>
+ 
+-    <cr-link-row id="google-services" label="$i18n{googleServicesPageTitle}"
+-        @click="${this.onGoogleServicesClick_}"
+-        role-description="$i18n{subpageArrowRoleDescription}"
+-        ?hidden="${this.isSyncing_()}">
++    <cr-link-row id="cindra-backup-export"
++        label="$i18n{cindraBackupExport}"
++        sub-label="$i18n{cindraBackupExportSublabel}"
++        @click="${this.onCindraExportBackupClick_}">
+     </cr-link-row>
+ 
+-<if expr="not is_chromeos">
+-    ${this.signinAllowed_ ? html`
+-      <cr-link-row id="manage-google-account" label="$i18n{manageGoogleAccount}"
+-          ?hidden="${!this.shouldShowGoogleAccount_}"
+-          @click="${this.onGoogleAccountClick_}" external>
+-      </cr-link-row>
+-
+-      <cr-link-row id="edit-profile" label="$i18n{profileNameAndPicture}"
+-          @click="${this.onProfileClick_}">
+-      </cr-link-row>
+-    ` : ''}
+-
+-    <cr-link-row id="importDataDialogTrigger" label="$i18n{importTitle}"
+-        @click="${this.onImportDataClick_}">
++    <cr-link-row id="cindra-backup-import"
++        label="$i18n{cindraBackupImport}"
++        sub-label="$i18n{cindraBackupImportSublabel}"
++        @click="${this.onCindraImportBackupClick_}">
+     </cr-link-row>
+ 
+-    ${this.isDasherlessProfile_ ? html`
+-      <div id="sync-not-allowed" class="cr-row continuation">
+-        <cr-icon id="info-icon" icon="cr:info"></cr-icon>
+-        <div id="sync-not-allowed-text" class="flex cr-padded-text">
+-          $i18n{syncUnavailableForNonGoogleAccount}
+-        </div>
+-      </div>
+-    ` : ''}
+-</if>
++    <div id="cindra-backup-note" class="cr-row continuation secondary"
++        role="note">
++      $i18n{cindraBackupNote}
++    </div>
+ 
++    <div id="cindraBackupStatus" class="cr-row continuation secondary"
++        role="status" aria-live="polite"
++        ?hidden="${!this.cindraBackupStatus_}">
++      ${this.cindraBackupStatus_}
++    </div>
+   </div>
+ </settings-section>
+ 
+ <if expr="not is_chromeos">
+-${this.showSignoutDialog_ ? html`
+-  <settings-signout-dialog .syncStatus="${this.syncStatus}"
+-      @close="${this.onDisconnectDialogClose_}">
+-  </settings-signout-dialog>
+-` : ''}
+-
+ ${this.showImportDataDialog_ ? html`
+   <settings-import-data-dialog @close="${this.onImportDataDialogClose_}">
+   </settings-import-data-dialog>
+ ` : ''}
+ </if>
++
+ <cr-toast duration="3000" id="toast">
+   <span>$i18n{syncSettingsSavedToast}</span>
+ </cr-toast>
+diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
+index 178356d560..10f31e9035 100644
+--- a/chrome/browser/resources/settings/people_page/people_page.ts
++++ b/chrome/browser/resources/settings/people_page/people_page.ts
+@@ -39,7 +39,6 @@ import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
+ import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
+ // </if>
+ import {getImage} from 'chrome://resources/js/icon.js';
+-import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
+ import {isChromeOS} from 'chrome://resources/js/platform.js';
+ // <if expr="not is_chromeos">
+ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+@@ -59,6 +58,7 @@ import {AccountManagerBrowserProxyImpl} from './account_manager_browser_proxy.js
+ // </if>
+ import {getCss} from './people_page.css.js';
+ import {getHtml} from './people_page.html.js';
++import {ImportDataBrowserProxyImpl} from './import_data_browser_proxy.js';
+ 
+ export interface SettingsPeoplePageElement {
+   $: {
+@@ -124,6 +124,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+       shouldShowGoogleAccount_: {type: Boolean},
+       showImportDataDialog_: {type: Boolean},
+       showSignoutDialog_: {type: Boolean},
++      cindraBackupStatus_: {type: String},
+       // </if>
+     };
+   }
+@@ -137,31 +138,24 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+    * migrated, this should be removed, and UIs hidden behind it should
+    * become default.
+    */
+-  protected readonly signinAllowed_: boolean =
++  private readonly signinAllowed_: boolean =
+       loadTimeData.getBoolean('signinAllowed');
+-  /**
+-   * This property stores whether the profile is a Dasherless profiles,
+-   * which is associated with a non-Dasher account. Some UIs related to
+-   * sign in and sync service will be different because they are not
+-   * available for these profiles.
+-   */
+-  protected readonly isDasherlessProfile_: boolean =
+-      loadTimeData.getBoolean('isDasherlessProfile');
+   // </if>
+   accessor syncStatus: SyncStatus|null = null;
+   protected accessor profileIconUrl_: string = '';
+   protected accessor isProfileActionable_: boolean =
+       !isChromeOS || loadTimeData.getBoolean('isAccountManagerEnabled');
+   protected accessor profileName_: string = '';
+-  protected accessor primaryAccountName_: string = '';
++  private accessor primaryAccountName_: string = '';
+   private accessor primaryAccountEmail_: string = '';
+-  protected accessor primaryAccountIconUrl_: string = '';
++  private accessor primaryAccountIconUrl_: string = '';
+ 
+   // <if expr="not is_chromeos">
+   accessor storedAccounts: StoredAccount[]|null = null;
+-  protected accessor shouldShowGoogleAccount_: boolean = false;
++  private accessor shouldShowGoogleAccount_: boolean = false;
+   protected accessor showImportDataDialog_: boolean = false;
+-  protected accessor showSignoutDialog_: boolean = false;
++  private accessor showSignoutDialog_: boolean = false;
++  accessor cindraBackupStatus_: string = '';
+   // </if>
+ 
+   private syncBrowserProxy_: SyncBrowserProxy =
+@@ -202,9 +196,64 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+     this.addWebUiListener('sync-settings-saved', () => {
+       this.$.toast.show();
+     });
++    this.addWebUiListener(
++        'cindra-backup-status',
++        (status: {
++          action?: string,
++          ok?: boolean,
++          path?: string,
++          error?: string,
++          bookmarks?: number,
++          history?: number,
++          preferences?: number,
++          searchEngines?: number,
++        }) => this.handleCindraBackupStatus_(status));
+     // </if>
+   }
+ 
++  // <if expr="not is_chromeos">
++  protected onCindraExportBackupClick_() {
++    ImportDataBrowserProxyImpl.getInstance().exportCindraBackup();
++  }
++
++  protected onCindraImportBackupClick_() {
++    ImportDataBrowserProxyImpl.getInstance().importCindraBackup();
++  }
++
++  private handleCindraBackupStatus_(status: {
++    action?: string,
++    ok?: boolean,
++    path?: string,
++    error?: string,
++    bookmarks?: number,
++    history?: number,
++    preferences?: number,
++    searchEngines?: number,
++  }) {
++    if (status.action === 'canceled') {
++      this.cindraBackupStatus_ = loadTimeData.getString('cindraBackupCanceled');
++      return;
++    }
++    if (!status.ok) {
++      this.cindraBackupStatus_ = loadTimeData.substituteString(
++          loadTimeData.getString('cindraBackupFailed'),
++          status.error || 'unknown');
++      return;
++    }
++    if (status.action === 'export') {
++      this.cindraBackupStatus_ = loadTimeData.substituteString(
++          loadTimeData.getString('cindraBackupExported'), status.path || '');
++      return;
++    }
++    if (status.action === 'import') {
++      this.cindraBackupStatus_ = loadTimeData.substituteString(
++          loadTimeData.getString('cindraBackupImported'),
++          status.bookmarks ?? 0, status.history ?? 0,
++          status.preferences ?? 0, status.searchEngines ?? 0);
++    }
++  }
++  // </if>
++
+   // <if expr="not is_chromeos">
+   override willUpdate(changedProperties: PropertyValues<this>) {
+     super.willUpdate(changedProperties);
+@@ -319,32 +368,11 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+   }
+ 
+   // <if expr="not is_chromeos">
+-  protected onDisconnectDialogClose_() {
+-    this.showSignoutDialog_ = false;
+-
+-    if (Router.getInstance().getCurrentRoute() === routes.SIGN_OUT) {
+-      Router.getInstance().navigateToPreviousRoute();
+-    }
+-  }
+   // </if>
+ 
+-  protected onSyncClick_() {
+-    // Users can go to sync subpage regardless of sync status.
+-    Router.getInstance().navigateTo(routes.SYNC);
+-  }
+ 
+-  protected onAccountClick_() {
+-    Router.getInstance().navigateTo(routes.ACCOUNT);
+-  }
+ 
+-  protected onGoogleServicesClick_() {
+-    Router.getInstance().navigateTo(routes.GOOGLE_SERVICES);
+-  }
+ 
+-  protected shouldLinkToAccountSettingsPage_(): boolean {
+-    return !!this.syncStatus &&
+-        this.syncStatus.signedInState === SignedInState.SIGNED_IN;
+-  }
+ 
+   // <if expr="not is_chromeos">
+   protected onImportDataClick_() {
+@@ -356,18 +384,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+     focusWithoutInk(this.$.importDataDialogTrigger);
+   }
+ 
+-  protected shouldLinkToProfileRow_(): boolean {
+-    return !this.shouldShowSyncAccountControl_() &&
+-        !this.shouldLinkToAccountSettingsPage_();
+-  }
+ 
+-  protected shouldShowSyncAccountControl_(): boolean {
+-    if (!this.syncStatus) {
+-      return false;
+-    }
+-    return !!this.syncStatus.syncSystemEnabled && this.signinAllowed_ &&
+-        !this.shouldLinkToAccountSettingsPage_();
+-  }
+ 
+   private handleStoredAccounts_(accounts: StoredAccount[]) {
+     this.storedAccounts = accounts;
+@@ -384,14 +401,6 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+     this.primaryAccountIconUrl_ = account.avatarImage!;
+   }
+ 
+-  /**
+-   * Open URL for managing your Google Account.
+-   */
+-  protected onGoogleAccountClick_() {
+-    OpenWindowProxyImpl.getInstance().openUrl(
+-        loadTimeData.getString('googleAccountUrl'));
+-    chrome.metricsPrivate.recordUserAction('ManageGoogleAccount_Clicked');
+-  }
+   // </if>
+ 
+   /**
+@@ -404,36 +413,12 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+     return getImage(iconUrl);
+   }
+ 
+-  protected isSyncing_() {
++  private isSyncing_() {
+     return !!this.syncStatus &&
+         this.syncStatus.signedInState === SignedInState.SYNCING;
+   }
+ 
+-  protected getSyncAndNonPersonalizedServicesSubtext_(): string {
+-    // <if expr="is_chromeos">
+-    if (this.syncStatus && this.syncStatus.hasError &&
+-        this.syncStatus.statusText) {
+-      return this.syncStatus.statusText;
+-    }
+-    // </if>
+-    return '';
+-  }
+ 
+-  protected getAccountRowSubtitle_(): string {
+-    if (this.syncStatus && this.syncStatus.statusText) {
+-      if (this.syncStatus.statusAction === StatusAction.ENTER_PASSPHRASE) {
+-        return loadTimeData.substituteString(
+-            this.syncStatus.statusText, this.primaryAccountEmail_);
+-      }
+-
+-      if (this.syncStatus.statusAction ===
+-          StatusAction.SHOW_BOOKMARKS_LIMIT_HELP_ARTICLE) {
+-        return this.syncStatus.statusText;
+-      }
+-    }
+-
+-    return this.primaryAccountEmail_;
+-  }
+ 
+   // SettingsViewMixin implementation.
+   override getFocusConfig() {
+diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
+index 0780810cc0..794b7230ff 100644
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
+@@ -77,8 +77,8 @@ export class SettingsMenuElement extends SettingsMenuElementBase {
+   protected accessor managementPageUrl_: string =
+       loadTimeData.getString('managementPageUrl');
+   protected readonly pageVisibility_: PageVisibility = pageVisibility;
+-  protected readonly showAiPageMenuItem_: boolean =
+-      loadTimeData.getBoolean('showAiPage') && pageVisibility.ai;
++  // Cindra removes AI features; never show the AI settings entry.
++  protected readonly showAiPageMenuItem_: boolean = false;
+   private pathToActionMap_: Map<string, string>;
+ 
+   private metricsBrowserProxy_: MetricsBrowserProxy =
+diff --git a/chrome/browser/ui/chrome_pages.cc b/chrome/browser/ui/chrome_pages.cc
+index 8e7c36ac1a..58299a8e30 100644
+--- a/chrome/browser/ui/chrome_pages.cc
++++ b/chrome/browser/ui/chrome_pages.cc
+@@ -175,10 +175,10 @@ void ShowHelpImpl(BrowserWindowInterface* browser,
+   GURL url;
+   switch (source) {
+     case HelpSource::kKeyboard:
+-      url = GURL(kChromeHelpViaKeyboardURL);
++      url = GURL("https://cindra.webdevinnovations.ch/");
+       break;
+     case HelpSource::kMenu:
+-      url = GURL(kChromeHelpViaMenuURL);
++      url = GURL("https://cindra.webdevinnovations.ch/");
+       break;
+     case HelpSource::kWebHID:
+       url = GURL(kChooserHidOverviewUrl);
+@@ -192,7 +192,7 @@ void ShowHelpImpl(BrowserWindowInterface* browser,
+       break;
+ #else
+     case HelpSource::kWebUI:
+-      url = GURL(kChromeHelpViaWebUIURL);
++      url = GURL("https://cindra.webdevinnovations.ch/");
+       break;
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+     case HelpSource::kWebUSD:
+diff --git a/chrome/browser/ui/views/profiles/first_run_flow_controller.cc b/chrome/browser/ui/views/profiles/first_run_flow_controller.cc
+index 8e4a32d87d..00e4fc02d8 100644
+--- a/chrome/browser/ui/views/profiles/first_run_flow_controller.cc
++++ b/chrome/browser/ui/views/profiles/first_run_flow_controller.cc
+@@ -1026,48 +1026,11 @@ void FirstRunFlowController::StartBrowsing() {
+ }
+ 
+ void FirstRunFlowController::Init() {
+-  if (switches::IsFirstRunDesktopRevampEnabled(
+-          IsProfileInSearchEngineChoiceRegion(profile_))) {
+-    if (base::FeatureList::IsEnabled(switches::kFirstRunDesktopRevampSound)) {
+-      sounds_manager_ = GetSoundsManagerFactory().Run(
+-          content::GetAudioServiceStreamFactoryBinder());
+-    }
+-    if (sounds_manager_) {
+-      sounds_manager_->Initialize(kLogoSoundKey, IDR_INTRO_SOUND_LOGO_FLAC,
+-                                  media::AudioCodec::kFLAC, /*loop=*/false);
+-      sounds_manager_->Initialize(kAmbientSoundKey,
+-                                  IDR_INTRO_SOUND_AMBIENT_FLAC,
+-                                  media::AudioCodec::kFLAC, /*loop=*/true);
+-      sounds_manager_->Initialize(kWelcomeBackSoundKey,
+-                                  IDR_INTRO_SOUND_WELCOME_BACK_FLAC,
+-                                  media::AudioCodec::kFLAC, /*loop=*/false);
+-      sounds_manager_->Initialize(kFeatureShowcaseAmbientSoundKey,
+-                                  IDR_INTRO_SOUND_FEATURE_SHOWCASE_AMBIENT_FLAC,
+-                                  media::AudioCodec::kFLAC, /*loop=*/true);
+-      sounds_manager_->Initialize(
+-          kFeatureShowcaseProgressSoundKey,
+-          IDR_INTRO_SOUND_FEATURE_SHOWCASE_PROGRESS_FLAC,
+-          media::AudioCodec::kFLAC, /*loop=*/false);
+-      sounds_manager_->Initialize(kAllSetSoundKey, IDR_INTRO_SOUND_ALL_SET_FLAC,
+-                                  media::AudioCodec::kFLAC, /*loop=*/false);
+-    }
+-  }
+-
+-  if (switches::IsPreFirstRunDesktopRefreshEnabled()) {
+-    RegisterStep(
+-        Step::kWelcome,
+-        std::make_unique<WelcomeStepController>(
+-            host(), base::BindOnce(&FirstRunFlowController::OnWelcomeCompleted,
+-                                   // unretained ok: the callback is passed to a
+-                                   // step that `this` will own and outlive.
+-                                   base::Unretained(this))));
+-    SwitchToStep(Step::kWelcome, /*reset_state=*/true);
+-  } else {
+-    RegisterAndSwitchToIntroStep(
+-        /*effects_button_shown_by_default=*/sounds_manager_ != nullptr);
+-  }
+-
+-  PlaySound(kAmbientSoundKey);
++  // Cindra: skip Chromium's welcome, sign-in, search-engine choice and feature
++  // showcase screens. The browser opens directly on the Cindra new tab page,
++  // where the local, account-free onboarding wizard lets the user choose the
++  // default browser, import data, enable ad blocking and pick a search engine.
++  FinishFlowAndRunInBrowser(profile_, PostHostClearedCallback());
+ }
+ 
+ void FirstRunFlowController::OnAccountManagementDeclined() {
+diff --git a/chrome/browser/ui/webui/intro/intro_ui.cc b/chrome/browser/ui/webui/intro/intro_ui.cc
+index 4a9ba006c9..d912f47a06 100644
+--- a/chrome/browser/ui/webui/intro/intro_ui.cc
++++ b/chrome/browser/ui/webui/intro/intro_ui.cc
+@@ -7,9 +7,11 @@
+ #include "base/check_deref.h"
+ #include "base/check_is_test.h"
+ #include "base/feature_list.h"
++#include "base/functional/bind.h"
+ #include "base/logging.h"
+ #include "base/notreached.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "base/task/sequenced_task_runner.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+@@ -36,13 +38,17 @@
+ #include "components/signin/public/base/signin_switches.h"
+ #include "components/signin/public/identity_manager/identity_manager.h"
+ #include "components/strings/grit/components_branded_strings.h"
++#include "content/public/browser/navigation_controller.h"
+ #include "content/public/browser/navigation_entry.h"
++#include "content/public/browser/web_contents.h"
+ #include "content/public/browser/web_ui_data_source.h"
++#include "ui/base/page_transition_types.h"
+ #include "services/network/public/mojom/content_security_policy.mojom.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/webui/web_ui_util.h"
+ #include "ui/gfx/animation/animation.h"
+ #include "ui/webui/webui_util.h"
++#include "url/gurl.h"
+ 
+ namespace {
+ int GetBackupCardDescriptionId(bool is_first_run_desktop_refresh_enabled) {
+@@ -286,6 +292,21 @@ IntroUI::IntroUI(content::WebUI* web_ui)
+       is_device_managed, chrome::kChromeUIIntroHost);
+   intro_handler_ = intro_handler.get();
+   web_ui->AddMessageHandler(std::move(intro_handler));
++
++  // Cindra skips Chromium's sign-in first-run flow in favor of its local
++  // onboarding wizard on the new tab page.
++  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
++      FROM_HERE,
++      base::BindOnce(
++          [](base::WeakPtr<IntroUI> self) {
++            if (!self) {
++              return;
++            }
++            self->web_ui()->GetWebContents()->GetController().LoadURL(
++                GURL(chrome::kChromeUINewTabURL), content::Referrer(),
++                ui::PAGE_TRANSITION_AUTO_TOPLEVEL, std::string());
++          },
++          weak_ptr_factory_.GetWeakPtr()));
+ }
+ 
+ IntroUI::~IntroUI() {
+diff --git a/chrome/browser/ui/webui/new_tab_page/BUILD.gn b/chrome/browser/ui/webui/new_tab_page/BUILD.gn
+index 1a5eb140de..722cecfdb3 100644
+--- a/chrome/browser/ui/webui/new_tab_page/BUILD.gn
++++ b/chrome/browser/ui/webui/new_tab_page/BUILD.gn
+@@ -277,6 +277,9 @@ source_set("impl") {
+     "//chrome/browser/resources/new_tab_shared:resources",
+     "//chrome/browser/search/background",
+     "//chrome/browser/search_engines",
++    "//chrome/browser/cindra",
++    "//chrome/browser/ui/browser_window",
++    "//chrome/browser/ui/select_file_policy",
+     "//chrome/browser/ui/webui/new_tab_page/action_chips",
+     "//chrome/browser/ui/webui/page_not_available_for_guest",
+     "//chrome/common",
+@@ -287,6 +290,7 @@ source_set("impl") {
+     "//content/public/common",
+     "//services/network/public/mojom",
+     "//ui/base",
++    "//ui/shell_dialogs",
+     "//ui/webui",
+     "//ui/webui/tracked_element",
+     "//url",
+diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
+index 05959a97ae..672461e47b 100644
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -73,6 +73,7 @@ source_set("settings") {
+     "//build:branding_buildflags",
+     "//chrome/browser:shell_integration",
+     "//chrome/browser/agents",
++    "//chrome/browser/cindra",
+     "//chrome/browser/engagement",
+     "//chrome/browser/importer",
+     "//chrome/browser/net",
+diff --git a/components/components_chromium_strings.grd b/components/components_chromium_strings.grd
+index 96eed2ce54..b08635f4ff 100644
+--- a/components/components_chromium_strings.grd
++++ b/components/components_chromium_strings.grd
+@@ -272,7 +272,7 @@
+ 
+       <!-- Version UI -->
+       <message name="IDS_SHORT_PRODUCT_LOGO_ALT_TEXT" desc="Alt text for the Chromium logo image.">
+-        Chromium logo
++        Cindra logo
+       </message>
+ 
+       <message name="IDS_VERSION_UI_LICENSE" desc="The label below the copyright message, containing the URLs.">
+diff --git a/components/password_manager/core/browser/password_manager.cc b/components/password_manager/core/browser/password_manager.cc
+index 3bdd121a56..6f88efccbd 100644
+--- a/components/password_manager/core/browser/password_manager.cc
++++ b/components/password_manager/core/browser/password_manager.cc
+@@ -591,8 +591,9 @@ void PasswordManager::RegisterProfilePrefs(
+ #endif  // BUILDFLAG(IS_APPLE)
+   registry->RegisterListPref(prefs::kPasswordHashDataList,
+                              PrefRegistry::NO_REGISTRATION_FLAGS);
++  // Cindra: keep password leak checks off by default (they contact Google).
+   registry->RegisterBooleanPref(
+-      prefs::kPasswordLeakDetectionEnabled, true,
++      prefs::kPasswordLeakDetectionEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterBooleanPref(
+       prefs::kPasswordDismissCompromisedAlertEnabled, true,
+diff --git a/components/password_manager_strings.grdp b/components/password_manager_strings.grdp
+index ed4da8fa5b..d52e658a11 100644
+--- a/components/password_manager_strings.grdp
++++ b/components/password_manager_strings.grdp
+@@ -46,7 +46,7 @@
+   </if>
+   <if expr="not _google_chrome">
+     <message name="IDS_PASSWORD_MANAGER_LEAK_HELP_MESSAGE" desc="The text is shown in a popup that explains to the user why they are seeing a warning about leaked passwords. This is a stand-alone string and the only content of the popup dialog.">
+-      When you use a password, Chromium warns you if it has been published online. When doing this, your passwords and usernames are encrypted, so they can’t be read by anyone, including Google.
++      When you use a password, Cindra warns you if it has been published online. When doing this, your passwords and usernames are encrypted, so they can’t be read by anyone, including Google.
+     </message>
+   </if>
+   <message name="IDS_MANAGE_PASSWORDS_AUTO_SIGNIN_TITLE" desc="The title of the auto-signin toast.">

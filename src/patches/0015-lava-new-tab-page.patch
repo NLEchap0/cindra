@@ -1,22 +1,23 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index a126e50d59..c2f78970a6 100644
+index a126e50d59..65756be326 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2342,6 +2342,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2342,6 +2342,10 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    ChromeVersionService::RegisterProfilePrefs(registry);
    chrome_browser_net::NetErrorTabHelper::RegisterProfilePrefs(registry);
    chrome_prefs::RegisterProfilePrefs(registry);
-+  // Cindra: first-run setup state and ad blocker choice.
++  // Cindra: first-run setup state, ad blocker choice and new tab quick links.
 +  registry->RegisterBooleanPref(prefs::kCindraSetupComplete, false);
 +  registry->RegisterBooleanPref(prefs::kCindraAdblockEnabled, false);
++  registry->RegisterStringPref("cindra.quick_links", std::string());
    collaboration::prefs::RegisterProfilePrefs(registry);
    commerce::RegisterProfilePrefs(registry);
    context_hub::prefs::RegisterProfilePrefs(registry);
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.html b/chrome/browser/resources/new_tab_page/new_tab_page.html
-index fdc88660c2..74ff466986 100644
+index fdc88660c2..4d345f5f99 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.html
 +++ b/chrome/browser/resources/new_tab_page/new_tab_page.html
-@@ -1,43 +1,1279 @@
+@@ -1,43 +1,2654 @@
  <!doctype html>
 -<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{roundedIconsAttribute} $i18n{webuiRoundedIconsAttribute}>
 +<html lang="it">
@@ -991,6 +992,649 @@ index fdc88660c2..74ff466986 100644
 +  }
 +}
 +
++/* ---------- Cindra onboarding wizard ---------- */
++
++body.setup-open .hero,
++body.setup-open .search,
++body.setup-open .tiles,
++body.setup-open .tiles-customize,
++body.setup-open .status {
++  display: none;
++}
++
++body.setup-open .ntp {
++  justify-content: center;
++  padding-block: 0;
++}
++
++.wizard {
++  width: min(44rem, 100%);
++  display: flex;
++  justify-content: center;
++}
++
++.wizard-card {
++  width: 100%;
++  display: flex;
++  flex-direction: column;
++  gap: 1.25rem;
++  padding: clamp(1.25rem, 3vw, 2rem);
++  border: 1px solid var(--c-line-strong);
++  border-radius: calc(var(--radius-lg) + .25rem);
++  background: linear-gradient(180deg, var(--c-panel-2), var(--c-panel));
++  box-shadow: 0 1.25rem 4rem rgba(0, 0, 0, .35);
++  text-align: left;
++}
++
++.wizard-head {
++  display: flex;
++  flex-direction: column;
++  gap: .375rem;
++}
++
++.wizard-micro {
++  margin: 0;
++  color: var(--c-ember);
++  font-family: var(--font-mono);
++  font-size: .6875rem;
++  line-height: 1.25;
++  font-weight: 500;
++  letter-spacing: .14em;
++  text-transform: uppercase;
++}
++
++.wizard-head h1 {
++  margin: 0;
++  color: var(--c-ink);
++  font-size: clamp(1.5rem, 3vw, 2rem);
++  line-height: 1.15;
++  font-weight: 600;
++  letter-spacing: -.025em;
++  text-wrap: balance;
++}
++
++.wizard-head h1:focus {
++  outline: none;
++}
++
++.wizard-lead {
++  margin: 0;
++  color: var(--c-muted);
++  font-size: .9375rem;
++  line-height: 1.5;
++}
++
++.wizard-body {
++  display: flex;
++  flex-direction: column;
++  gap: 1rem;
++  min-height: 11rem;
++}
++
++.wizard-actions {
++  display: flex;
++  align-items: center;
++  gap: .75rem;
++  padding-top: .25rem;
++  border-top: 1px solid var(--c-line);
++}
++
++.wizard-actions #wizard-next {
++  margin-left: auto;
++}
++
++.wizard-dots {
++  display: inline-flex;
++  align-items: center;
++  gap: .375rem;
++}
++
++.wizard-dot {
++  width: .5rem;
++  height: .5rem;
++  border-radius: 50%;
++  background: var(--c-line-strong);
++}
++
++.wizard-dot.done {
++  background: var(--c-ember-deep, #A8431F);
++}
++
++.wizard-dot.active {
++  width: 1.25rem;
++  border-radius: 999px;
++  background: var(--c-ember);
++}
++
++.wizard-welcome {
++  display: flex;
++  flex-direction: column;
++  align-items: flex-start;
++  gap: 1.125rem;
++}
++
++.wizard-mark {
++  position: relative;
++  width: 3.5rem;
++  height: 3.5rem;
++  border: 5px solid var(--c-ink);
++  border-radius: 50%;
++  border-right-color: transparent;
++  transform: rotate(46deg);
++}
++
++.wizard-mark::after {
++  content: "";
++  position: absolute;
++  top: 50%;
++  left: 50%;
++  width: .875rem;
++  height: .875rem;
++  border-radius: 50%;
++  background: var(--c-ember);
++  transform: translate(-50%, -50%) rotate(-46deg);
++}
++
++.wizard-points {
++  display: flex;
++  flex-direction: column;
++  gap: .75rem;
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++
++.wizard-points li {
++  display: flex;
++  align-items: flex-start;
++  gap: .625rem;
++  color: var(--c-ink);
++  font-size: .9375rem;
++  line-height: 1.45;
++}
++
++.wizard-tick {
++  flex: none;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 1.25rem;
++  height: 1.25rem;
++  margin-top: .125rem;
++  border-radius: 50%;
++  background: var(--c-ember-soft);
++  color: var(--c-ember);
++}
++
++.wizard-tick svg {
++  width: .875rem;
++  height: .875rem;
++  stroke-width: 2.2;
++}
++
++.wizard-body .setup-row {
++  min-height: 0;
++}
++
++.import-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: .875rem;
++}
++
++.import-card {
++  display: flex;
++  align-items: flex-start;
++  gap: .75rem;
++  width: 100%;
++  padding: 1rem;
++  border: 1px solid var(--c-line-strong);
++  border-radius: var(--radius-md);
++  background: var(--c-panel-2);
++  color: var(--c-ink);
++  font: inherit;
++  text-align: left;
++  text-decoration: none;
++  cursor: pointer;
++  transition: background-color var(--duration-fast) var(--ease-out),
++              border-color var(--duration-fast) var(--ease-out);
++}
++
++.import-card:hover {
++  border-color: var(--c-line-hover);
++  background: var(--c-panel-3);
++}
++
++.import-card:active {
++  background: var(--c-panel-4);
++}
++
++.import-card:focus-visible {
++  outline: var(--ring-width) solid var(--c-focus);
++  outline-offset: var(--ring-offset);
++  border-color: var(--c-ember);
++}
++
++.import-icon {
++  flex: none;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 2.5rem;
++  height: 2.5rem;
++  border: 1px solid var(--c-line);
++  border-radius: var(--radius-sm);
++  background: var(--c-panel-3);
++  color: var(--c-ember);
++}
++
++.import-icon svg {
++  width: 1.25rem;
++  height: 1.25rem;
++}
++
++.import-text {
++  display: flex;
++  flex-direction: column;
++  gap: .25rem;
++  min-width: 0;
++}
++
++.import-text strong {
++  font-size: .9375rem;
++  line-height: 1.35;
++  font-weight: 600;
++}
++
++.import-text em {
++  color: var(--c-muted);
++  font-size: .8125rem;
++  line-height: 1.45;
++  font-style: normal;
++}
++
++.wizard-status {
++  margin: 0;
++  padding: .625rem .75rem;
++  border: 1px solid var(--c-line-strong);
++  border-radius: var(--radius-sm);
++  background: var(--c-panel-2);
++  color: var(--c-ink);
++  font-size: .8125rem;
++  line-height: 1.45;
++}
++
++.wizard-status.is-ok {
++  border-color: var(--c-ok);
++}
++
++.wizard-status.is-error {
++  border-color: var(--c-danger);
++  color: var(--c-danger);
++}
++
++.wizard-note {
++  margin: 0;
++  color: var(--c-muted);
++  font-size: .8125rem;
++  line-height: 1.45;
++}
++
++.search-options {
++  display: flex;
++  flex-direction: column;
++  gap: .5rem;
++}
++
++.search-option {
++  display: flex;
++  align-items: center;
++  gap: .75rem;
++  min-height: 3.25rem;
++  padding: .625rem .875rem;
++  border: 1px solid var(--c-line-strong);
++  border-radius: var(--radius-md);
++  background: var(--c-panel-2);
++  cursor: pointer;
++}
++
++.search-option:hover {
++  border-color: var(--c-line-hover);
++  background: var(--c-panel-3);
++}
++
++.search-option:has(input:focus-visible) {
++  outline: var(--ring-width) solid var(--c-focus);
++  outline-offset: var(--ring-offset);
++  border-color: var(--c-ember);
++}
++
++.search-option input {
++  flex: none;
++  width: 1.125rem;
++  height: 1.125rem;
++  accent-color: var(--c-ember);
++}
++
++.search-option-text {
++  display: flex;
++  align-items: baseline;
++  gap: .5rem;
++  min-width: 0;
++}
++
++.search-option-text strong {
++  font-size: .9375rem;
++  font-weight: 600;
++}
++
++.search-option-text em {
++  color: var(--c-muted);
++  font-size: .75rem;
++  font-style: normal;
++}
++
++.wizard-links-preview {
++  width: 100%;
++}
++
++.wizard-customize-button {
++  align-self: flex-start;
++}
++
++/* ---------- Quick links and editor ---------- */
++
++.tiles {
++  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
++}
++
++.tile {
++  min-width: 0;
++}
++
++.tile-mark {
++  flex: none;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 2rem;
++  height: 2rem;
++  border: 1px solid var(--c-line-strong);
++  border-radius: var(--radius-sm);
++  background: var(--c-panel-3);
++  color: var(--c-ember);
++  font-family: var(--font-mono);
++  font-size: .75rem;
++  font-weight: 600;
++  letter-spacing: .04em;
++}
++
++.tile-label {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.tile-preview {
++  min-height: 2.75rem;
++  padding: .5rem .625rem;
++  font-size: .8125rem;
++}
++
++.tiles-empty {
++  grid-column: 1 / -1;
++  margin: 0;
++  color: var(--c-muted);
++  font-size: .875rem;
++  line-height: 1.5;
++}
++
++.tiles-customize {
++  align-self: center;
++}
++
++.link-button {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 2.75rem;
++  padding: .5rem .75rem;
++  border: 0;
++  border-radius: var(--radius-sm);
++  background: transparent;
++  color: var(--c-muted);
++  font: inherit;
++  font-size: .8125rem;
++  font-weight: 500;
++  text-underline-offset: .2em;
++  cursor: pointer;
++  transition: color var(--duration-fast) var(--ease-out),
++              background-color var(--duration-fast) var(--ease-out);
++}
++
++.link-button:hover {
++  color: var(--c-ink);
++  background: var(--c-panel-2);
++  text-decoration: underline;
++}
++
++.link-button:focus-visible {
++  outline: var(--ring-width) solid var(--c-focus);
++  outline-offset: var(--ring-offset);
++}
++
++.links-panel {
++  position: fixed;
++  inset: 0;
++  z-index: 80;
++  display: grid;
++  place-items: center;
++  padding: 1rem;
++  background: rgba(8, 6, 5, .78);
++  overflow: auto;
++}
++
++.links-card {
++  width: min(44rem, 100%);
++  max-height: calc(100dvh - 2rem);
++  display: flex;
++  flex-direction: column;
++  gap: 1rem;
++  padding: clamp(1rem, 2.5vw, 1.5rem);
++  border: 1px solid var(--c-line-strong);
++  border-radius: calc(var(--radius-lg) + .25rem);
++  background: var(--c-panel);
++  box-shadow: 0 1.25rem 4rem rgba(0, 0, 0, .45);
++  overflow: auto;
++}
++
++.links-head {
++  display: flex;
++  align-items: flex-start;
++  justify-content: space-between;
++  gap: 1rem;
++}
++
++.links-head h2 {
++  margin: 0;
++  font-size: 1.375rem;
++  line-height: 1.2;
++  font-weight: 600;
++  letter-spacing: -.02em;
++}
++
++.links-subtitle {
++  margin: .25rem 0 0;
++  color: var(--c-muted);
++  font-size: .8125rem;
++  line-height: 1.45;
++}
++
++.icon-button {
++  flex: none;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 2.75rem;
++  height: 2.75rem;
++  border: 1px solid transparent;
++  border-radius: var(--radius-sm);
++  background: transparent;
++  color: var(--c-muted);
++  cursor: pointer;
++}
++
++.icon-button:hover:not(:disabled) {
++  border-color: var(--c-line-strong);
++  background: var(--c-panel-3);
++  color: var(--c-ink);
++}
++
++.icon-button:disabled {
++  opacity: .4;
++  cursor: default;
++}
++
++.icon-button:focus-visible {
++  outline: var(--ring-width) solid var(--c-focus);
++  outline-offset: var(--ring-offset);
++}
++
++.icon-button svg {
++  width: 1.125rem;
++  height: 1.125rem;
++}
++
++.links-list {
++  display: flex;
++  flex-direction: column;
++  gap: .625rem;
++}
++
++.link-row {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto;
++  align-items: center;
++  gap: .5rem;
++}
++
++.link-input {
++  width: 100%;
++  min-height: 2.75rem;
++  padding: .5rem .75rem;
++  border: 1px solid var(--c-line-control);
++  border-radius: var(--radius-sm);
++  background: var(--c-panel-2);
++  color: var(--c-ink);
++  font: inherit;
++  font-size: .875rem;
++}
++
++.link-input::placeholder {
++  color: var(--c-muted);
++}
++
++.link-input:hover {
++  border-color: var(--c-line-hover);
++}
++
++.link-input:focus-visible {
++  outline: var(--ring-width) solid var(--c-focus);
++  outline-offset: var(--ring-offset);
++  border-color: var(--c-line-hover);
++}
++
++.link-row-controls {
++  display: inline-flex;
++  align-items: center;
++}
++
++.links-error {
++  margin: 0;
++  color: var(--c-danger);
++  font-size: .8125rem;
++  line-height: 1.45;
++}
++
++.links-actions {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: .625rem;
++}
++
++.links-spacer {
++  flex: 1 1 auto;
++}
++
++@media (max-width: 34rem) {
++  .import-grid {
++    grid-template-columns: 1fr;
++  }
++
++  .link-row {
++    grid-template-columns: 1fr;
++    padding-bottom: .625rem;
++    border-bottom: 1px solid var(--c-line);
++  }
++
++  .link-row-controls {
++    justify-content: flex-end;
++  }
++
++  .wizard-actions {
++    flex-wrap: wrap;
++  }
++
++  .wizard-dots {
++    order: 3;
++    width: 100%;
++    justify-content: center;
++  }
++}
++
++@media (prefers-contrast: more) {
++  .wizard-card,
++  .import-card,
++  .search-option,
++  .links-card,
++  .link-input {
++    border-color: var(--c-line-control);
++  }
++}
++
++@media (forced-colors: active) {
++  .wizard-card,
++  .import-card,
++  .search-option,
++  .links-card,
++  .link-input,
++  .link-button,
++  .icon-button {
++    border-color: ButtonText;
++  }
++
++  .wizard-tick,
++  .tile-mark,
++  .import-icon {
++    background: Canvas;
++    color: ButtonText;
++  }
++
++  .wizard-dot.active {
++    background: Highlight;
++  }
++
++  .import-card:focus-visible,
++  .search-option:has(input:focus-visible),
++  .link-input:focus-visible,
++  .link-button:focus-visible,
++  .icon-button:focus-visible {
++    outline: var(--ring-width) solid Highlight;
++    outline-offset: var(--ring-offset);
++  }
++}
++
      </style>
    </head>
    <body>
@@ -1017,50 +1661,20 @@ index fdc88660c2..74ff466986 100644
 +          <p class="tagline" data-i18n="tagline">Calmo, veloce, tuo.</p>
 +        </header>
 +
-+        <section class="setup" id="setup" hidden aria-labelledby="setup-title" aria-describedby="setup-lead">
-+          <div class="setup-head">
-+            <p class="setup-micro" data-i18n="setupMicro">Primo avvio</p>
-+            <h2 id="setup-title" data-i18n="setupTitle">Benvenuto in Cindra</h2>
-+            <p class="setup-lead" id="setup-lead" data-i18n="setupLead">Calmo, veloce, tuo. Scegli come iniziare.</p>
-+          </div>
-+
-+          <div class="setup-options">
-+            <label class="setup-row" for="setup-default">
-+              <input class="setup-check" id="setup-default" type="checkbox" checked
-+                     aria-labelledby="setup-default-title" aria-describedby="setup-default-hint">
-+              <span class="setup-text">
-+                <strong id="setup-default-title" data-i18n="setupDefaultTitle">Imposta Cindra come browser predefinito</strong>
-+                <em id="setup-default-hint" data-i18n="setupDefaultHint">Potrai cambiarlo quando vuoi dalle impostazioni di Windows.</em>
-+              </span>
-+            </label>
-+            <label class="setup-row" for="setup-adblock">
-+              <input class="setup-check" id="setup-adblock" type="checkbox"
-+                     aria-labelledby="setup-adblock-title" aria-describedby="setup-adblock-hint">
-+              <span class="setup-text">
-+                <strong id="setup-adblock-title" data-i18n="setupAdblockTitle">Abilita il blocco annunci</strong>
-+                <em id="setup-adblock-hint" data-i18n="setupAdblockHint">Disattivato di default. Potrai gestirlo dalle impostazioni.</em>
-+              </span>
-+            </label>
-+          </div>
-+
-+          <p class="setup-note">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <rect x="5" y="10" width="14" height="10" rx="2"/>
-+              <path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>
-+            </svg>
-+            <span data-i18n="setupPrivacy">Nessun account. Le tue preferenze restano su questo dispositivo.</span>
-+          </p>
-+
-+          <div class="setup-actions">
-+            <button id="setup-start" class="btn-primary" type="button" data-i18n="setupStart">Inizia</button>
-+            <a class="btn-secondary" href="chrome://settings/importData">
-+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+                <path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/>
-+              </svg>
-+              <span data-i18n="setupImport">Importa preferiti</span>
-+            </a>
++        <section class="wizard" id="wizard" hidden aria-labelledby="wizard-title"
++                 aria-describedby="wizard-lead">
++          <div class="wizard-card">
++            <header class="wizard-head">
++              <p class="wizard-micro" id="wizard-progress"></p>
++              <h1 id="wizard-title"></h1>
++              <p class="wizard-lead" id="wizard-lead"></p>
++            </header>
++            <div class="wizard-body" id="wizard-body"></div>
++            <footer class="wizard-actions">
++              <button id="wizard-back" class="btn-secondary" type="button">Indietro</button>
++              <span class="wizard-dots" id="wizard-dots" aria-hidden="true"></span>
++              <button id="wizard-next" class="btn-primary" type="button">Avanti</button>
++            </footer>
 +          </div>
 +        </section>
 +
@@ -1088,48 +1702,9 @@ index fdc88660c2..74ff466986 100644
 +          <kbd class="hint" aria-hidden="true">/</kbd>
 +        </form>
 +
-+        <nav class="tiles" aria-label="Collegamenti rapidi" data-i18n-aria="tilesLabel">
-+          <a class="tile" href="https://github.com">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/>
-+            </svg>
-+            <span>GitHub</span>
-+          </a>
-+          <a class="tile" href="https://it.wikipedia.org">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <path d="M4 5.5c2.5-1 5.2-1 8 .5 2.8-1.5 5.5-1.5 8-.5v13c-2.5-1-5.2-1-8 .5-2.8-1.5-5.5-1.5-8-.5z"/>
-+              <path d="M12 6v13"/>
-+            </svg>
-+            <span>Wikipedia</span>
-+          </a>
-+          <a class="tile" href="https://developer.mozilla.org">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>
-+            </svg>
-+            <span>MDN</span>
-+          </a>
-+          <a class="tile" href="https://www.youtube.com">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <rect x="3" y="5" width="18" height="14" rx="4"/>
-+              <path d="M10 9l5 3-5 3z"/>
-+            </svg>
-+            <span>YouTube</span>
-+          </a>
-+          <a class="tile" href="https://www.rsi.ch">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <circle cx="12" cy="12" r="2.5"/>
-+              <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4"/>
-+              <path d="M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/>
-+            </svg>
-+            <span>RSI</span>
-+          </a>
-+          <a class="tile" href="https://stackoverflow.com">
-+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-+              <path d="M4 17v3h16v-3"/><path d="M7 14l9 2"/><path d="M8 10l9 4"/><path d="M10 6l8 6"/><path d="M13 3l6 8"/>
-+            </svg>
-+            <span>Stack Overflow</span>
-+          </a>
-+        </nav>
++        <nav class="tiles" id="tiles" aria-label="Collegamenti rapidi" data-i18n-aria="tilesLabel"></nav>
++        <button class="link-button tiles-customize" id="tiles-customize" type="button"
++                data-i18n="customizeLinks">Personalizza collegamenti</button>
 +      </main>
 +
 +      <footer class="status">
@@ -1139,6 +1714,33 @@ index fdc88660c2..74ff466986 100644
 +        <time id="clock"></time>
 +      </footer>
 +    </div>
++
++    <section class="links-panel" id="links-panel" hidden role="dialog" aria-modal="true"
++             aria-labelledby="links-title" aria-describedby="links-subtitle">
++      <div class="links-card">
++        <header class="links-head">
++          <div>
++            <h2 id="links-title">Collegamenti rapidi</h2>
++            <p id="links-subtitle" class="links-subtitle"></p>
++          </div>
++          <button id="links-close" class="icon-button" type="button" aria-label="Chiudi">
++            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
++                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
++              <path d="M6 6l12 12M18 6L6 18"/>
++            </svg>
++          </button>
++        </header>
++        <div id="links-list" class="links-list"></div>
++        <p id="links-error" class="links-error" role="alert" hidden></p>
++        <footer class="links-actions">
++          <button id="links-add" class="btn-secondary" type="button">Aggiungi sito</button>
++          <span class="links-spacer"></span>
++          <button id="links-cancel" class="btn-secondary" type="button">Annulla</button>
++          <button id="links-save" class="btn-primary" type="button">Salva</button>
++        </footer>
++      </div>
++    </section>
++
 +    <script type="module" src="strings.m.js"></script>
 +    <script type="module">import {loadTimeData as __cindraLoadTimeData} from 'chrome://resources/js/load_time_data.js';
 +if (!globalThis.loadTimeData) { globalThis.loadTimeData = __cindraLoadTimeData; }
@@ -1152,43 +1754,153 @@ index fdc88660c2..74ff466986 100644
 +        tagline: 'Calmo, veloce, tuo.',
 +        searchLabel: 'Cerca',
 +        searchPlaceholder: 'Cerca con Google',
++        searchWith: 'Cerca con {name}',
 +        searchClear: 'Cancella ricerca',
 +        tilesLabel: 'Collegamenti rapidi',
 +        footer: 'Cindra',
-+        setupMicro: 'Primo avvio',
-+        setupTitle: 'Benvenuto in Cindra',
-+        setupLead: 'Calmo, veloce, tuo. Scegli come iniziare.',
-+        setupDefaultTitle: 'Imposta Cindra come browser predefinito',
-+        setupDefaultHint: 'Potrai cambiarlo quando vuoi dalle impostazioni di Windows.',
-+        setupAdblockTitle: 'Abilita il blocco annunci',
-+        setupAdblockHint: 'Disattivato di default. Potrai gestirlo dalle impostazioni.',
-+        setupPrivacy: 'Nessun account. Le tue preferenze restano su questo dispositivo.',
-+        setupStart: 'Inizia',
-+        setupImport: 'Importa preferiti',
++        customizeLinks: 'Personalizza collegamenti',
++        linksTitle: 'Collegamenti rapidi',
++        linksSubtitle: 'Aggiungi, modifica, riordina o rimuovi i siti della nuova scheda.',
++        linksAdd: 'Aggiungi sito',
++        linksSave: 'Salva',
++        linksCancel: 'Annulla',
++        linksClose: 'Chiudi',
++        linksRemove: 'Rimuovi collegamento',
++        linksMoveUp: 'Sposta su',
++        linksMoveDown: 'Sposta giù',
++        linksTitlePlaceholder: 'Titolo',
++        linksUrlPlaceholder: 'https://esempio.ch',
++        linksEmpty: 'Nessun collegamento. Aggiungi il primo sito.',
++        linksErrorTitle: 'Inserisci un titolo per ogni collegamento.',
++        linksErrorUrl: 'Inserisci un indirizzo http o https valido.',
++        linksErrorMax: 'Puoi aggiungere al massimo 24 collegamenti.',
++        wizardBack: 'Indietro',
++        wizardNext: 'Avanti',
++        wizardFinish: 'Inizia a navigare',
++        wizardStep: 'Passo {step} di {total}',
++        wizardWelcomeTitle: 'Benvenuto in Cindra',
++        wizardWelcomeLead: 'Calmo, veloce, tuo. In pochi passaggi scegli come vuoi iniziare.',
++        wizardWelcomePoint1: 'Nessun account, nessuna telemetria, nessuna funzione AI.',
++        wizardWelcomePoint2: 'Preferiti, cronologia e impostazioni restano su questo dispositivo.',
++        wizardWelcomePoint3: 'Puoi importare da un altro browser o ripristinare un backup Cindra.',
++        wizardDefaultTitle: 'Browser predefinito',
++        wizardDefaultLead: 'Scegli se aprire i link delle altre app con Cindra.',
++        wizardDefaultCheckbox: 'Imposta Cindra come browser predefinito',
++        wizardDefaultHint: 'Potrai cambiarlo quando vuoi dalle impostazioni di Windows.',
++        wizardDefaultAlreadyTitle: 'Cindra è già il browser predefinito',
++        wizardDefaultAlreadyHint: 'Non devi fare altro: i link si apriranno in Cindra.',
++        wizardImportTitle: 'Importa i tuoi dati',
++        wizardImportLead: 'Porta con te i dati oppure inizia da zero. Potrai farlo anche dopo.',
++        wizardImportBrowser: 'Importa da browser',
++        wizardImportBrowserDesc: 'Preferiti, cronologia, password e motori di ricerca da Chrome o altri browser.',
++        wizardImportBackup: 'Importa da backup',
++        wizardImportBackupDesc: 'Ripristina un backup Cindra (.cindra.json) da un altro dispositivo.',
++        wizardImportNote: 'Password, cookie e dati dei siti non sono inclusi nel backup Cindra.',
++        wizardBackupImported: 'Backup importato: {bookmarks} preferiti, {history} voci di cronologia, {preferences} impostazioni, {engines} motori di ricerca.',
++        wizardBackupFailed: 'Backup non riuscito: {reason}',
++        wizardBackupCanceled: 'Importazione del backup annullata.',
++        wizardAdblockTitle: 'Blocco annunci',
++        wizardAdblockLead: 'Cindra può bloccare annunci e tracker con una lista integrata.',
++        wizardAdblockCheckbox: 'Abilita il blocco di annunci e tracker',
++        wizardAdblockHint: 'Disattivato di default. La lista è locale e si aggiorna solo con Cindra.',
++        wizardSearchTitle: 'Motore di ricerca',
++        wizardSearchLead: 'Scegli il motore usato dalla barra degli indirizzi e dalla nuova scheda.',
++        wizardSearchDefault: 'Predefinito',
++        wizardLinksTitle: 'Collegamenti rapidi',
++        wizardLinksLead: 'La nuova scheda parte con i nostri siti, ma puoi personalizzarla come vuoi.',
++        wizardLinksNote: 'Puoi aggiungere, modificare, riordinare o rimuovere i collegamenti in qualsiasi momento.',
 +    },
 +    en: {
 +        title: 'New tab',
 +        tagline: 'Calm, fast, yours.',
 +        searchLabel: 'Search',
 +        searchPlaceholder: 'Search with Google',
++        searchWith: 'Search with {name}',
 +        searchClear: 'Clear search',
 +        tilesLabel: 'Quick links',
 +        footer: 'Cindra',
-+        setupMicro: 'First run',
-+        setupTitle: 'Welcome to Cindra',
-+        setupLead: 'Calm, fast, yours. Choose how to start.',
-+        setupDefaultTitle: 'Set Cindra as your default browser',
-+        setupDefaultHint: 'You can change this any time in Windows settings.',
-+        setupAdblockTitle: 'Enable ad blocking',
-+        setupAdblockHint: 'Off by default. You can manage it in settings.',
-+        setupPrivacy: 'No account. Your choices stay on this device.',
-+        setupStart: 'Get started',
-+        setupImport: 'Import bookmarks',
++        customizeLinks: 'Customize quick links',
++        linksTitle: 'Quick links',
++        linksSubtitle: 'Add, edit, reorder or remove the sites on your new tab page.',
++        linksAdd: 'Add site',
++        linksSave: 'Save',
++        linksCancel: 'Cancel',
++        linksClose: 'Close',
++        linksRemove: 'Remove link',
++        linksMoveUp: 'Move up',
++        linksMoveDown: 'Move down',
++        linksTitlePlaceholder: 'Title',
++        linksUrlPlaceholder: 'https://example.com',
++        linksEmpty: 'No links yet. Add your first site.',
++        linksErrorTitle: 'Enter a title for every link.',
++        linksErrorUrl: 'Enter a valid http or https address.',
++        linksErrorMax: 'You can add at most 24 links.',
++        wizardBack: 'Back',
++        wizardNext: 'Next',
++        wizardFinish: 'Start browsing',
++        wizardStep: 'Step {step} of {total}',
++        wizardWelcomeTitle: 'Welcome to Cindra',
++        wizardWelcomeLead: 'Calm, fast, yours. Choose how to get started in a few steps.',
++        wizardWelcomePoint1: 'No accounts, no telemetry, no AI features.',
++        wizardWelcomePoint2: 'Bookmarks, history and settings stay on this device.',
++        wizardWelcomePoint3: 'Import from another browser or restore a Cindra backup.',
++        wizardDefaultTitle: 'Default browser',
++        wizardDefaultLead: 'Choose whether links from other apps should open in Cindra.',
++        wizardDefaultCheckbox: 'Set Cindra as your default browser',
++        wizardDefaultHint: 'You can change this any time in Windows settings.',
++        wizardDefaultAlreadyTitle: 'Cindra is already your default browser',
++        wizardDefaultAlreadyHint: 'Nothing else to do: links will open in Cindra.',
++        wizardImportTitle: 'Bring your data',
++        wizardImportLead: 'Move your data or start fresh. You can also do this later.',
++        wizardImportBrowser: 'Import from browser',
++        wizardImportBrowserDesc: 'Bookmarks, history, passwords and search engines from Chrome or other browsers.',
++        wizardImportBackup: 'Import from backup',
++        wizardImportBackupDesc: 'Restore a Cindra backup (.cindra.json) from another device.',
++        wizardImportNote: 'Passwords, cookies and site data are not included in Cindra backups.',
++        wizardBackupImported: 'Backup imported: {bookmarks} bookmarks, {history} history entries, {preferences} settings, {engines} search engines.',
++        wizardBackupFailed: 'Backup failed: {reason}',
++        wizardBackupCanceled: 'Backup import canceled.',
++        wizardAdblockTitle: 'Ad blocking',
++        wizardAdblockLead: 'Cindra can block ads and trackers with a built-in list.',
++        wizardAdblockCheckbox: 'Enable ad and tracker blocking',
++        wizardAdblockHint: 'Off by default. The list is local and only updates with Cindra.',
++        wizardSearchTitle: 'Search engine',
++        wizardSearchLead: 'Choose the engine used by the address bar and the new tab page.',
++        wizardSearchDefault: 'Default',
++        wizardLinksTitle: 'Quick links',
++        wizardLinksLead: 'The new tab page starts with our sites, but you can make it your own.',
++        wizardLinksNote: 'You can add, edit, reorder or remove links at any time.',
 +    },
 +};
 +const isItalian = (navigator.language || 'en').toLowerCase().startsWith('it');
 +const lang = isItalian ? 'it' : 'en';
 +const t = STRINGS[lang];
++function format(template, vars) {
++    return template.replace(/\{(\w+)\}/g, (match, key) => key in vars ? String(vars[key]) : match);
++}
++const loadTimeData = globalThis.loadTimeData;
++function loadBool(name, fallback = false) {
++    try {
++        return loadTimeData ? loadTimeData.getBoolean(name) : fallback;
++    }
++    catch {
++        return fallback;
++    }
++}
++function loadString(name, fallback = '') {
++    try {
++        return loadTimeData ? loadTimeData.getString(name) : fallback;
++    }
++    catch {
++        return fallback;
++    }
++}
++function sendChromeMessage(name, args = []) {
++    const chromeApi = window.chrome;
++    if (chromeApi && typeof chromeApi.send === 'function') {
++        chromeApi.send(name, args);
++    }
++}
 +document.documentElement.lang = lang;
 +document.title = t.title;
 +function applyText(selector, attribute) {
@@ -1198,9 +1910,9 @@ index fdc88660c2..74ff466986 100644
 +            continue;
 +        }
 +        if (attribute) {
-+            node.setAttribute(attribute === 'data-i18n-placeholder'
-+                ? 'placeholder'
-+                : attribute === 'data-i18n-aria' ? 'aria-label' : 'title', t[key]);
++            node.setAttribute(attribute === 'data-i18n-placeholder' ?
++                'placeholder' :
++                attribute === 'data-i18n-aria' ? 'aria-label' : 'title', t[key]);
 +        }
 +        else {
 +            node.textContent = t[key];
@@ -1210,6 +1922,34 @@ index fdc88660c2..74ff466986 100644
 +applyText('[data-i18n]', null);
 +applyText('[data-i18n-placeholder]', 'data-i18n-placeholder');
 +applyText('[data-i18n-aria]', 'data-i18n-aria');
++function el(tag, className, text) {
++    const node = document.createElement(tag);
++    if (className) {
++        node.className = className;
++    }
++    if (text !== undefined) {
++        node.textContent = text;
++    }
++    return node;
++}
++function svgIcon(paths, viewBox = '0 0 24 24') {
++    const ns = 'http://www.w3.org/2000/svg';
++    const svg = document.createElementNS(ns, 'svg');
++    svg.setAttribute('viewBox', viewBox);
++    svg.setAttribute('fill', 'none');
++    svg.setAttribute('stroke', 'currentColor');
++    svg.setAttribute('stroke-width', '1.5');
++    svg.setAttribute('stroke-linecap', 'round');
++    svg.setAttribute('stroke-linejoin', 'round');
++    svg.setAttribute('aria-hidden', 'true');
++    svg.setAttribute('focusable', 'false');
++    for (const d of paths) {
++        const path = document.createElementNS(ns, 'path');
++        path.setAttribute('d', d);
++        svg.appendChild(path);
++    }
++    return svg;
++}
 +// ---------- Search ----------
 +const searchForm = document.getElementById('search');
 +const input = document.getElementById('q');
@@ -1252,6 +1992,11 @@ index fdc88660c2..74ff466986 100644
 +    if (event.defaultPrevented || event.isComposing) {
 +        return;
 +    }
++    if (event.key === 'Escape' && !linksPanelHidden) {
++        event.preventDefault();
++        closeLinksEditor();
++        return;
++    }
 +    if (event.key === '/' && !event.ctrlKey && !event.metaKey &&
 +        !event.altKey && !isEditable(event.target)) {
 +        event.preventDefault();
@@ -1268,6 +2013,319 @@ index fdc88660c2..74ff466986 100644
 +        }
 +    }
 +});
++// ---------- Quick links ----------
++const DEFAULT_LINKS = [
++    { title: 'WebDev Innovations', url: 'https://www.webdevinnovations.ch/' },
++    { title: 'Cindra', url: 'https://cindra.webdevinnovations.ch/' },
++];
++function isValidStoredLink(value) {
++    if (!value || typeof value !== 'object') {
++        return false;
++    }
++    const link = value;
++    return typeof link.title === 'string' && link.title.trim().length > 0 &&
++        typeof link.url === 'string' && link.url.trim().length > 0;
++}
++function parseQuickLinks(raw) {
++    try {
++        const parsed = JSON.parse(raw);
++        if (Array.isArray(parsed)) {
++            const list = parsed.filter(isValidStoredLink).map((link) => ({
++                title: link.title.trim().slice(0, 80),
++                url: link.url.trim().slice(0, 2048),
++            }));
++            if (list.length <= 24) {
++                return list;
++            }
++        }
++    }
++    catch {
++        // Fall back to defaults.
++    }
++    return DEFAULT_LINKS.map((link) => ({ ...link }));
++}
++let quickLinks = parseQuickLinks(loadString('cindraQuickLinks', ''));
++function normalizeUrl(value) {
++    let candidate = value.trim();
++    if (!candidate) {
++        return null;
++    }
++    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
++        candidate = 'https://' + candidate;
++    }
++    try {
++        const parsed = new URL(candidate);
++        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
++            return null;
++        }
++        return parsed.href;
++    }
++    catch {
++        return null;
++    }
++}
++function tileInitials(link) {
++    const words = link.title.trim().split(/\s+/).filter(Boolean);
++    if (words.length >= 2) {
++        return (words[0][0] + words[1][0]).toUpperCase();
++    }
++    const word = words[0] || link.url.replace(/^https?:\/\/(www\.)?/, '');
++    return word.slice(0, 2).toUpperCase();
++}
++function createTile(link, small = false) {
++    const tile = el('a', small ? 'tile tile-preview' : 'tile');
++    tile.href = link.url;
++    const mark = el('span', 'tile-mark', tileInitials(link));
++    mark.setAttribute('aria-hidden', 'true');
++    const label = el('span', 'tile-label', link.title);
++    tile.append(mark, label);
++    return tile;
++}
++const tilesNav = document.getElementById('tiles');
++function renderTiles() {
++    if (!tilesNav) {
++        return;
++    }
++    tilesNav.replaceChildren();
++    if (quickLinks.length === 0) {
++        tilesNav.appendChild(el('p', 'tiles-empty', t.linksEmpty));
++        return;
++    }
++    for (const link of quickLinks) {
++        tilesNav.appendChild(createTile(link));
++    }
++}
++function renderWizardLinksPreview() {
++    const preview = document.getElementById('wizard-links-preview');
++    if (!preview) {
++        return;
++    }
++    preview.replaceChildren();
++    if (quickLinks.length === 0) {
++        preview.appendChild(el('p', 'tiles-empty', t.linksEmpty));
++        return;
++    }
++    for (const link of quickLinks) {
++        preview.appendChild(createTile(link, true));
++    }
++}
++function saveQuickLinks(links) {
++    quickLinks = links.map((link) => ({ title: link.title, url: link.url }));
++    renderTiles();
++    renderWizardLinksPreview();
++    sendChromeMessage('cindraSetQuickLinks', [JSON.stringify(quickLinks)]);
++}
++// Quick links editor dialog.
++const linksPanel = document.getElementById('links-panel');
++const linksList = document.getElementById('links-list');
++const linksError = document.getElementById('links-error');
++const linksTitle = document.getElementById('links-title');
++const linksSubtitle = document.getElementById('links-subtitle');
++const linksClose = document.getElementById('links-close');
++const linksAdd = document.getElementById('links-add');
++const linksCancel = document.getElementById('links-cancel');
++const linksSave = document.getElementById('links-save');
++let editingLinks = [];
++let linksPanelHidden = true;
++let linksReturnFocus = null;
++function setupLinksPanelText() {
++    if (linksTitle) {
++        linksTitle.textContent = t.linksTitle;
++    }
++    if (linksSubtitle) {
++        linksSubtitle.textContent = t.linksSubtitle;
++    }
++    if (linksClose) {
++        linksClose.setAttribute('aria-label', t.linksClose);
++    }
++    if (linksAdd) {
++        linksAdd.textContent = t.linksAdd;
++    }
++    if (linksCancel) {
++        linksCancel.textContent = t.linksCancel;
++    }
++    if (linksSave) {
++        linksSave.textContent = t.linksSave;
++    }
++}
++function showLinksError(message) {
++    if (!linksError) {
++        return;
++    }
++    linksError.textContent = message;
++    linksError.hidden = message.length === 0;
++}
++function renderLinksEditor() {
++    if (!linksList) {
++        return;
++    }
++    linksList.replaceChildren();
++    if (editingLinks.length === 0) {
++        linksList.appendChild(el('p', 'tiles-empty', t.linksEmpty));
++    }
++    editingLinks.forEach((link, index) => {
++        const row = el('div', 'link-row');
++        const titleInput = el('input', 'link-input link-title-input');
++        titleInput.type = 'text';
++        titleInput.value = link.title;
++        titleInput.placeholder = t.linksTitlePlaceholder;
++        titleInput.setAttribute('aria-label', t.linksTitlePlaceholder);
++        titleInput.addEventListener('input', () => {
++            editingLinks[index].title = titleInput.value;
++        });
++        const urlInput = el('input', 'link-input link-url-input');
++        urlInput.type = 'text';
++        urlInput.value = link.url;
++        urlInput.placeholder = t.linksUrlPlaceholder;
++        urlInput.setAttribute('aria-label', t.linksUrlPlaceholder);
++        urlInput.spellcheck = false;
++        urlInput.addEventListener('input', () => {
++            editingLinks[index].url = urlInput.value;
++        });
++        const controls = el('div', 'link-row-controls');
++        const up = el('button', 'icon-button link-move');
++        up.type = 'button';
++        up.setAttribute('aria-label', t.linksMoveUp);
++        up.title = t.linksMoveUp;
++        up.appendChild(svgIcon(['M12 19V5', 'M6 11l6-6 6 6']));
++        up.disabled = index === 0;
++        up.addEventListener('click', () => {
++            if (index === 0) {
++                return;
++            }
++            const [item] = editingLinks.splice(index, 1);
++            editingLinks.splice(index - 1, 0, item);
++            renderLinksEditor();
++        });
++        const down = el('button', 'icon-button link-move');
++        down.type = 'button';
++        down.setAttribute('aria-label', t.linksMoveDown);
++        down.title = t.linksMoveDown;
++        down.appendChild(svgIcon(['M12 5v14', 'M6 13l6 6 6-6']));
++        down.disabled = index === editingLinks.length - 1;
++        down.addEventListener('click', () => {
++            if (index >= editingLinks.length - 1) {
++                return;
++            }
++            const [item] = editingLinks.splice(index, 1);
++            editingLinks.splice(index + 1, 0, item);
++            renderLinksEditor();
++        });
++        const remove = el('button', 'icon-button link-remove');
++        remove.type = 'button';
++        remove.setAttribute('aria-label', t.linksRemove);
++        remove.title = t.linksRemove;
++        remove.appendChild(svgIcon(['M6 6l12 12M18 6L6 18']));
++        remove.addEventListener('click', () => {
++            editingLinks.splice(index, 1);
++            renderLinksEditor();
++        });
++        controls.append(up, down, remove);
++        row.append(titleInput, urlInput, controls);
++        linksList.appendChild(row);
++    });
++}
++function openLinksEditor(returnFocus = null) {
++    if (!linksPanel) {
++        return;
++    }
++    linksReturnFocus = returnFocus || document.activeElement;
++    editingLinks = quickLinks.map((link) => ({ ...link }));
++    linksPanelHidden = false;
++    linksPanel.hidden = false;
++    document.body.classList.add('links-open');
++    showLinksError('');
++    renderLinksEditor();
++    const firstInput = linksList?.querySelector('.link-title-input') ||
++        linksAdd;
++    if (firstInput) {
++        firstInput.focus();
++    }
++}
++function closeLinksEditor() {
++    if (!linksPanel) {
++        return;
++    }
++    linksPanelHidden = true;
++    linksPanel.hidden = true;
++    document.body.classList.remove('links-open');
++    showLinksError('');
++    if (linksReturnFocus && document.contains(linksReturnFocus)) {
++        linksReturnFocus.focus();
++    }
++    linksReturnFocus = null;
++}
++if (linksClose) {
++    linksClose.addEventListener('click', closeLinksEditor);
++}
++if (linksCancel) {
++    linksCancel.addEventListener('click', closeLinksEditor);
++}
++if (linksPanel) {
++    linksPanel.addEventListener('click', (event) => {
++        if (event.target === linksPanel) {
++            closeLinksEditor();
++        }
++    });
++}
++if (linksAdd) {
++    linksAdd.addEventListener('click', () => {
++        if (editingLinks.length >= 24) {
++            showLinksError(t.linksErrorMax);
++            return;
++        }
++        editingLinks.push({ title: '', url: '' });
++        renderLinksEditor();
++        const inputs = linksList?.querySelectorAll('.link-title-input');
++        if (inputs && inputs.length > 0) {
++            inputs[inputs.length - 1].focus();
++        }
++    });
++}
++if (linksSave) {
++    linksSave.addEventListener('click', () => {
++        if (editingLinks.length > 24) {
++            showLinksError(t.linksErrorMax);
++            return;
++        }
++        const normalized = [];
++        for (const link of editingLinks) {
++            const title = link.title.trim();
++            const url = normalizeUrl(link.url);
++            if (!title) {
++                showLinksError(t.linksErrorTitle);
++                const inputs = linksList?.querySelectorAll('.link-title-input');
++                for (const inputEl of inputs || []) {
++                    if (!inputEl.value.trim()) {
++                        inputEl.focus();
++                        break;
++                    }
++                }
++                return;
++            }
++            if (!url) {
++                showLinksError(t.linksErrorUrl);
++                const inputs = linksList?.querySelectorAll('.link-url-input');
++                for (const inputEl of inputs || []) {
++                    if (!normalizeUrl(inputEl.value)) {
++                        inputEl.focus();
++                        break;
++                    }
++                }
++                return;
++            }
++            normalized.push({ title: title.slice(0, 80), url });
++        }
++        saveQuickLinks(normalized);
++        closeLinksEditor();
++    });
++}
++const customizeButton = document.getElementById('tiles-customize');
++if (customizeButton) {
++    customizeButton.addEventListener('click', () => {
++        openLinksEditor(customizeButton);
++    });
++}
 +// ---------- Footer clock ----------
 +const clock = document.getElementById('clock');
 +let clockFormatter = null;
@@ -1301,48 +2359,390 @@ index fdc88660c2..74ff466986 100644
 +        updateClock();
 +    }
 +});
-+const loadTimeData = globalThis.loadTimeData;
-+const setupPending = loadTimeData ? loadTimeData.getBoolean('cindraSetupPending') : false;
-+const setupSection = document.getElementById('setup');
-+if (setupPending && setupSection) {
++// ---------- Search engine ----------
++const searchEngines = (() => {
++    try {
++        const parsed = JSON.parse(loadString('cindraSearchEngines', '[]'));
++        if (Array.isArray(parsed)) {
++            return parsed.filter((item) => {
++                if (!item || typeof item !== 'object') {
++                    return false;
++                }
++                const engine = item;
++                return typeof engine.name === 'string' &&
++                    typeof engine.keyword === 'string' && engine.keyword.length > 0;
++            });
++        }
++    }
++    catch {
++        // No search engine choices.
++    }
++    return [];
++})();
++function searchActionFor(engine) {
++    const identity = engine ?
++        `${engine.name} ${engine.keyword}`.toLowerCase() : 'google';
++    if (identity.includes('duckduckgo')) {
++        return 'https://duckduckgo.com/';
++    }
++    if (identity.includes('bing')) {
++        return 'https://www.bing.com/search';
++    }
++    if (identity.includes('brave')) {
++        return 'https://search.brave.com/search';
++    }
++    if (identity.includes('ecosia')) {
++        return 'https://www.ecosia.org/search';
++    }
++    if (identity.includes('google')) {
++        return 'https://www.google.com/search';
++    }
++    return 'https://www.google.com/search';
++}
++function applySearchEngine(engine) {
++    if (!searchForm || !input) {
++        return;
++    }
++    const name = engine ? engine.name : 'Google';
++    searchForm.action = searchActionFor(engine);
++    input.setAttribute('placeholder', format(t.searchWith, { name }));
++}
++const setupPending = loadBool('cindraSetupPending', false);
++const isDefaultBrowser = loadBool('cindraIsDefaultBrowser', false);
++const wizardSection = document.getElementById('wizard');
++const wizardProgress = document.getElementById('wizard-progress');
++const wizardTitle = document.getElementById('wizard-title');
++const wizardLead = document.getElementById('wizard-lead');
++const wizardBody = document.getElementById('wizard-body');
++const wizardBack = document.getElementById('wizard-back');
++const wizardNext = document.getElementById('wizard-next');
++const wizardDots = document.getElementById('wizard-dots');
++const initialEngine = searchEngines.find((engine) => engine.selected) || searchEngines[0] || null;
++const answers = {
++    makeDefault: !isDefaultBrowser,
++    adblock: loadBool('cindraAdblockEnabled', false),
++    searchEngine: initialEngine ? initialEngine.keyword : '',
++    backupImported: false,
++};
++applySearchEngine(initialEngine);
++const wizardSteps = [
++    { id: 'welcome', title: t.wizardWelcomeTitle, lead: t.wizardWelcomeLead },
++    { id: 'default', title: t.wizardDefaultTitle, lead: t.wizardDefaultLead },
++    { id: 'import', title: t.wizardImportTitle, lead: t.wizardImportLead },
++    { id: 'adblock', title: t.wizardAdblockTitle, lead: t.wizardAdblockLead },
++];
++if (searchEngines.length > 1) {
++    wizardSteps.push({ id: 'search', title: t.wizardSearchTitle, lead: t.wizardSearchLead });
++}
++wizardSteps.push({ id: 'links', title: t.wizardLinksTitle, lead: t.wizardLinksLead });
++let wizardStepIndex = 0;
++function collectWizardAnswers() {
++    if (!wizardBody) {
++        return;
++    }
++    const defaultBox = document.getElementById('wizard-default');
++    if (defaultBox && !defaultBox.disabled) {
++        answers.makeDefault = defaultBox.checked;
++    }
++    const adblockBox = document.getElementById('wizard-adblock');
++    if (adblockBox) {
++        answers.adblock = adblockBox.checked;
++    }
++    const selectedRadio = wizardBody.querySelector('input[name="wizard-search"]:checked');
++    if (selectedRadio) {
++        answers.searchEngine = selectedRadio.value;
++    }
++}
++function checklistRow(id, title, hint, checked, disabled = false) {
++    const row = el('label', 'setup-row');
++    row.htmlFor = id;
++    const box = el('input', 'setup-check');
++    box.id = id;
++    box.type = 'checkbox';
++    box.checked = checked;
++    box.disabled = disabled;
++    box.setAttribute('aria-labelledby', `${id}-title`);
++    box.setAttribute('aria-describedby', `${id}-hint`);
++    const text = el('span', 'setup-text');
++    const titleEl = el('strong', undefined, title);
++    titleEl.id = `${id}-title`;
++    const hintEl = el('em', undefined, hint);
++    hintEl.id = `${id}-hint`;
++    text.append(titleEl, hintEl);
++    row.append(box, text);
++    return row;
++}
++function renderWizardWelcome(container) {
++    const wrap = el('div', 'wizard-welcome');
++    const mark = el('div', 'wizard-mark');
++    mark.setAttribute('aria-hidden', 'true');
++    wrap.appendChild(mark);
++    const list = el('ul', 'wizard-points');
++    for (const point of [
++        t.wizardWelcomePoint1,
++        t.wizardWelcomePoint2,
++        t.wizardWelcomePoint3,
++    ]) {
++        const item = el('li');
++        const tick = el('span', 'wizard-tick');
++        tick.setAttribute('aria-hidden', 'true');
++        tick.appendChild(svgIcon(['M5 12l5 5 9-10']));
++        item.append(tick, el('span', undefined, point));
++        list.appendChild(item);
++    }
++    wrap.appendChild(list);
++    container.appendChild(wrap);
++}
++function renderWizardDefault(container) {
++    if (isDefaultBrowser) {
++        container.appendChild(checklistRow('wizard-default', t.wizardDefaultAlreadyTitle, t.wizardDefaultAlreadyHint, true, true));
++        return;
++    }
++    container.appendChild(checklistRow('wizard-default', t.wizardDefaultCheckbox, t.wizardDefaultHint, answers.makeDefault));
++}
++function renderWizardImport(container) {
++    const grid = el('div', 'import-grid');
++    const browserCard = el('a', 'import-card');
++    browserCard.id = 'wizard-import-browser';
++    browserCard.href = 'chrome://settings/importData';
++    browserCard.target = '_blank';
++    browserCard.rel = 'noopener';
++    const browserIcon = el('span', 'import-icon');
++    browserIcon.setAttribute('aria-hidden', 'true');
++    browserIcon.appendChild(svgIcon(['M12 4v11', 'M8 11l4 4 4-4', 'M5 19h14']));
++    const browserText = el('span', 'import-text');
++    browserText.append(el('strong', undefined, t.wizardImportBrowser), el('em', undefined, t.wizardImportBrowserDesc));
++    browserCard.append(browserIcon, browserText);
++    const backupCard = el('button', 'import-card');
++    backupCard.id = 'wizard-import-backup';
++    backupCard.type = 'button';
++    const backupIcon = el('span', 'import-icon');
++    backupIcon.setAttribute('aria-hidden', 'true');
++    backupIcon.appendChild(svgIcon(['M12 20V9', 'M8 13l4-4 4 4', 'M5 5h14']));
++    const backupText = el('span', 'import-text');
++    backupText.append(el('strong', undefined, t.wizardImportBackup), el('em', undefined, t.wizardImportBackupDesc));
++    backupCard.append(backupIcon, backupText);
++    backupCard.addEventListener('click', () => {
++        sendChromeMessage('cindraImportBackup');
++    });
++    grid.append(browserCard, backupCard);
++    container.appendChild(grid);
++    const status = el('p', 'wizard-status');
++    status.id = 'wizard-backup-status';
++    status.setAttribute('role', 'status');
++    status.setAttribute('aria-live', 'polite');
++    status.hidden = true;
++    container.appendChild(status);
++    container.appendChild(el('p', 'wizard-note', t.wizardImportNote));
++}
++function renderWizardAdblock(container) {
++    container.appendChild(checklistRow('wizard-adblock', t.wizardAdblockCheckbox, t.wizardAdblockHint, answers.adblock));
++}
++function renderWizardSearch(container) {
++    const group = el('div', 'search-options');
++    group.setAttribute('role', 'radiogroup');
++    group.setAttribute('aria-label', t.wizardSearchTitle);
++    for (const engine of searchEngines) {
++        const label = el('label', 'search-option');
++        const radio = el('input');
++        radio.type = 'radio';
++        radio.name = 'wizard-search';
++        radio.value = engine.keyword;
++        radio.checked = engine.keyword === answers.searchEngine;
++        const text = el('span', 'search-option-text');
++        text.appendChild(el('strong', undefined, engine.name));
++        if (engine.selected) {
++            text.appendChild(el('em', undefined, t.wizardSearchDefault));
++        }
++        label.append(radio, text);
++        group.appendChild(label);
++    }
++    container.appendChild(group);
++}
++function renderWizardLinks(container) {
++    const preview = el('div', 'tiles wizard-links-preview');
++    preview.id = 'wizard-links-preview';
++    container.appendChild(preview);
++    const customize = el('button', 'btn-secondary wizard-customize-button');
++    customize.type = 'button';
++    customize.textContent = t.customizeLinks;
++    customize.addEventListener('click', () => openLinksEditor(customize));
++    container.appendChild(customize);
++    container.appendChild(el('p', 'wizard-note', t.wizardLinksNote));
++    renderWizardLinksPreview();
++}
++function renderWizardDots() {
++    if (!wizardDots) {
++        return;
++    }
++    wizardDots.replaceChildren();
++    wizardSteps.forEach((_step, index) => {
++        const dot = el('span', 'wizard-dot');
++        if (index < wizardStepIndex) {
++            dot.classList.add('done');
++        }
++        else if (index === wizardStepIndex) {
++            dot.classList.add('active');
++        }
++        wizardDots.appendChild(dot);
++    });
++}
++function renderWizardStep() {
++    if (!wizardSection || !wizardBody || !wizardTitle || !wizardLead ||
++        !wizardProgress || !wizardNext || !wizardBack) {
++        return;
++    }
++    const step = wizardSteps[wizardStepIndex];
++    const total = wizardSteps.length;
++    wizardProgress.textContent =
++        format(t.wizardStep, { step: wizardStepIndex + 1, total });
++    wizardTitle.textContent = step.title;
++    wizardLead.textContent = step.lead;
++    wizardBody.replaceChildren();
++    switch (step.id) {
++        case 'welcome':
++            renderWizardWelcome(wizardBody);
++            break;
++        case 'default':
++            renderWizardDefault(wizardBody);
++            break;
++        case 'import':
++            renderWizardImport(wizardBody);
++            break;
++        case 'adblock':
++            renderWizardAdblock(wizardBody);
++            break;
++        case 'search':
++            renderWizardSearch(wizardBody);
++            break;
++        case 'links':
++            renderWizardLinks(wizardBody);
++            break;
++    }
++    wizardBack.hidden = wizardStepIndex === 0;
++    wizardNext.textContent =
++        wizardStepIndex === wizardSteps.length - 1 ? t.wizardFinish :
++            t.wizardNext;
++    renderWizardDots();
++    wizardTitle.setAttribute('tabindex', '-1');
++    wizardTitle.focus({ preventScroll: true });
++}
++function updateWizardBackupStatus(status) {
++    const statusNode = document.getElementById('wizard-backup-status');
++    if (!statusNode) {
++        return;
++    }
++    statusNode.hidden = false;
++    statusNode.classList.remove('is-error', 'is-ok');
++    if (status.action === 'canceled') {
++        statusNode.textContent = t.wizardBackupCanceled;
++        return;
++    }
++    if (!status.ok) {
++        statusNode.classList.add('is-error');
++        statusNode.textContent = format(t.wizardBackupFailed, { reason: status.error || 'unknown' });
++        return;
++    }
++    answers.backupImported = true;
++    statusNode.classList.add('is-ok');
++    statusNode.textContent = format(t.wizardBackupImported, {
++        bookmarks: status.bookmarks ?? 0,
++        history: status.history ?? 0,
++        preferences: status.preferences ?? 0,
++        engines: status.searchEngines ?? 0,
++    });
++}
++window.cindraBackupResult = (status) => {
++    updateWizardBackupStatus(status);
++};
++function finishWizard() {
++    collectWizardAnswers();
++    const payload = {
++        makeDefault: answers.makeDefault,
++        adblock: answers.adblock,
++        searchEngine: answers.searchEngine,
++        quickLinks: JSON.stringify(quickLinks),
++    };
++    sendChromeMessage('cindraCompleteSetup', [payload]);
++    if (wizardSection) {
++        wizardSection.hidden = true;
++    }
++    document.body.classList.remove('setup-open');
++    const selectedEngine = searchEngines.find((engine) => engine.keyword === answers.searchEngine) ||
++        initialEngine;
++    applySearchEngine(selectedEngine);
++    if (input) {
++        input.focus();
++    }
++}
++if (setupPending && wizardSection) {
 +    document.body.classList.add('setup-open');
-+    setupSection.hidden = false;
-+    const defaultBox = document.getElementById('setup-default');
-+    const adblockBox = document.getElementById('setup-adblock');
-+    const startButton = document.getElementById('setup-start');
-+    if (startButton) {
-+        startButton.addEventListener('click', () => {
-+            const makeDefault = defaultBox ? defaultBox.checked : false;
-+            const adblock = adblockBox ? adblockBox.checked : false;
-+            const chromeApi = window.chrome;
-+            if (chromeApi) {
-+                chromeApi.send('cindraCompleteSetup', [makeDefault, adblock]);
-+            }
-+            setupSection.hidden = true;
-+            document.body.classList.remove('setup-open');
-+            // The focused button just disappeared; move focus to the next logical
-+            // action so keyboard and screen-reader users do not lose their place.
-+            if (input) {
-+                input.focus();
++    wizardSection.hidden = false;
++    if (wizardBack) {
++        wizardBack.textContent = t.wizardBack;
++        wizardBack.addEventListener('click', () => {
++            collectWizardAnswers();
++            if (wizardStepIndex > 0) {
++                wizardStepIndex--;
++                renderWizardStep();
 +            }
 +        });
 +    }
-+}</script>
++    if (wizardNext) {
++        wizardNext.addEventListener('click', () => {
++            collectWizardAnswers();
++            if (wizardStepIndex < wizardSteps.length - 1) {
++                wizardStepIndex++;
++                renderWizardStep();
++            }
++            else {
++                finishWizard();
++            }
++        });
++    }
++    renderWizardStep();
++}
++setupLinksPanelText();
++renderTiles();</script>
    </body>
  </html>
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-index 72f891fb74..a4f4663438 100644
+index 72f891fb74..72bd997938 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-@@ -19,6 +19,7 @@
+@@ -5,20 +5,31 @@
+ #include "chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h"
+ 
+ #include <memory>
++#include <set>
+ #include <utility>
+ 
+ #include "base/feature_list.h"
++#include "base/files/file_path.h"
+ #include "base/functional/bind.h"
++#include "base/json/json_writer.h"
+ #include "base/memory/ref_counted_memory.h"
+ #include "base/strings/strcat.h"
+ #include "base/strings/stringprintf.h"
++#include "base/strings/utf_string_conversions.h"
+ #include "base/time/time.h"
++#include "base/values.h"
+ #include "build/build_config.h"
++#include "chrome/browser/cindra/cindra_backup_service.h"
+ #include "chrome/browser/new_tab_page/new_tab_page_util.h"
+ #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/search/background/ntp_custom_background_service.h"
  #include "chrome/browser/search/background/ntp_custom_background_service_factory.h"
  #include "chrome/browser/search_engines/template_url_service_factory.h"
 +#include "chrome/browser/shell_integration.h"
++#include "chrome/browser/ui/browser_window.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
++#include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
  #include "chrome/browser/ui/webui/new_tab_page/action_chips/action_chips_eligibility.h"
  #include "chrome/browser/ui/webui/new_tab_page/action_chips/action_chips_metrics.h"
  #include "chrome/browser/ui/webui/new_tab_page/core/new_tab_page_mojo_handlers.h"
-@@ -26,6 +27,7 @@
+@@ -26,6 +37,7 @@
  #include "chrome/browser/ui/webui/new_tab_page/new_tab_page_handler.h"
  #include "chrome/browser/ui/webui/page_not_available_for_guest/page_not_available_for_guest_ui.h"
  #include "chrome/common/buildflags.h"
@@ -1350,27 +2750,78 @@ index 72f891fb74..a4f4663438 100644
  #include "chrome/common/url_constants.h"
  #include "chrome/common/webui_url_constants.h"
  #include "chrome/grit/new_tab_page_resources.h"
-@@ -34,6 +36,7 @@
+@@ -34,7 +46,9 @@
  #include "chrome/grit/new_tab_shared_resources_map.h"
  #include "chrome/grit/theme_resources.h"
  #include "components/google/core/common/google_util.h"
 +#include "components/prefs/pref_service.h"
  #include "components/search/ntp_features.h"
++#include "components/search_engines/template_url.h"
  #include "components/search_engines/template_url_service.h"
  #include "content/public/browser/navigation_handle.h"
-@@ -104,6 +107,11 @@ content::WebUIDataSource* CreateAndAddNewTabPageUiHtmlSource(
+ #include "content/public/browser/web_ui.h"
+@@ -42,6 +56,7 @@
+ #include "content/public/common/url_constants.h"
+ #include "services/network/public/mojom/content_security_policy.mojom.h"
+ #include "ui/base/resource/resource_bundle.h"
++#include "ui/shell_dialogs/selected_file_info.h"
+ #include "ui/webui/tracked_element/tracked_element_handler_document_singleton.h"
+ #include "ui/webui/webui_util.h"
+ #include "url/gurl.h"
+@@ -104,6 +119,52 @@ content::WebUIDataSource* CreateAndAddNewTabPageUiHtmlSource(
  
    source->AddResourcePaths(kNewTabSharedResources);
  
-+  // Cindra: show the first-run setup card until the user completes it.
++  // Cindra: onboarding wizard state, quick links and search engine choices.
++  PrefService* prefs = profile->GetPrefs();
++  source->AddBoolean("cindraSetupPending",
++                     !prefs->GetBoolean(prefs::kCindraSetupComplete));
++  source->AddBoolean("cindraAdblockEnabled",
++                     prefs->GetBoolean(prefs::kCindraAdblockEnabled));
++  std::string quick_links = prefs->GetString(cindra::kQuickLinksPref);
++  if (!cindra::IsValidQuickLinksJson(quick_links)) {
++    quick_links = cindra::DefaultQuickLinksJson();
++  }
++  source->AddString("cindraQuickLinks", quick_links);
 +  source->AddBoolean(
-+      "cindraSetupPending",
-+      !profile->GetPrefs()->GetBoolean(prefs::kCindraSetupComplete));
++      "cindraIsDefaultBrowser",
++      shell_integration::GetDefaultBrowser() == shell_integration::IS_DEFAULT);
++
++  base::ListValue search_engines;
++  TemplateURLService* turl_service =
++      TemplateURLServiceFactory::GetForProfile(profile);
++  if (turl_service && turl_service->loaded()) {
++    const TemplateURL* default_engine =
++        turl_service->GetDefaultSearchProvider();
++    const std::string default_keyword =
++        default_engine ? base::UTF16ToUTF8(default_engine->keyword()) : "";
++    std::set<std::string> seen_keywords;
++    for (TemplateURL* turl : turl_service->GetTemplateURLs()) {
++      if (!turl) {
++        continue;
++      }
++      const std::string keyword = base::UTF16ToUTF8(turl->keyword());
++      if (keyword.empty() || !seen_keywords.insert(keyword).second) {
++        continue;
++      }
++      base::DictValue engine;
++      engine.Set("name", base::UTF16ToUTF8(turl->short_name()));
++      engine.Set("keyword", keyword);
++      engine.Set("selected", keyword == default_keyword);
++      search_engines.Append(std::move(engine));
++      if (search_engines.size() >= 8) {
++        break;
++      }
++    }
++  }
++  std::string search_engines_json;
++  base::JSONWriter::Write(search_engines, &search_engines_json);
++  source->AddString("cindraSearchEngines", search_engines_json);
 +
    // Allow embedding of iframes for the doodle and
    // chrome-untrusted://new-tab-page for other external content and resources.
    // NOTE: Use caution when overriding content security policies as that cean
-@@ -126,6 +134,16 @@ content::WebUIDataSource* CreateAndAddNewTabPageUiHtmlSource(
+@@ -126,6 +187,16 @@ content::WebUIDataSource* CreateAndAddNewTabPageUiHtmlSource(
        base::StrCat(
            {webui::kDefaultTrustedTypesPolicies, " composebox-input;"}));
  
@@ -1382,44 +2833,163 @@ index 72f891fb74..a4f4663438 100644
 +  source->OverrideContentSecurityPolicy(
 +      network::mojom::CSPDirectiveName::ScriptSrc,
 +      "script-src chrome://resources chrome://webui-test 'self' "
-+      "'sha256-wS2+OogBMqvCnuFoMXkmOzOe1FLOV4PfNEmHHu5xTD4=';");
++      "'sha256-nYoHNkFNTp0FDJWgQq/l1V6UEgqz22700PVQm+xDm1g=';");
 +
    return source;
  }
  
-@@ -151,6 +169,11 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
+@@ -151,6 +222,19 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
    CreateAndAddNewTabPageUiHtmlSource(profile_,
                                       handlers_->session_allows_drag_and_drop());
    ntp::AddDataSources(profile_);
-+  // Cindra: first-run setup completion from the new tab page card.
++  // Cindra: onboarding wizard, quick links and backup import.
 +  web_ui->RegisterMessageCallback(
 +      "cindraCompleteSetup",
 +      base::BindRepeating(&NewTabPageUI::HandleCindraCompleteSetup,
 +                          base::Unretained(this)));
++  web_ui->RegisterMessageCallback(
++      "cindraSetQuickLinks",
++      base::BindRepeating(&NewTabPageUI::HandleCindraSetQuickLinks,
++                          base::Unretained(this)));
++  web_ui->RegisterMessageCallback(
++      "cindraImportBackup",
++      base::BindRepeating(&NewTabPageUI::HandleCindraImportBackup,
++                          base::Unretained(this)));
  
    web_ui->AddRequestableScheme(content::kChromeUIUntrustedScheme);
  
-@@ -179,6 +202,18 @@ WEB_UI_CONTROLLER_TYPE_IMPL(NewTabPageUI)
+@@ -177,7 +261,128 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
  
- NewTabPageUI::~NewTabPageUI() = default;
+ WEB_UI_CONTROLLER_TYPE_IMPL(NewTabPageUI)
  
-+void NewTabPageUI::HandleCindraCompleteSetup(const base::ListValue& args) {
-+  PrefService* prefs = profile_->GetPrefs();
-+  const bool make_default =
-+      args.size() > 0 && args[0].is_bool() && args[0].GetBool();
-+  const bool adblock = args.size() > 1 && args[1].is_bool() && args[1].GetBool();
-+  prefs->SetBoolean(prefs::kCindraSetupComplete, true);
-+  prefs->SetBoolean(prefs::kCindraAdblockEnabled, adblock);
-+  if (make_default) {
-+    shell_integration::SetAsDefaultBrowser();
+-NewTabPageUI::~NewTabPageUI() = default;
++NewTabPageUI::~NewTabPageUI() {
++  if (cindra_backup_file_dialog_) {
++    cindra_backup_file_dialog_->ListenerDestroyed();
 +  }
 +}
 +
++void NewTabPageUI::HandleCindraCompleteSetup(const base::ListValue& args) {
++  PrefService* prefs = profile_->GetPrefs();
++  bool make_default = false;
++  bool adblock = false;
++  std::string search_keyword;
++  if (!args.empty() && args[0].is_dict()) {
++    const base::DictValue& payload = args[0].GetDict();
++    make_default = payload.FindBool("makeDefault").value_or(false);
++    adblock = payload.FindBool("adblock").value_or(false);
++    if (auto keyword = payload.FindStr("searchEngine")) {
++      search_keyword = std::string(*keyword);
++    }
++    if (auto quick_links = payload.FindStr("quickLinks");
++        quick_links && cindra::IsValidQuickLinksJson(std::string(*quick_links))) {
++      prefs->SetString(cindra::kQuickLinksPref, *quick_links);
++    }
++  } else {
++    // Backwards compatible two-boolean payload.
++    make_default = args.size() > 0 && args[0].is_bool() && args[0].GetBool();
++    adblock = args.size() > 1 && args[1].is_bool() && args[1].GetBool();
++  }
++
++  prefs->SetBoolean(prefs::kCindraSetupComplete, true);
++  prefs->SetBoolean(prefs::kCindraAdblockEnabled, adblock);
++
++  if (!search_keyword.empty()) {
++    TemplateURLService* service =
++        TemplateURLServiceFactory::GetForProfile(profile_);
++    if (service && service->loaded()) {
++      if (TemplateURL* turl = service->GetTemplateURLForKeyword(
++              base::UTF8ToUTF16(search_keyword))) {
++        service->SetUserSelectedDefaultSearchProvider(turl);
++      }
++    }
++  }
++
++  if (make_default) {
++    // `shell_integration::SetAsDefaultBrowser()` is a no-op on Windows 8+;
++    // use DefaultBrowserWorker so the Windows system flow starts immediately.
++    auto worker =
++        base::MakeRefCounted<shell_integration::DefaultBrowserWorker>();
++    worker->StartSetAsDefault(base::BindOnce(
++        [](scoped_refptr<shell_integration::DefaultBrowserWorker>,
++           shell_integration::DefaultWebClientState) {},
++        worker));
++  }
++}
++
++void NewTabPageUI::HandleCindraSetQuickLinks(const base::ListValue& args) {
++  if (args.empty() || !args[0].is_string()) {
++    return;
++  }
++  const std::string& json = args[0].GetString();
++  if (!cindra::IsValidQuickLinksJson(json)) {
++    return;
++  }
++  profile_->GetPrefs()->SetString(cindra::kQuickLinksPref, json);
++}
++
++void NewTabPageUI::HandleCindraImportBackup(const base::ListValue& args) {
++  if (cindra_backup_file_dialog_) {
++    return;
++  }
++  cindra_backup_file_dialog_ = ui::SelectFileDialog::Create(
++      this, std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
++  ui::SelectFileDialog::FileTypeInfo file_type_info;
++  file_type_info.extensions.resize(1);
++  file_type_info.extensions[0].push_back(FILE_PATH_LITERAL("json"));
++  file_type_info.include_all_files = true;
++  BrowserWindowInterface* browser =
++      GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
++          web_ui()->GetWebContents());
++  cindra_backup_file_dialog_->SelectFile(
++      ui::SelectFileDialog::SELECT_OPEN_FILE, std::u16string(), base::FilePath(),
++      &file_type_info, 0, base::FilePath::StringType(),
++      browser ? browser->GetWindow()->GetNativeWindow() : nullptr, nullptr);
++}
++
++void NewTabPageUI::FileSelected(const ui::SelectedFileInfo& file, int index) {
++  cindra_backup_file_dialog_ = nullptr;
++  base::DictValue backup;
++  std::string error;
++  base::DictValue status;
++  status.Set("action", "import");
++  if (!cindra::ReadBackupFile(file.path(), &backup, &error)) {
++    status.Set("ok", false);
++    status.Set("error", error);
++    web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
++                                           base::Value(std::move(status)));
++    return;
++  }
++  cindra::ImportSummary summary;
++  if (!cindra::ImportBackup(profile_, backup, &summary, &error)) {
++    status.Set("ok", false);
++    status.Set("error", error);
++    web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
++                                           base::Value(std::move(status)));
++    return;
++  }
++  status.Set("ok", true);
++  status.Set("bookmarks", summary.bookmarks);
++  status.Set("history", summary.history);
++  status.Set("preferences", summary.preferences);
++  status.Set("searchEngines", summary.search_engines);
++  web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
++                                         base::Value(std::move(status)));
++}
++
++void NewTabPageUI::FileSelectionCanceled() {
++  cindra_backup_file_dialog_ = nullptr;
++  base::DictValue status;
++  status.Set("action", "canceled");
++  status.Set("ok", false);
++  web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
++                                         base::Value(std::move(status)));
++}
+ 
  // static
  scoped_refptr<base::RefCountedMemory> NewTabPageUI::GetFaviconResourceBytes(
-     ui::ResourceScaleFactor scale_factor) {
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
-index d069bdd7b6..18545a6c01 100644
+index d069bdd7b6..e8f65737c0 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
 @@ -10,6 +10,7 @@
@@ -1430,16 +3000,56 @@ index d069bdd7b6..18545a6c01 100644
  #include "build/build_config.h"
  #include "chrome/browser/new_tab_page/modules/chrome_shortcuts/chrome_shortcuts.mojom.h"
  #include "chrome/browser/new_tab_page/modules/file_suggestion/drive_suggestion.mojom.h"
-@@ -179,6 +180,9 @@ class NewTabPageUI : public ui::MojoWebUIController,
+@@ -34,6 +35,7 @@
+ #include "mojo/public/cpp/bindings/pending_remote.h"
+ #include "ui/base/interaction/element_identifier.h"
+ #include "ui/base/resource/resource_scale_factor.h"
++#include "ui/shell_dialogs/select_file_dialog.h"
+ #include "ui/webui/mojo_web_ui_controller.h"
+ #include "ui/webui/resources/cr_components/composebox/composebox.mojom.h"
+ #include "ui/webui/resources/cr_components/help_bubble/help_bubble.mojom.h"
+@@ -78,7 +80,8 @@ class ContextualSearchSessionHandle;
+ // interface bindings to `NewTabPageMojoHandlers`.
+ class NewTabPageUI : public ui::MojoWebUIController,
+                      public NtpCustomBackgroundServiceObserver,
+-                     public content::WebContentsObserver {
++                     public content::WebContentsObserver,
++                     public ui::SelectFileDialog::Listener {
+  public:
+   explicit NewTabPageUI(content::WebUI* web_ui);
+ 
+@@ -166,6 +169,10 @@ class NewTabPageUI : public ui::MojoWebUIController,
+   contextual_search::ContextualSearchSessionHandle*
+   GetOrCreateContextualSessionHandle();
+ 
++  // ui::SelectFileDialog::Listener:
++  void FileSelected(const ui::SelectedFileInfo& file, int index) override;
++  void FileSelectionCanceled() override;
++
+  private:
+   // NtpCustomBackgroundServiceObserver:
+   void OnCustomBackgroundImageUpdated() override;
+@@ -179,6 +186,11 @@ class NewTabPageUI : public ui::MojoWebUIController,
    // Called when the NTP (re)loads. Sets mutable load time data.
    void OnLoad();
  
-+  // Cindra: completes the first-run setup card (default browser + ad blocker).
++  // Cindra: onboarding wizard, quick links and backup import.
 +  void HandleCindraCompleteSetup(const base::ListValue& args);
++  void HandleCindraSetQuickLinks(const base::ListValue& args);
++  void HandleCindraImportBackup(const base::ListValue& args);
 +
    raw_ptr<Profile> profile_;
    raw_ptr<NtpCustomBackgroundService> ntp_custom_background_service_;
    // Declared before `ntp_custom_background_service_observation_` so the
+@@ -188,6 +200,8 @@ class NewTabPageUI : public ui::MojoWebUIController,
+                           NtpCustomBackgroundServiceObserver>
+       ntp_custom_background_service_observation_{this};
+ 
++  scoped_refptr<ui::SelectFileDialog> cindra_backup_file_dialog_;
++
+   WEB_UI_CONTROLLER_TYPE_DECL();
+ };
+ 
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
 index b7c86748ba..fe4eb356c3 100644
 --- a/chrome/common/pref_names.h

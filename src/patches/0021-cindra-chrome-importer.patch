@@ -13,7 +13,7 @@ index 7e16fc13fd..f31ad53748 100644
      <message name="IDS_BOOKMARK_GROUP_FROM_FIREFOX" desc="The group name of bookmarks from Firefox">
        Imported From Firefox
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index ba895b94af..5c9bba547c 100644
+index ba895b94af..79a3b89deb 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
 @@ -11432,6 +11432,9 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Google
@@ -26,6 +26,48 @@ index ba895b94af..5c9bba547c 100644
          </if>
          <message name="IDS_IMPORT_FROM_FIREFOX" desc="browser combo box: Mozilla Firefox">
            Mozilla Firefox
+@@ -19346,6 +19349,41 @@ Please help our engineers fix this problem. Tell us what happened right before y
+         PDF Service
+       </message>
+     </if>
++
++      <!-- Cindra backup strings (kept at the end so existing resource IDs stay stable) -->
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_TITLE" desc="Cindra backup settings.">
++    Cindra backup
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_DESCRIPTION" desc="Cindra backup settings.">
++    Export bookmarks, history, settings and search engines to a file, or merge a backup on another device.
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_EXPORT" desc="Cindra backup settings.">
++    Export Cindra backup
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_EXPORT_SUBLABEL" desc="Cindra backup settings.">
++    Save a .cindra.json file with bookmarks, history, settings and search engines
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_IMPORT" desc="Cindra backup settings.">
++    Import from Cindra backup
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_IMPORT_SUBLABEL" desc="Cindra backup settings.">
++    Merge a Cindra backup file into this profile
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_NOTE" desc="Cindra backup settings.">
++    Passwords, cookies and site data are not included.
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_EXPORTED" desc="Cindra backup settings.">
++    Backup saved: <ph name="PATH">$1<ex>cindra-backup.json</ex></ph>
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_IMPORTED" desc="Cindra backup settings.">
++    Backup imported: <ph name="BOOKMARKS">$1</ph> bookmarks, <ph name="HISTORY">$2</ph> history entries, <ph name="PREFERENCES">$3</ph> settings, <ph name="ENGINES">$4</ph> search engines
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_FAILED" desc="Cindra backup settings.">
++    Backup failed: <ph name="REASON">$1<ex>read_failed</ex></ph>
++  </message>
++  <message name="IDS_SETTINGS_CINDRA_BACKUP_CANCELED" desc="Cindra backup settings.">
++    Backup canceled
++  </message>
+   </messages>
+ </release>
+ </grit>
 diff --git a/chrome/browser/importer/external_process_importer_client.cc b/chrome/browser/importer/external_process_importer_client.cc
 index cf319714e5..52d00d2786 100644
 --- a/chrome/browser/importer/external_process_importer_client.cc
@@ -123,7 +165,7 @@ index d50675a79e..81b272dbd0 100644
      case user_data_importer::TYPE_FIREFOX:
        metrics_type = IMPORTER_METRICS_FIREFOX3;
 diff --git a/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts b/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
-index ca628e7029..f038b45486 100644
+index ca628e7029..ec2d5e08b6 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
 @@ -19,6 +19,7 @@ export interface BrowserProfile {
@@ -134,6 +176,34 @@ index ca628e7029..f038b45486 100644
  }
  
  /**
+@@ -50,6 +51,12 @@ export interface ImportDataBrowserProxy {
+    * Prompts the user to choose a bookmarks file to import bookmarks from.
+    */
+   importFromBookmarksFile(): void;
++
++  /** Opens the save dialog for a Cindra JSON backup. */
++  exportCindraBackup(): void;
++
++  /** Opens a Cindra JSON backup file for import. */
++  importCindraBackup(): void;
+ }
+ 
+ export class ImportDataBrowserProxyImpl implements ImportDataBrowserProxy {
+@@ -66,6 +73,14 @@ export class ImportDataBrowserProxyImpl implements ImportDataBrowserProxy {
+     chrome.send('importFromBookmarksFile');
+   }
+ 
++  exportCindraBackup() {
++    chrome.send('exportCindraBackup');
++  }
++
++  importCindraBackup() {
++    chrome.send('importCindraBackup');
++  }
++
+   static getInstance(): ImportDataBrowserProxy {
+     return instance || (instance = new ImportDataBrowserProxyImpl());
+   }
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.css b/chrome/browser/resources/settings/people_page/import_data_dialog.css
 index 35085c9fdf..dc6e0213ff 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.css
@@ -226,18 +296,40 @@ index eb67c6525d..fc09e8dcbc 100644
      const checkboxes = this.shadowRoot.querySelectorAll(
          'settings-checkbox[checked]:not([hidden])');
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea45..ae984d0927 100644
+index 9e8523ea45..c512dccae7 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
-@@ -19,6 +19,7 @@
+@@ -16,10 +16,14 @@
+ #include "base/logging.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_util.h"
++#include "base/strings/stringprintf.h"
  #include "base/strings/utf_string_conversions.h"
  #include "base/threading/thread_restrictions.h"
++#include "base/time/time.h"
  #include "base/values.h"
 +#include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
++#include "chrome/browser/cindra/cindra_backup_service.h"
  #include "chrome/browser/importer/external_process_importer_host.h"
  #include "chrome/browser/importer/importer_list.h"
-@@ -135,19 +136,19 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+ #include "chrome/browser/importer/importer_uma.h"
+@@ -73,6 +77,14 @@ void ImportDataHandler::RegisterMessages() {
+       "importFromBookmarksFile",
+       base::BindRepeating(&ImportDataHandler::HandleImportFromBookmarksFile,
+                           base::Unretained(this)));
++  web_ui()->RegisterMessageCallback(
++      "exportCindraBackup",
++      base::BindRepeating(&ImportDataHandler::HandleExportCindraBackup,
++                          base::Unretained(this)));
++  web_ui()->RegisterMessageCallback(
++      "importCindraBackup",
++      base::BindRepeating(&ImportDataHandler::HandleImportCindraBackup,
++                          base::Unretained(this)));
+ }
+ 
+ void ImportDataHandler::OnJavascriptDisallowed() {
+@@ -135,19 +147,19 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
  
    const base::DictValue& type_dict = types.GetDict();
    uint16_t selected_items = user_data_importer::NONE;
@@ -262,7 +354,7 @@ index 9e8523ea45..ae984d0927 100644
      selected_items |= user_data_importer::SEARCH_ENGINES;
    }
  
-@@ -156,6 +157,13 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -156,6 +168,13 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
    uint16_t supported_items = source_profile.services_supported;
  
    uint16_t imported_items = (selected_items & supported_items);
@@ -276,7 +368,128 @@ index 9e8523ea45..ae984d0927 100644
    if (imported_items) {
      StartImport(source_profile, imported_items);
    } else {
-@@ -231,6 +239,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -188,6 +207,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+   }
+ 
+   CHECK(args.empty(), base::NotFatalUntil::M162);
++  cindra_backup_dialog_action_ = CindraBackupDialogAction::kNone;
+   select_file_dialog_ = ui::SelectFileDialog::Create(
+       this,
+       std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
+@@ -206,6 +226,112 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+       browser->GetWindow()->GetNativeWindow(), nullptr);
+ }
+ 
++void ImportDataHandler::SendCindraBackupStatus(base::DictValue status) {
++  FireWebUIListener("cindra-backup-status", base::Value(std::move(status)));
++}
++
++void ImportDataHandler::HandleExportCindraBackup(const base::ListValue& args) {
++  CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
++  if (select_file_dialog_) {
++    return;
++  }
++  AllowJavascript();
++  cindra_backup_dialog_action_ = CindraBackupDialogAction::kExport;
++  select_file_dialog_ = ui::SelectFileDialog::Create(
++      this,
++      std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
++
++  ui::SelectFileDialog::FileTypeInfo file_type_info;
++  file_type_info.extensions.resize(1);
++  file_type_info.extensions[0].push_back(FILE_PATH_LITERAL("json"));
++  file_type_info.include_all_files = true;
++
++  base::Time::Exploded now;
++  base::Time::Now().LocalExplode(&now);
++  std::string date = base::StringPrintf("%04d%02d%02d", now.year,
++                                        now.month, now.day_of_month);
++  const base::FilePath::StringType suggested =
++      FILE_PATH_LITERAL("cindra-backup-") +
++      base::ASCIIToWide(date) + FILE_PATH_LITERAL(".cindra.json");
++
++  BrowserWindowInterface* browser =
++      GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
++          web_ui()->GetWebContents());
++  select_file_dialog_->SelectFile(
++      ui::SelectFileDialog::SELECT_SAVEAS_FILE, std::u16string(),
++      base::FilePath(), &file_type_info, 0, suggested,
++      browser ? browser->GetWindow()->GetNativeWindow() : nullptr, nullptr);
++}
++
++void ImportDataHandler::HandleImportCindraBackup(const base::ListValue& args) {
++  CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
++  if (select_file_dialog_) {
++    return;
++  }
++  AllowJavascript();
++  cindra_backup_dialog_action_ = CindraBackupDialogAction::kImport;
++  select_file_dialog_ = ui::SelectFileDialog::Create(
++      this,
++      std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
++
++  ui::SelectFileDialog::FileTypeInfo file_type_info;
++  file_type_info.extensions.resize(1);
++  file_type_info.extensions[0].push_back(FILE_PATH_LITERAL("json"));
++  file_type_info.include_all_files = true;
++
++  BrowserWindowInterface* browser =
++      GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
++          web_ui()->GetWebContents());
++  select_file_dialog_->SelectFile(
++      ui::SelectFileDialog::SELECT_OPEN_FILE, std::u16string(), base::FilePath(),
++      &file_type_info, 0, base::FilePath::StringType(),
++      browser ? browser->GetWindow()->GetNativeWindow() : nullptr, nullptr);
++}
++
++void ImportDataHandler::FinishCindraBackupExport(const base::FilePath& path) {
++  Profile* profile = Profile::FromWebUI(web_ui());
++  cindra::BackupOptions options;
++  base::DictValue backup = cindra::BuildBackup(profile, options);
++  std::string error;
++  base::DictValue status;
++  status.Set("action", "export");
++  if (cindra::WriteBackupFile(path, backup, &error)) {
++    status.Set("ok", true);
++    status.Set("path", path.AsUTF8Unsafe());
++  } else {
++    status.Set("ok", false);
++    status.Set("error", error);
++  }
++  SendCindraBackupStatus(std::move(status));
++}
++
++void ImportDataHandler::FinishCindraBackupImport(const base::FilePath& path) {
++  Profile* profile = Profile::FromWebUI(web_ui());
++  base::DictValue backup;
++  std::string error;
++  base::DictValue status;
++  status.Set("action", "import");
++  if (!cindra::ReadBackupFile(path, &backup, &error)) {
++    status.Set("ok", false);
++    status.Set("error", error);
++    SendCindraBackupStatus(std::move(status));
++    return;
++  }
++  cindra::ImportSummary summary;
++  if (!cindra::ImportBackup(profile, backup, &summary, &error)) {
++    status.Set("ok", false);
++    status.Set("error", error);
++    SendCindraBackupStatus(std::move(status));
++    return;
++  }
++  status.Set("ok", true);
++  status.Set("bookmarks", summary.bookmarks);
++  status.Set("history", summary.history);
++  status.Set("preferences", summary.preferences);
++  status.Set("searchEngines", summary.search_engines);
++  SendCindraBackupStatus(std::move(status));
++}
++
+ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+   CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
+   importer_list_loaded_ = true;
+@@ -231,6 +357,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
      browser_profile.Set(
          "autofillFormData",
          (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
@@ -292,6 +505,76 @@ index 9e8523ea45..ae984d0927 100644
  
      browser_profiles.Append(std::move(browser_profile));
    }
+@@ -271,6 +406,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+   CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
+ 
+   select_file_dialog_ = nullptr;
++  const CindraBackupDialogAction backup_action =
++      cindra_backup_dialog_action_;
++  cindra_backup_dialog_action_ = CindraBackupDialogAction::kNone;
++  if (backup_action == CindraBackupDialogAction::kExport) {
++    FinishCindraBackupExport(file.path());
++    return;
++  }
++  if (backup_action == CindraBackupDialogAction::kImport) {
++    FinishCindraBackupImport(file.path());
++    return;
++  }
+ 
+   user_data_importer::SourceProfile source_profile;
+   source_profile.importer_type = user_data_importer::TYPE_BOOKMARKS_FILE;
+@@ -281,6 +427,13 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+ 
+ void ImportDataHandler::FileSelectionCanceled() {
+   select_file_dialog_ = nullptr;
++  if (cindra_backup_dialog_action_ != CindraBackupDialogAction::kNone) {
++    cindra_backup_dialog_action_ = CindraBackupDialogAction::kNone;
++    base::DictValue status;
++    status.Set("action", "canceled");
++    status.Set("ok", false);
++    SendCindraBackupStatus(std::move(status));
++  }
+ }
+ 
+ }  // namespace settings
+diff --git a/chrome/browser/ui/webui/settings/import_data_handler.h b/chrome/browser/ui/webui/settings/import_data_handler.h
+index 89cd5efda8..2194e968ab 100644
+--- a/chrome/browser/ui/webui/settings/import_data_handler.h
++++ b/chrome/browser/ui/webui/settings/import_data_handler.h
+@@ -9,6 +9,7 @@
+ 
+ #include <memory>
+ 
++#include "base/files/file_path.h"
+ #include "base/memory/raw_ptr.h"
+ #include "chrome/browser/importer/importer_progress_observer.h"
+ #include "chrome/browser/ui/webui/settings/settings_page_ui_handler.h"
+@@ -53,6 +54,13 @@ class ImportDataHandler : public SettingsPageUIHandler,
+   // dialog to choose the bookmarks HTML file.
+   void HandleImportFromBookmarksFile(const base::ListValue& args);
+ 
++  // Cindra backup handlers.
++  void HandleExportCindraBackup(const base::ListValue& args);
++  void HandleImportCindraBackup(const base::ListValue& args);
++  void FinishCindraBackupExport(const base::FilePath& path);
++  void FinishCindraBackupImport(const base::FilePath& path);
++  void SendCindraBackupStatus(base::DictValue status);
++
+   void SendBrowserProfileData(const std::string& callback_id);
+ 
+   // importer::ImporterProgressObserver:
+@@ -74,6 +82,11 @@ class ImportDataHandler : public SettingsPageUIHandler,
+   bool import_did_succeed_{false};
+   bool importer_list_loaded_{false};
+ 
++  // Cindra backup file dialog state.
++  enum class CindraBackupDialogAction { kNone, kExport, kImport };
++  CindraBackupDialogAction cindra_backup_dialog_action_ =
++      CindraBackupDialogAction::kNone;
++
+   scoped_refptr<ui::SelectFileDialog> select_file_dialog_;
+ };
+ 
 diff --git a/chrome/common/importer/BUILD.gn b/chrome/common/importer/BUILD.gn
 index 9aecb7847e..f5ebe389aa 100644
 --- a/chrome/common/importer/BUILD.gn

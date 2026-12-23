@@ -1,7 +1,36 @@
 diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
-index 7d0623573c..606a75e80f 100644
+index 7d0623573c..1d219da30a 100644
 --- a/chrome/app/settings_strings.grdp
 +++ b/chrome/app/settings_strings.grdp
+@@ -287,7 +287,7 @@
+       Google Search
+     </message>
+     <message name="IDS_SETTINGS_SIDE_PANEL_ALIGNMENT_CHROME_PANELS" desc="Label for the default Chrome Panels alignment setting.">
+-      Chrome Panels
++      Cindra Panels
+     </message>
+     <message name="IDS_SETTINGS_SIDE_PANEL_ALIGNMENT_A11Y_LABEL" is_accessibility_with_no_ui="true" desc="Accessible label for side panel alignment dropdown menus, combining the side panel item name and the side panel position category name for screen readers.">
+       <ph name="ITEM_NAME">$1<ex>Google Search AI Mode</ex></ph> <ph name="CATEGORY_NAME">$2<ex>Side panel position</ex></ph>
+@@ -324,7 +324,7 @@
+ 
+     <!-- Common -->
+     <message name="IDS_SETTINGS_SEARCH_NO_RESULTS_HELP" desc="Help text for a search that has no results.">
+-      Go to <ph name="BEGIN_LINK_CHROMIUM">&lt;a target="_blank" href="$1"&gt;</ph>Google Chrome help<ph name="END_LINK_CHROMIUM">&lt;/a&gt;</ph> if you can't find what you're looking for
++      Go to <ph name="BEGIN_LINK_CHROMIUM">&lt;a target="_blank" href="$1"&gt;</ph>Cindra help<ph name="END_LINK_CHROMIUM">&lt;/a&gt;</ph> if you can't find what you're looking for
+     </message>
+    <message name="IDS_SETTINGS_CONTROLLED_BY_EXTENSION_TITLE" desc="Title of the disclaimer that a setting's value is being controlled by an extension.">
+      An extension is controlling this setting
+@@ -3278,8 +3278,8 @@
+     <message name="IDS_SETTINGS_HOME" desc="Name of the Home settings page, which is the landing page of Chrome Settings.">
+       Home
+     </message>
+-    <message name="IDS_SETTINGS_PEOPLE" desc="Name of the settings page which manages the user's relationship to Google.">
+-      You and Google
++    <message name="IDS_SETTINGS_PEOPLE" desc="Name of the settings page which manages the local profile, import and backup.">
++      Profile and backup
+     </message>
+     <message name="IDS_SETTINGS_CHANGE_PICTURE_PROFILE_PHOTO" desc="The text on the Google profile photo of the user.">
+       Google Profile photo
 @@ -4314,4 +4314,10 @@
        Turning this on will download a local Live Caption and Transcription Model. You can manage all your on-device models <ph name="BEGIN_LINK">&lt;a href="$1"&gt;</ph>here<ph name="END_LINK">&lt;/a&gt;</ph>.
      </message>
@@ -475,18 +504,141 @@ index 7d10a1e92d..3a7e5724f2 100644
  import './privacy_guide/privacy_guide_dialog.js';
  
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-index 558d22db87..8afb512f09 100644
+index 558d22db87..975dc2524b 100644
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2665,6 +2665,8 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -1537,19 +1537,19 @@ void AddPerformanceStrings(content::WebUIDataSource* html_source) {
+   } kLearnMoreStrings[] = {
+       {"batterySaverModeDescription",
+        IDS_SETTINGS_PERFORMANCE_BATTERY_SAVER_MODE_SETTING_DESCRIPTION,
+-       chrome::kBatterySaverModeLearnMoreUrl},
++       u"https://cindra.webdevinnovations.ch/"},
+       {"discardRingTreatmentEnabledDescriptionWithLearnLink",
+        IDS_SETTINGS_PERFORMANCE_DISCARD_RING_TREATMENT_ENABLED_DESCRIPTION_WITH_LEARN_LINK,
+-       chrome::kDiscardRingTreatmentLearnMoreUrl},
++       u"https://cindra.webdevinnovations.ch/"},
+       {"memorySaverModeDescription",
+        IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION,
+-       chrome::kMemorySaverModeLearnMoreUrl},
++       u"https://cindra.webdevinnovations.ch/"},
+       {"performanceInterventionEnabledDescription",
+        IDS_SETTINGS_PERFORMANCE_INTERVENTION_NOTIFICATION_ENABLED_DESCRIPTION,
+-       chrome::kPerformanceInterventionLearnMoreUrl},
++       u"https://cindra.webdevinnovations.ch/"},
+       {"preloadingToggleSummary",
+        IDS_SETTINGS_PERFORMANCE_PRELOAD_TOGGLE_SUMMARY,
+-       chrome::kPreloadingLearnMoreUrl}};
++       u"https://cindra.webdevinnovations.ch/"}};
+ 
+   const std::u16string settings_opens_in_new_tab =
+       l10n_util::GetStringUTF16(IDS_SETTINGS_OPENS_IN_NEW_TAB);
+@@ -1610,18 +1610,18 @@ void AddPerformanceStrings(content::WebUIDataSource* html_source) {
+       "tabDiscardingExceptionsAddDialogHelp",
+       l10n_util::GetStringFUTF16(
+           IDS_SETTINGS_PERFORMANCE_TAB_DISCARDING_EXCEPTIONS_ADD_DIALOG_HELP,
+-          chrome::kMemorySaverModeTabDiscardingHelpUrl));
++          u"https://cindra.webdevinnovations.ch/"));
+ 
+   html_source->AddString("discardRingTreatmentLearnMoreUrl",
+-                         chrome::kDiscardRingTreatmentLearnMoreUrl);
++                         u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("memorySaverLearnMoreUrl",
+-                         chrome::kMemorySaverModeLearnMoreUrl);
++                         u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("batterySaverLearnMoreUrl",
+-                         chrome::kBatterySaverModeLearnMoreUrl);
++                         u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("preloadingLearnMoreUrl",
+-                         chrome::kPreloadingLearnMoreUrl);
++                         u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("performanceInterventionLearnMoreUrl",
+-                         chrome::kPerformanceInterventionLearnMoreUrl);
++                         u"https://cindra.webdevinnovations.ch/");
+ 
+ #if BUILDFLAG(IS_CHROMEOS)
+   html_source->AddString("osPowerSettingsUrl",
+@@ -2665,6 +2665,21 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"privacyPageTitle", IDS_SETTINGS_PRIVACY},
        {"privacyPageMore", IDS_SETTINGS_PRIVACY_MORE},
        {"doNotTrack", IDS_SETTINGS_ENABLE_DO_NOT_TRACK},
 +      {"cindraAdblockTitle", IDS_SETTINGS_CINDRA_ADBLOCK_TITLE},
 +      {"cindraAdblockDescription", IDS_SETTINGS_CINDRA_ADBLOCK_DESCRIPTION},
++      {"cindraBackupTitle", IDS_SETTINGS_CINDRA_BACKUP_TITLE},
++      {"cindraBackupDescription", IDS_SETTINGS_CINDRA_BACKUP_DESCRIPTION},
++      {"cindraBackupExport", IDS_SETTINGS_CINDRA_BACKUP_EXPORT},
++      {"cindraBackupExportSublabel",
++       IDS_SETTINGS_CINDRA_BACKUP_EXPORT_SUBLABEL},
++      {"cindraBackupImport", IDS_SETTINGS_CINDRA_BACKUP_IMPORT},
++      {"cindraBackupImportSublabel",
++       IDS_SETTINGS_CINDRA_BACKUP_IMPORT_SUBLABEL},
++      {"cindraBackupNote", IDS_SETTINGS_CINDRA_BACKUP_NOTE},
++      {"cindraBackupExported", IDS_SETTINGS_CINDRA_BACKUP_EXPORTED},
++      {"cindraBackupImported", IDS_SETTINGS_CINDRA_BACKUP_IMPORTED},
++      {"cindraBackupFailed", IDS_SETTINGS_CINDRA_BACKUP_FAILED},
++      {"cindraBackupCanceled", IDS_SETTINGS_CINDRA_BACKUP_CANCELED},
        {"doNotTrackDialogTitle", IDS_SETTINGS_ENABLE_DO_NOT_TRACK_DIALOG_TITLE},
        {"doNotTrackDialogMessage", IDS_SETTINGS_ENABLE_DO_NOT_TRACK_DIALOG_TEXT},
        {"doNotTrackDialogLearnMoreA11yLabel",
+@@ -2858,21 +2873,21 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+   html_source->AddLocalizedStrings(kLocalizedStrings);
+ 
+   html_source->AddString("cookiesSettingsHelpCenterURL",
+-                         chrome::kCookiesSettingsHelpCenterURL);
++                         "https://cindra.webdevinnovations.ch/");
+ 
+   html_source->AddString("safeBrowsingHelpCenterURL",
+-                         chrome::kSafeBrowsingHelpCenterUpdatedURL);
++                         "https://cindra.webdevinnovations.ch/");
+ 
+   html_source->AddString("syncAndGoogleServicesLearnMoreURL",
+-                         chrome::kSyncAndGoogleServicesLearnMoreURL);
++                         "https://cindra.webdevinnovations.ch/");
+   html_source->AddString("doNotTrackLearnMoreURL",
+-                         chrome::kDoNotTrackLearnMoreURL);
++                         "https://cindra.webdevinnovations.ch/");
+   html_source->AddString("universalOptOutLearnMoreURL",
+-                         chrome::kUniversalOptOutLearnMoreURL);
++                         "https://cindra.webdevinnovations.ch/");
+   html_source->AddString("exceptionsLearnMoreURL",
+-                         chrome::kContentSettingsExceptionsLearnMoreURL);
++                         "https://cindra.webdevinnovations.ch/");
+   html_source->AddString("enhancedProtectionHelpCenterURL",
+-                         chrome::kSafeBrowsingInChromeHelpCenterURL);
++                         u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("myActivityGeminiAppsUrl",
+                          chrome::kMyActivityGeminiAppsUrl);
+ 
+@@ -3116,7 +3131,7 @@ void AddSafetyHubStrings(content::WebUIDataSource* html_source) {
+           chrome::kSafeBrowsingUseInChromeURL));
+ 
+   html_source->AddString("safetyHubHelpCenterURL",
+-                         chrome::kSafetyHubHelpCenterURL);
++                         u"https://cindra.webdevinnovations.ch/");
+ }
+ 
+ void AddSearchInSettingsStrings(content::WebUIDataSource* html_source) {
+@@ -3129,7 +3144,8 @@ void AddSearchInSettingsStrings(content::WebUIDataSource* html_source) {
+   html_source->AddLocalizedStrings(kLocalizedStrings);
+ 
+   std::u16string help_text = l10n_util::GetStringFUTF16(
+-      IDS_SETTINGS_SEARCH_NO_RESULTS_HELP, chrome::kSettingsSearchHelpURL);
++      IDS_SETTINGS_SEARCH_NO_RESULTS_HELP,
++      u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("searchNoResultsHelp", help_text);
+ }
+ 
+@@ -3218,9 +3234,9 @@ void AddSearchStrings(content::WebUIDataSource* html_source, Profile* profile) {
+   html_source->AddBoolean("omniboxEverywhereSettingsEnabled",
+                           omnibox::IsOmniboxEverywhereEligible(profile));
+   html_source->AddString("omniboxEverywhereLearnMoreURL",
+-                         chrome::kOmniboxLearnMoreURL);
++                         u"https://cindra.webdevinnovations.ch/");
+   html_source->AddString("searchExplanationLearnMoreURL",
+-                         chrome::kOmniboxLearnMoreURL);
++                         u"https://cindra.webdevinnovations.ch/");
+ 
+   const bool is_in_search_engine_choice_screen_region =
+       CHECK_DEREF(regional_capabilities::RegionalCapabilitiesServiceFactory::
 diff --git a/chrome/common/extensions/extension_constants.h b/chrome/common/extensions/extension_constants.h
 index 2520cf52e4..5240bb770b 100644
 --- a/chrome/common/extensions/extension_constants.h

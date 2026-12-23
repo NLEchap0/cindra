@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 8082451f2a..be8f1c225d 100644
+index 8082451f2a..9b72291fcd 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
 @@ -604,9 +604,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
@@ -15,3 +15,31 @@ index 8082451f2a..be8f1c225d 100644
    bool glic_disallowed_by_admin = glic_enablement.DisallowedByAdmin();
  
    if (glic_enablement.IsProfileEligible()) {
+@@ -968,25 +968,8 @@ void SettingsUI::CreateSettingsSearchHandler(
+ }
+ 
+ void SettingsUI::UpdateAiSettingsSection() {
+-  // The visibility of the AI settings page section can change based on the user
+-  // accepting the FRE. Propagate this state to the WebUI value used to display
+-  // the settings page.
+-  Profile* profile = Profile::FromWebUI(web_ui());
+-  auto enablement = glic::GlicEnabling::EnablementForProfile(profile);
+-
+-  std::string_view ai_settings_section = settings_utils::GetAiSettingsSection(
+-      profile, enablement.ShouldShowSettingsPage());
+-
+-  base::DictValue update;
+-  update.Set("aiSettingsSection", ai_settings_section);
+-  update.Set("glicDisallowedByAdmin", enablement.DisallowedByAdmin());
+-  if (!ai_settings_section.empty()) {
+-    update.Set("showAiPage", true);
+-  }
+-
+-  content::WebUIDataSource::Update(
+-      web_ui()->GetWebContents()->GetBrowserContext(),
+-      chrome::kChromeUISettingsHost, std::move(update));
++  // Cindra removes AI features; keep the AI settings page hidden even if
++  // profile state changes later.
+ }
+ 
+ WEB_UI_CONTROLLER_TYPE_IMPL(SettingsUI)

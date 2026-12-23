@@ -1,8 +1,44 @@
 diff --git a/chrome/app/resources/generated_resources_it.xtb b/chrome/app/resources/generated_resources_it.xtb
-index 9ed5954008..8311536281 100644
+index 9ed5954008..be45d4b716 100644
 --- a/chrome/app/resources/generated_resources_it.xtb
 +++ b/chrome/app/resources/generated_resources_it.xtb
-@@ -7639,4 +7639,8 @@ Conserva il file di chiave in un luogo sicuro. Ti servirà per creare nuove vers
+@@ -84,7 +84,7 @@
+ <translation id="1082398631555931481"><ph name="THIRD_PARTY_TOOL_NAME" /> vuole ripristinare le impostazioni predefinite originali di Chrome. Questa operazione comporta la reimpostazione di pagina iniziale, pagina Nuova scheda e motore di ricerca, oltre alla disattivazione delle estensioni e allo sblocco di tutte le schede. Verranno inoltre cancellati altri dati temporanei e memorizzati nella cache, come cookie e dati relativi a contenuti e siti.</translation>
+ <translation id="1082423423253606499">Visita Google Wallet per aggiungere o gestire <ph name="BEGIN_LINK_PAYMENT_METHODS" />metodi di pagamento<ph name="END_LINK_PAYMENT_METHODS" /> e <ph name="BEGIN_LINK_PASSES" />tessere<ph name="END_LINK_PASSES" /></translation>
+ <translation id="1083050113196701330">Controllo aggiornamenti completato. Nessun aggiornamento disponibile</translation>
+-<translation id="1083980330680874079">Riquadri di Chrome</translation>
++<translation id="6678889865842460889">Riquadri di Cindra</translation>
+ <translation id="1084096383128641877">La rimozione di questa password non comporta l'eliminazione del tuo account su <ph name="DOMAIN" />. Cambia la password o elimina il tuo account su <ph name="DOMAIN_LINK" /> per proteggerlo dagli altri.</translation>
+ <translation id="1084288067399862432">Password compromessa cambiata.
+ 
+@@ -1275,7 +1275,7 @@ Controlla le password in qualsiasi momento in <ph name="GOOGLE_PASSWORD_MANAGER"
+ <translation id="2396783860772170191">Inserisci il PIN di 4 cifre (0000-9999)</translation>
+ <translation id="2399939490305346086">Dati di accesso del token di sicurezza</translation>
+ <translation id="240006516586367791">Controlli multimediali</translation>
+-<translation id="2405057019351885107">Il browser che ti aiuta a fare di più</translation>
++<translation id="7009626525717984262">Benvenuto in Cindra</translation>
+ <translation id="2405887402346713222">Numeri di serie del dispositivo e del componente</translation>
+ <translation id="2406153734066939945">Vuoi eliminare questo profilo e i relativi dati?</translation>
+ <translation id="2406942743794219791">Conferma il motore di ricerca predefinito che preferisci</translation>
+@@ -2537,7 +2537,7 @@ Controlla le password in qualsiasi momento in <ph name="GOOGLE_PASSWORD_MANAGER"
+ <translation id="3717133748480414053">Skills può aiutarti a riassumere pagine web, cercare offerte e altro ancora</translation>
+ <translation id="3719245268140483218">Evento dispositivo</translation>
+ <translation id="3719826155360621982">Home page</translation>
+-<translation id="3721119614952978349">Tu e Google</translation>
++<translation id="45551377507968194">Profilo e backup</translation>
+ <translation id="3721178866505920080">Maggiori informazioni sull'attivazione del precaricamento esteso</translation>
+ <translation id="3722624153992426516">È stata ricevuta l'istruzione <ph name="IMPORT_CERTIFICATE__INSTRUCTION_NAME" /></translation>
+ <translation id="3722965255780629153">Account cambiato</translation>
+@@ -2652,7 +2652,7 @@ Controlla le password in qualsiasi momento in <ph name="GOOGLE_PASSWORD_MANAGER"
+ <translation id="3810973564298564668">Gestisci</translation>
+ <translation id="3811424142236602772">Naviga con Gemini, configurato da <ph name="DOMAIN" /> per il lavoro. Fai domande mentre navighi condividendo le schede come contesto e ricevi risposte fondate su file e servizi della tua organizzazione.</translation>
+ <translation id="3812525830114410218">Certificato non valido</translation>
+-<translation id="3813296892522778813">Visita la <ph name="BEGIN_LINK_CHROMIUM" />guida di Google Chrome<ph name="END_LINK_CHROMIUM" /> se non riesci a trovare quello che cerchi</translation>
++<translation id="2775783595625539751">Visita la <ph name="BEGIN_LINK_CHROMIUM" />guida di Cindra<ph name="END_LINK_CHROMIUM" /> se non riesci a trovare quello che cerchi</translation>
+ <translation id="3815509884387832993">Ascolta questa pagina come se fosse un podcast con la riproduzione AI utilizzando il pulsante Attiva Riproduzione AI nella barra degli strumenti della modalità Lettura</translation>
+ <translation id="3815668647912194650">Mantieni questo gruppo per aggiungere schede in un secondo momento o esci se non vuoi più accedervi.</translation>
+ <translation id="3816118180265633665">Colori di Chrome</translation>
+@@ -7639,4 +7639,19 @@ Conserva il file di chiave in un luogo sicuro. Ti servirà per creare nuove vers
  <translation id="998347228911661591">Sincronizza i gruppi di schede</translation>
  <translation id="998747458861718449">I&amp;speziona</translation>
  <translation id="998852291477823323">L'azione non è stata consentita dalle policy configurate.</translation>
@@ -10,5 +46,42 @@ index 9ed5954008..8311536281 100644
 +<translation id="1078803128722206063">Cindra blocca i domini pubblicitari e di tracciamento noti. La lista è integrata e viene aggiornata solo con Cindra.</translation>
 +<translation id="8540666473246803645">Google Chrome</translation>
 +<translation id="50990470410139065">Importati da Chrome</translation>
++<translation id="7128311101921826507">Backup Cindra</translation>
++<translation id="1252575708868625567">Esporta preferiti, cronologia, impostazioni e motori di ricerca in un file oppure unisci un backup su un altro dispositivo.</translation>
++<translation id="4495176182294454062">Esporta backup Cindra</translation>
++<translation id="8849943627751437248">Salva un file .cindra.json con preferiti, cronologia, impostazioni e motori di ricerca</translation>
++<translation id="5653930334201659883">Importa da backup Cindra</translation>
++<translation id="4652456073059329801">Unisci un file di backup Cindra a questo profilo</translation>
++<translation id="4485288104885429088">Password, cookie e dati dei siti non sono inclusi.</translation>
++<translation id="825934263501806133">Backup salvato: <ph name="PATH" /></translation>
++<translation id="8459749656659835968">Backup importato: <ph name="BOOKMARKS" /> preferiti, <ph name="HISTORY" /> voci di cronologia, <ph name="PREFERENCES" /> impostazioni, <ph name="ENGINES" /> motori di ricerca</translation>
++<translation id="159827773189934791">Backup non riuscito: <ph name="REASON" /></translation>
++<translation id="2883695540285833904">Backup annullato</translation>
  </translationbundle>
 \ No newline at end of file
+diff --git a/components/strings/components_chromium_strings_it.xtb b/components/strings/components_chromium_strings_it.xtb
+index 399644a256..6b32ee93f2 100644
+--- a/components/strings/components_chromium_strings_it.xtb
++++ b/components/strings/components_chromium_strings_it.xtb
+@@ -14,7 +14,7 @@
+ <translation id="275588974610408078">I report sugli arresti anomali non sono disponibili in Chromium.</translation>
+ <translation id="3064346599913645280">È visualizzata una pagina protetta di Chromium</translation>
+ <translation id="3255926992597692024">Chromium sta cercando di modificare le impostazioni per la compilazione dei metodi di pagamento.</translation>
+-<translation id="358997566136285270">Logo di Chromium</translation>
++<translation id="1331082457624018328">Logo di Cindra</translation>
+ <translation id="3837584850181228767">Suggerimento per Chromium: Navigazione sicura avanzata</translation>
+ <translation id="4050599136622776556">Chromium sta cercando di modificare i metodi di pagamento.</translation>
+ <translation id="4365115785552740256">La realizzazione di Chromium è stata possibile grazie al progetto open source <ph name="BEGIN_LINK_CHROMIUM" />Chromium<ph name="END_LINK_CHROMIUM" /> e ad altri <ph name="BEGIN_LINK_OSS" />software open source<ph name="END_LINK_OSS" />.</translation>
+diff --git a/components/strings/components_strings_it.xtb b/components/strings/components_strings_it.xtb
+index e256a1004b..217d0982c2 100644
+--- a/components/strings/components_strings_it.xtb
++++ b/components/strings/components_strings_it.xtb
+@@ -4167,7 +4167,7 @@ Ulteriori dettagli:
+ <translation id="7894280532028510793">Se l'ortografia è corretta, <ph name="BEGIN_LINK" />prova a eseguire lo strumento Diagnostica di rete<ph name="END_LINK" />.</translation>
+ <translation id="7901831439558593470">Busta 7 x 9 pollici</translation>
+ <translation id="7903925330883316394">Utility: <ph name="UTILITY_TYPE" /></translation>
+-<translation id="7905064834449738336">Quando utilizzi una password, Chromium ti avvisa se è stata pubblicata online. Durante questa operazione, le tue password e i tuoi nomi utente vengono criptati, quindi non possono essere letti da nessuno, Google compresa.</translation>
++<translation id="6391754601695645982">Quando utilizzi una password, Cindra ti avvisa se è stata pubblicata online. Durante questa operazione, le tue password e i tuoi nomi utente vengono criptati, quindi non possono essere letti da nessuno, Google compresa.</translation>
+ <translation id="7906177144646315659">{NUM_HOURS,plural, =1{Creato 1 ora fa}other{Creato {NUM_HOURS} ore fa}}</translation>
+ <translation id="7908648876066812348">Attivazione carta virtuale in corso…</translation>
+ <translation id="7909498058929404306"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT" />, premi Tab e poi Invio per accedere alla pagina del controllo di sicurezza di Chrome nelle impostazioni</translation>
