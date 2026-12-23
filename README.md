@@ -28,7 +28,7 @@ Cindra is a Windows browser built on Chromium 162. It keeps everything you expec
 - **Familiar by design.** Chromium 162 underneath, with Chrome extensions, the Chrome Web Store, DevTools, inspect, passwords, autofill, PDF viewing and printing.
 - **A calmer interface.** The warm dark **Lava** theme runs across the new tab page, first-run setup, native browser chrome and Settings, with one ember accent for action and focus.
 - **Much less memory, same open tabs.** Cindra returns hidden tabs' memory to Windows while keeping the pages alive. Switch back and your page, scroll position, form input and login are still there.
-- **Quiet by default.** No account, no sync, no metrics or crash uploads, no Google AI, no Translate/Compose, no background mode or prewarming. Safe Browsing, component updates and the Web Store stay available.
+- **Quiet by default.** No account, no sync, no metrics or crash uploads, no Google AI, no Translate/Compose, no background mode or prewarming. Safe Browsing, component updates and the Web Store stay available. Search suggestions, Google error pages, password leak checks and other data-sending settings are off by default, and the Google/sync/AI Settings pages are removed or hidden.
 - **Help when you ask for it.** A built-in ad blocker is bundled and off by default, and a practical importer brings your bookmarks, history, saved passwords and settings over from Chrome without touching Chrome's files.
 - **Italian and English first-class.** New tab, first-run setup and Cindra's Settings additions follow your system language.
 - **Accessible by construction.** Designed for WCAG 2.2 AA: readable contrast, visible focus rings, comfortable targets, keyboard support, reduced motion, high contrast and forced colors, reflow down to 320px and 200% text size.
@@ -90,6 +90,14 @@ Open **Settings → Import bookmarks and settings** and choose Google Chrome. Ci
 Chrome's database files are copied to a temporary folder before reading, so **Chrome is never modified**. Your existing Cindra bookmarks and data are kept while imported items are added.
 
 A few limits are worth knowing: Chrome's newer app-bound (`v20`) passwords cannot be decrypted outside Chrome and are skipped; startup pages are not imported; only the stable Chrome profile folder is detected; and extensions are never imported silently.
+
+### Guided setup, Cindra backups and quick links
+
+First launch opens a step-by-step Cindra onboarding wizard (no Chrome sign-in or feature-showcase pages): welcome, default browser, import from a browser or from a Cindra backup, optional ad blocker, search engine and quick links. The default-browser choice is applied immediately through the proper Windows default-browser flow.
+
+Cindra can export a versioned `.cindra.json` backup of bookmarks, history, settings (including ad blocker, homepage, startup pages and quick links) and search engines, and merge it into another Cindra profile from **Settings → Profile and backup**. Passwords, cookies and site data are deliberately not included in the backup file.
+
+The new tab page starts with **WebDev Innovations** (`https://www.webdevinnovations.ch/`) and **Cindra** (`https://cindra.webdevinnovations.ch/`) quick links. Use **Customize quick links** to add, edit, reorder or remove sites; changes are saved locally and included in Cindra backups.
 
 ### Built on Chromium 162
 

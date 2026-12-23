@@ -28,7 +28,7 @@ Cindra è un browser per Windows basato su Chromium 162. Mantiene tutto quello c
 - **Familiare per natura.** Chromium 162 sotto il cofano, con estensioni Chrome, Chrome Web Store, DevTools, ispezione, password, compilazione automatica, visualizzazione e stampa PDF.
 - **Un'interfaccia più calma.** Il tema scuro caldo **Lava** accompagna nuova scheda, configurazione iniziale, interfaccia nativa del browser e Impostazioni, con un unico accento color brace per azioni e focus.
 - **Molta meno memoria, stesse schede aperte.** Cindra restituisce a Windows la memoria delle schede nascoste mantenendole vive. Quando torni trovi pagina, posizione di scorrimento, dati inseriti e login.
-- **Silenzioso di default.** Nessun account, sincronizzazione, invio di metriche o crash, funzione AI di Google, Translate/Compose, modalità background o prewarming. Safe Browsing, aggiornamenti dei componenti e Web Store restano disponibili.
+- **Silenzioso di default.** Nessun account, sincronizzazione, invio di metriche o crash, funzione AI di Google, Translate/Compose, modalità background o prewarming. Safe Browsing, aggiornamenti dei componenti e Web Store restano disponibili. I suggerimenti di ricerca, le pagine di errore Google, il controllo password compromesse e altre impostazioni che inviano dati sono disattivati di default; le sezioni Google/sincronizzazione/AI delle Impostazioni sono rimosse o nascoste.
 - **Supporto quando lo chiedi.** Il blocco annunci integrato è disattivato di default e un pratico importatore porta da Chrome preferiti, cronologia, password salvate e impostazioni senza modificare i file di Chrome.
 - **Italiano e inglese in primo piano.** Nuova scheda, configurazione iniziale e nuove voci delle Impostazioni seguono la lingua del sistema.
 - **Accessibile per costruzione.** Progettato per WCAG 2.2 AA: contrasto leggibile, anelli di focus visibili, target comodi, uso da tastiera, movimento ridotto, contrasto elevato e forced colors, riflusso fino a 320px e testo al 200%.
@@ -90,6 +90,14 @@ Apri **Impostazioni → Importa preferiti e impostazioni** e scegli Google Chrom
 I database di Chrome vengono copiati in una cartella temporanea prima della lettura, quindi **Chrome non viene mai modificato**. I preferiti e i dati già presenti in Cindra vengono mantenuti e quelli importati vengono aggiunti.
 
 Qualche limite da conoscere: le password più recenti di Chrome `v20` app-bound non sono decifrabili fuori da Chrome e vengono saltate; le pagine di avvio non vengono importate; viene rilevata solo la cartella profilo stabile di Chrome; le estensioni non vengono mai importate in silenzio.
+
+### Configurazione guidata, backup Cindra e collegamenti rapidi
+
+Al primo avvio si apre una procedura guidata Cindra passo dopo passo (senza pagine Chrome di accesso o vetrina funzioni): benvenuto, browser predefinito, importazione da browser o da backup Cindra, blocco annunci opzionale, motore di ricerca e collegamenti rapidi. La scelta del browser predefinito viene applicata subito con il flusso corretto di Windows.
+
+Cindra può esportare un backup versionato `.cindra.json` con preferiti, cronologia, impostazioni (inclusi blocco annunci, homepage, pagine di avvio e collegamenti rapidi) e motori di ricerca, e unirlo a un altro profilo Cindra da **Impostazioni → Profilo e backup**. Password, cookie e dati dei siti non vengono inclusi nel file di backup.
+
+La nuova scheda parte con i collegamenti **WebDev Innovations** (`https://www.webdevinnovations.ch/`) e **Cindra** (`https://cindra.webdevinnovations.ch/`). Usa **Personalizza collegamenti** per aggiungere, modificare, riordinare o rimuovere siti; le modifiche vengono salvate in locale e incluse nei backup Cindra.
 
 ### Basato su Chromium 162
 
