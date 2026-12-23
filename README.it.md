@@ -129,7 +129,7 @@ Cindra **1.0.0** è allegata alla [release 1.0.0](https://github.com/NLEchap0/ci
   - `cindra-1.0.0-linux-x64.sha256` — verifica entrambi i pacchetti con `sha256sum -c`.
   - Verificato in Ubuntu 24.04 x64 (controlli pacchetto 40/40, UI IT/EN 15/15, accessibilità 40/40, blocco annunci 10/10, sessioni 9/9, compatibilità 12/12, privacy 0 host inattesi, upgrade reale `dpkg -i` con configurazione preservata). Limiti: importatore Chrome e trim memoria sono Windows-only per ora, aggiornamenti Linux via package manager/manuale, niente PGO/ThinLTO Linux per ora, validazione desktop/VM/Wayland/GPU/Widevine ancora da fare.
 - **Infrastruttura aggiornamenti/release:** script di controllo automatico/manuale, validazione feed firmato con publisher pinnato, rollback e guardia di continuità dei dati del profilo sono implementati e testati offline; l'attivazione attende un certificato pubblico. SBOM (`cindra-1.0.0-sbom.cdx.json`), metadati e licenze sono allegati alla release.
-- **Build firmate:** firma Authenticode pubblica e aggiornamenti automatici fidati sono il prossimo passo; segui le Releases.
+- **Code signing policy:** free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Vedi [`docs/code-signing-policy.md`](docs/code-signing-policy.md) per ruoli, approvazione e verifica; il workflow SignPath è `.github/workflows/signpath-sign.yml`. Firma pubblica e aggiornamenti automatici fidati sono il prossimo passo; segui le Releases.
 - **Note di rilascio ed evidenza:** [`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md) e [`docs/evidence/v1.0.0-2026-12-23/`](docs/evidence/v1.0.0-2026-12-23/README.md).
 
 ## Compatibilità in sintesi

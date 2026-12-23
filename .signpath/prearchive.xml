@@ -1,0 +1,24 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="Cindra" product-version="${version}" file-version="${version}"
+                 company-name="Cindra"
+                 copyright="Copyright 2026 The Chromium Authors and the Cindra contributors. All rights reserved.">
+      <include path="chrome.exe" />
+      <include path="chrome.dll" />
+      <include path="chrome_elf.dll" />
+      <include path="chrome_renderer.dll" />
+      <include path="chrome_proxy.exe" />
+      <include path="chrome_pwa_launcher.exe" />
+      <include path="notification_helper.exe" />
+      <include path="chrome_wer.dll" />
+      <include path="elevation_service.exe" />
+      <include path="setup.exe" product-name="Cindra Installer" min-matches="0" max-matches="1" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

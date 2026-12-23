@@ -1,0 +1,193 @@
+name: SignPath code signing (Windows x64)
+
+# Free OSS code signing through SignPath Foundation (https://signpath.org).
+# Requirements before this workflow can sign:
+#   1. SignPath Foundation application approved and project configured with the
+#      GitHub.com trusted build system and the SignPath GitHub App installed.
+#   2. Repository secrets/variables:
+#        secrets.SIGNPATH_API_TOKEN
+#        vars.SIGNPATH_ORGANIZATION_ID
+#        vars.SIGNPATH_PROJECT_SLUG          (e.g. cindra)
+#        vars.SIGNPATH_SIGNING_POLICY_SLUG   (e.g. release-signing)
+#        vars.SIGNPATH_PREARCHIVE_CONFIG_SLUG (e.g. cindra-prearchive)
+#        vars.SIGNPATH_INSTALLER_CONFIG_SLUG  (e.g. cindra-installer)
+#      and an environment named `release-signing` with required reviewers.
+#   3. A GitHub-hosted larger Windows runner (Chromium checkout + build needs
+#      well over 14 GB disk; set the repository variable
+#      CINDRA_WINDOWS_RUNNER to its label). Standard windows-2025 will fail
+#      the capacity check below with a clear message.
+#
+# Artifact configurations live in .signpath/prearchive.xml and
+# .signpath/installer.xml. Every signing request requires manual approval in
+# SignPath and in the `release-signing` environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Cindra release version (e.g. 1.0.0)
+        required: true
+        default: '1.0.0'
+      release_tag:
+        description: Optional GitHub release tag to attach the signed installer to
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: signpath-sign-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-sign-windows:
+    runs-on: ${{ vars.CINDRA_WINDOWS_RUNNER || 'windows-2025' }}
+    environment: release-signing
+    timeout-minutes: 360
+    steps:
+      - name: Check out Cindra
+        uses: actions/checkout@v4
+
+      - name: Check GitHub-hosted runner capacity
+        shell: pwsh
+        run: |
+          $freeGb = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
+          $ramGb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          Write-Host "Runner: ${{ runner.name }} disk free=$freeGb GB RAM=$ramGb GB"
+          if ($freeGb -lt 80 -or $ramGb -lt 16) {
+            throw "This job builds Chromium and needs a GitHub-hosted larger Windows runner (>=80 GB free disk, >=16 GB RAM). Set repository variable CINDRA_WINDOWS_RUNNER to a GitHub-hosted larger runner label; standard windows-2025 has only ~14 GB SSD."
+          }
+
+      - name: Install depot_tools
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'C:\depot_tools\gclient.bat')) {
+            git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git C:\depot_tools
+          }
+          "C:\depot_tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+          $env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'
+          "DEPOT_TOOLS_WIN_TOOLCHAIN=0" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Checkout pinned Chromium source
+        shell: pwsh
+        run: ./scripts/ci/bootstrap-chromium.ps1
+
+      - name: Apply Cindra patch series
+        shell: pwsh
+        run: ./scripts/apply-patches.ps1
+
+      - name: Build Cindra browser and installer (Release)
+        shell: pwsh
+        run: |
+          ./scripts/build.ps1 -Config Release
+          ./scripts/build-installer.ps1 -Config Release
+
+      - name: Stage unsigned pre-archive binaries
+        shell: pwsh
+        run: |
+          $out = 'chromium\src\out\Release'
+          $stage = 'stage\prearchive'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          $files = @('chrome.exe','chrome.dll','chrome_elf.dll','chrome_renderer.dll','chrome_proxy.exe','chrome_pwa_launcher.exe','notification_helper.exe','chrome_wer.dll','elevation_service.exe','setup.exe')
+          foreach ($f in $files) {
+            $src = Join-Path $out $f
+            if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "Missing build artifact: $src" }
+            Copy-Item -LiteralPath $src -Destination (Join-Path $stage $f) -Force
+          }
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath 'stage\prearchive.zip' -Force
+
+      - name: Upload unsigned pre-archive artifact
+        id: upload-prearchive
+        uses: actions/upload-artifact@v4
+        with:
+          name: cindra-prearchive-unsigned
+          path: stage/prearchive.zip
+          if-no-files-found: error
+
+      - name: Sign pre-archive binaries with SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_PREARCHIVE_CONFIG_SLUG }}
+          github-artifact-id: ${{ steps.upload-prearchive.outputs.artifact-id }}
+          parameters: |
+            version: "${{ inputs.version }}"
+          output-artifact-directory: stage/signed-prearchive
+          wait-for-completion: true
+
+      - name: Install signed binaries and repack installer
+        shell: pwsh
+        run: |
+          $out = 'chromium\src\out\Release'
+          $signed = Get-ChildItem -Path 'stage\signed-prearchive' -File -Recurse | Where-Object { $_.Extension -in @('.exe', '.dll') }
+          $names = @('chrome.exe','chrome.dll','chrome_elf.dll','chrome_renderer.dll','chrome_proxy.exe','chrome_pwa_launcher.exe','notification_helper.exe','chrome_wer.dll','elevation_service.exe','setup.exe')
+          foreach ($n in $names) {
+            $match = $signed | Where-Object { $_.Name -ieq $n } | Select-Object -First 1
+            if (-not $match) { throw "Signed artifact missing: $n" }
+            $sig = Get-AuthenticodeSignature -LiteralPath $match.FullName
+            if ($sig.Status -ne 'Valid') { throw "Signature not valid for $n (status=$($sig.Status))" }
+            Copy-Item -LiteralPath $match.FullName -Destination (Join-Path $out $n) -Force
+          }
+          ./scripts/build-installer.ps1 -Config Release
+          $stage = 'stage\installer'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -LiteralPath (Join-Path $out 'mini_installer.exe') -Destination (Join-Path $stage 'mini_installer.exe') -Force
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath 'stage\installer.zip' -Force
+
+      - name: Upload unsigned installer artifact
+        id: upload-installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: cindra-installer-unsigned
+          path: stage/installer.zip
+          if-no-files-found: error
+
+      - name: Sign installer with SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_CONFIG_SLUG }}
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          parameters: |
+            version: "${{ inputs.version }}"
+          output-artifact-directory: stage/signed-installer
+          wait-for-completion: true
+
+      - name: Verify signed installer and stage release artifact
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path 'stage\signed-installer' -Filter 'mini_installer.exe' -File -Recurse | Select-Object -First 1
+          if (-not $installer) { throw 'Signed mini_installer.exe not found' }
+          $sig = Get-AuthenticodeSignature -LiteralPath $installer.FullName
+          if ($sig.Status -ne 'Valid') { throw "Installer signature is not valid: $($sig.Status)" }
+          Write-Host "Signed by $($sig.SignerCertificate.Subject)"
+          New-Item -ItemType Directory -Force -Path 'stage\release' | Out-Null
+          Copy-Item -LiteralPath $installer.FullName -Destination "stage\release\CindraSetup-${{ inputs.version }}-x64-signed.exe" -Force
+          $hash = (Get-FileHash -LiteralPath "stage\release\CindraSetup-${{ inputs.version }}-x64-signed.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CindraSetup-${{ inputs.version }}-x64-signed.exe" | Out-File -FilePath "stage\release\CindraSetup-${{ inputs.version }}-x64-signed.exe.sha256" -Encoding ascii
+          Get-Content "stage\release\CindraSetup-${{ inputs.version }}-x64-signed.exe.sha256"
+
+      - name: Upload signed installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cindra-signed-windows
+          path: stage/release/*
+          if-no-files-found: error
+
+      - name: Attach signed installer to GitHub release
+        if: ${{ inputs.release_tag != '' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ inputs.release_tag }}" "stage/release/CindraSetup-${{ inputs.version }}-x64-signed.exe" "stage/release/CindraSetup-${{ inputs.version }}-x64-signed.exe.sha256" --clobber
