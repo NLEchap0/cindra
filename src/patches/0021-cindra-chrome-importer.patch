@@ -122,6 +122,162 @@ index d50675a79e..81b272dbd0 100644
  #endif
      case user_data_importer::TYPE_FIREFOX:
        metrics_type = IMPORTER_METRICS_FIREFOX3;
+diff --git a/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts b/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
+index ca628e7029..f038b45486 100644
+--- a/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
++++ b/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
+@@ -19,6 +19,7 @@ export interface BrowserProfile {
+   passwords: boolean;
+   search: boolean;
+   autofillFormData: boolean;
++  isChrome: boolean;
+ }
+ 
+ /**
+diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.css b/chrome/browser/resources/settings/people_page/import_data_dialog.css
+index 35085c9fdf..dc6e0213ff 100644
+--- a/chrome/browser/resources/settings/people_page/import_data_dialog.css
++++ b/chrome/browser/resources/settings/people_page/import_data_dialog.css
+@@ -16,6 +16,27 @@
+   margin-top: 16px;
+ }
+ 
++.chrome-note {
++  align-items: flex-start;
++  background: var(--cr-hover-background-color);
++  border-radius: var(--cr-card-border-radius, 12px);
++  display: flex;
++  gap: 8px;
++  margin-bottom: 8px;
++  padding: 10px 12px;
++}
++
++.chrome-note cr-icon {
++  flex: none;
++  margin-top: 2px;
++}
++
++.chrome-note .description {
++  align-items: flex-start;
++  display: block;
++  margin-top: 0;
++}
++
+ .spinner {
+   margin: 0 8px;
+ }
+diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
+index a368f7d22d..e52508454b 100644
+--- a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
++++ b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
+@@ -12,6 +12,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
+ <cr-dialog id="dialog" close-text="$i18n{close}" ignore-popstate>
+   <div slot="title">$i18n{importTitle}</div>
+   <div slot="body">
++    <div class="chrome-note" ?hidden="${!this.selected_.isChrome}">
++      <cr-icon icon="cr:info"></cr-icon>
++      <div class="description">${this.chromeImportNote_}</div>
++    </div>
++
+     <div ?hidden="${!this.hasImportStatus_(ImportDataStatus.SUCCEEDED)}">
+       <cr-icon id="successIcon" icon="cr:check-circle"></cr-icon>
+       <div ?hidden="${!this.importDialogBookmarksPref_?.value}">
+diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
+index eb67c6525d..ec03821dc7 100644
+--- a/chrome/browser/resources/settings/people_page/import_data_dialog.ts
++++ b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
+@@ -79,6 +79,7 @@ export class SettingsImportDataDialogElement extends
+     passwords: false,
+     search: false,
+     autofillFormData: false,
++    isChrome: false,
+   };
+   private accessor noImportDataTypeSelected_: boolean = false;
+   private accessor importStatus_: ImportDataStatus = ImportDataStatus.INITIAL;
+@@ -151,6 +152,30 @@ export class SettingsImportDataDialogElement extends
+     return profileName ? `${name} - ${profileName}` : name;
+   }
+ 
++  /**
++   * Cindra: explains what is copied from Chrome and why app-bound (v20)
++   * passwords stay in Chrome. The Settings UI only ships Italian and English,
++   * so the note follows the document language without new WebUI resources.
++   */
++  protected get chromeImportNote_(): string {
++    const italian = (document.documentElement.lang || '')
++                        .toLowerCase()
++                        .startsWith('it');
++    return italian ?
++        'Cindra legge una copia temporanea del profilo Chrome selezionato e ' +
++            'non modifica mai i file di Chrome. Puoi importare preferiti, ' +
++            'cronologia, password salvate classiche e motori di ricerca; anche ' +
++            'la homepage viene importata automaticamente. Le password protette ' +
++            'dalla nuova crittografia app-bound di Chrome (v20) non possono ' +
++            'essere importate e restano in Chrome.' :
++        'Cindra reads a temporary copy of the selected Chrome profile and ' +
++            'never changes Chrome\'s files. You can import bookmarks, history, ' +
++            'classic saved passwords and search engines; the homepage is ' +
++            'imported automatically too. Passwords protected by Chrome\'s ' +
++            'newer app-bound encryption (v20) cannot be imported and stay in ' +
++            'Chrome.';
++  }
++
+   private updateImportDataTypesSelected_() {
+     const checkboxes = this.shadowRoot.querySelectorAll(
+         'settings-checkbox[checked]:not([hidden])');
+diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
+index 9e8523ea45..01960a05df 100644
+--- a/chrome/browser/ui/webui/settings/import_data_handler.cc
++++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
+@@ -135,19 +135,19 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+ 
+   const base::DictValue& type_dict = types.GetDict();
+   uint16_t selected_items = user_data_importer::NONE;
+-  if (*type_dict.FindBool(prefs::kImportDialogAutofillFormData)) {
++  if (type_dict.FindBool(prefs::kImportDialogAutofillFormData).value_or(false)) {
+     selected_items |= user_data_importer::AUTOFILL_FORM_DATA;
+   }
+-  if (*type_dict.FindBool(prefs::kImportDialogBookmarks)) {
++  if (type_dict.FindBool(prefs::kImportDialogBookmarks).value_or(false)) {
+     selected_items |= user_data_importer::FAVORITES;
+   }
+-  if (*type_dict.FindBool(prefs::kImportDialogHistory)) {
++  if (type_dict.FindBool(prefs::kImportDialogHistory).value_or(false)) {
+     selected_items |= user_data_importer::HISTORY;
+   }
+-  if (*type_dict.FindBool(prefs::kImportDialogSavedPasswords)) {
++  if (type_dict.FindBool(prefs::kImportDialogSavedPasswords).value_or(false)) {
+     selected_items |= user_data_importer::PASSWORDS;
+   }
+-  if (*type_dict.FindBool(prefs::kImportDialogSearchEngine)) {
++  if (type_dict.FindBool(prefs::kImportDialogSearchEngine).value_or(false)) {
+     selected_items |= user_data_importer::SEARCH_ENGINES;
+   }
+ 
+@@ -156,6 +156,13 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+   uint16_t supported_items = source_profile.services_supported;
+ 
+   uint16_t imported_items = (selected_items & supported_items);
++  // Cindra: the import dialog has no separate homepage checkbox, so import the
++  // source browser's homepage whenever the user imports any supported item and
++  // the source exposes it (Chrome importer supports HOME_PAGE). This fixes
++  // Chrome homepage imports never running from chrome://settings/importData.
++  if (imported_items && (supported_items & user_data_importer::HOME_PAGE)) {
++    imported_items |= user_data_importer::HOME_PAGE;
++  }
+   if (imported_items) {
+     StartImport(source_profile, imported_items);
+   } else {
+@@ -231,6 +238,9 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+     browser_profile.Set(
+         "autofillFormData",
+         (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
++    browser_profile.Set(
++        "isChrome",
++        source_profile.importer_type == user_data_importer::TYPE_CHROME);
+ 
+     browser_profiles.Append(std::move(browser_profile));
+   }
 diff --git a/chrome/common/importer/BUILD.gn b/chrome/common/importer/BUILD.gn
 index 9aecb7847e..f5ebe389aa 100644
 --- a/chrome/common/importer/BUILD.gn
