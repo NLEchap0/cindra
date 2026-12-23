@@ -226,10 +226,18 @@ index eb67c6525d..fc09e8dcbc 100644
      const checkboxes = this.shadowRoot.querySelectorAll(
          'settings-checkbox[checked]:not([hidden])');
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea45..01960a05df 100644
+index 9e8523ea45..ae984d0927 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
-@@ -135,19 +135,19 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -19,6 +19,7 @@
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/threading/thread_restrictions.h"
+ #include "base/values.h"
++#include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/importer/external_process_importer_host.h"
+ #include "chrome/browser/importer/importer_list.h"
+@@ -135,19 +136,19 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
  
    const base::DictValue& type_dict = types.GetDict();
    uint16_t selected_items = user_data_importer::NONE;
@@ -254,7 +262,7 @@ index 9e8523ea45..01960a05df 100644
      selected_items |= user_data_importer::SEARCH_ENGINES;
    }
  
-@@ -156,6 +156,13 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -156,6 +157,13 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
    uint16_t supported_items = source_profile.services_supported;
  
    uint16_t imported_items = (selected_items & supported_items);
@@ -268,13 +276,19 @@ index 9e8523ea45..01960a05df 100644
    if (imported_items) {
      StartImport(source_profile, imported_items);
    } else {
-@@ -231,6 +238,9 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -231,6 +239,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
      browser_profile.Set(
          "autofillFormData",
          (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
++#if BUILDFLAG(IS_WIN)
 +    browser_profile.Set(
 +        "isChrome",
 +        source_profile.importer_type == user_data_importer::TYPE_CHROME);
++#else
++    // Chrome profile import is Windows-only (TYPE_CHROME is declared only on
++    // Windows), so the dialog never shows the Chrome-specific note elsewhere.
++    browser_profile.Set("isChrome", false);
++#endif
  
      browser_profiles.Append(std::move(browser_profile));
    }
