@@ -26,6 +26,11 @@ if [[ ! -x "${BUILD_DIR}/chrome" ]]; then
   echo "Build it first on Linux with src/args/linux-release.gn." >&2
   exit 1
 fi
+if [[ ! -x "${BUILD_DIR}/chrome_sandbox" && ! -x "${BUILD_DIR}/chrome-sandbox" ]]; then
+  echo "Missing Linux sandbox helper: ${BUILD_DIR}/chrome_sandbox" >&2
+  echo "Build both targets: ninja -C out/LinuxRelease chrome chrome_sandbox" >&2
+  exit 1
+fi
 
 read -r VERSION CHROMIUM_VERSION < <(python3 - "$ROOT/version.json" <<'PY'
 import json, sys

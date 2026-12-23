@@ -156,7 +156,8 @@ scripts/build-linux.sh --jobs 10
 ```
 
 The script copies `src/args/linux-release.gn` into `out/LinuxRelease`, runs
-`gn gen` and `ninja chrome`, then calls `scripts/package-linux-installer.sh`
+`gn gen` and `ninja chrome chrome_sandbox` (the setuid sandbox helper is not
+built by the `chrome` target alone), then calls `scripts/package-linux-installer.sh`
 to produce in `dist/linux/`:
 
 - `cindra_<version>+chromium.<base>_amd64.deb` (Debian/Ubuntu installer);

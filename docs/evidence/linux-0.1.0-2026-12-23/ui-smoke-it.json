@@ -1,0 +1,83 @@
+{
+  "exe": "/tmp/cindra-wrap",
+  "lang": "it",
+  "results": [
+    {
+      "name": "NTP title",
+      "ok": true,
+      "detail": "Nuova scheda"
+    },
+    {
+      "name": "NTP tagline",
+      "ok": true,
+      "detail": "Calmo, veloce, tuo."
+    },
+    {
+      "name": "NTP search placeholder",
+      "ok": true,
+      "detail": "Cerca con Google"
+    },
+    {
+      "name": "NTP Lava ground colour",
+      "ok": true,
+      "detail": "rgb(22, 18, 15)"
+    },
+    {
+      "name": "NTP quick tiles",
+      "ok": true,
+      "detail": "6 tiles"
+    },
+    {
+      "name": "bundled fonts loaded",
+      "ok": true,
+      "detail": "fonts=true"
+    },
+    {
+      "name": "NTP search does not steal initial focus",
+      "ok": true,
+      "detail": "active=body"
+    },
+    {
+      "name": "NTP clear button appears and clears the query",
+      "ok": true,
+      "detail": "{\"visible\":true,\"hiddenAfter\":true,\"valueAfter\":\"\",\"focused\":\"q\"}"
+    },
+    {
+      "name": "first-run setup card shown",
+      "ok": true,
+      "detail": "hidden=false"
+    },
+    {
+      "name": "default-browser checkbox on by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ad blocker off by default",
+      "ok": true,
+      "detail": "checked=false"
+    },
+    {
+      "name": "setup card hides after Get started",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "setup completion hands focus to the search field",
+      "ok": true,
+      "detail": "active=q"
+    },
+    {
+      "name": "setup completion persists to profile pref",
+      "ok": true,
+      "detail": "hidden=true"
+    },
+    {
+      "name": "chrome://version shows Cindra build",
+      "ok": true,
+      "detail": "Cindra\t0.1.0 (Chromium 162.0.8223.0) (Build ufficiale) (x86_64) "
+    }
+  ],
+  "passed": 15,
+  "failed": 0
+}

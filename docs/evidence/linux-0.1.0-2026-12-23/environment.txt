@@ -1,0 +1,5 @@
+﻿PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+Cindra 162.0.8223.0 
+0

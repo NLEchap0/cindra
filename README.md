@@ -122,6 +122,11 @@ Cindra is currently a **developer preview**. The 0.1.0 **unsigned test installer
 > `85787cdb7fbdf96a3b5438454a2314a865da5185d2f5ec042f3d1b02ab16f464  CindraSetup-0.1.0-x64-unsigned.exe`
 
 - **Install from the unsigned preview:** download the installer from the [Releases page](https://github.com/NLEchap0/cindra/releases), or [build from source](CONTRIBUTING.md).
+- **Linux x64 preview:** real `.deb` and portable `.tar.gz` packages built from Chromium 162 + the Cindra patch series are attached to the same pre-release:
+  - `cindra_0.1.0+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_0.1.0+chromium.162.0.8223.0_amd64.deb`, then run `cindra`;
+  - `cindra-0.1.0-linux-x64.tar.gz` — extract, then `./install.sh` or `./bin/cindra`;
+  - `cindra-0.1.0-linux-x64.sha256` — verify both packages with `sha256sum -c`.
+  - Verified in Ubuntu 24.04 x64: UI smoke IT/EN 15/15, extracted-deb smoke 15/15, accessibility 40/40, ad-block 10/10, session 9/9, compatibility 12/12, privacy 0 unexpected hosts, package checks 40/40. Limits: Chrome importer and memory trim are Windows-only for now, Linux updates are package-manager/manual, no Linux PGO/ThinLTO yet, desktop VM/Wayland/GPU/Widevine validation pending. Evidence: [`docs/evidence/linux-0.1.0-2026-12-23/`](docs/evidence/linux-0.1.0-2026-12-23/README.md).
 - **Signed builds:** the Authenticode-signed installer and automatic updates are still being prepared; watch Releases.
 - **Release notes:** [`docs/releases/`](docs/releases/).
 

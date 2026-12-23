@@ -33,7 +33,7 @@ cp "${ROOT}/src/args/linux-release.gn" "${SRC}/out/${CONFIG}/args.gn"
 (
   cd "${SRC}"
   gn gen "out/${CONFIG}"
-  ninja -C "out/${CONFIG}" -j "${JOBS}" chrome
+  ninja -C "out/${CONFIG}" -j "${JOBS}" chrome chrome_sandbox
 )
 bash "${ROOT}/scripts/package-linux-installer.sh" \
   --build-dir "${SRC}/out/${CONFIG}" \
