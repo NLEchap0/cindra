@@ -21,7 +21,7 @@ Cindra è un browser per Windows basato su Chromium 162. Mantiene tutto quello c
 <img src="docs/evidence/ui-ux/after/build-window.png" alt="Finestra di Cindra al primo avvio: interfaccia Lava scura e calda con la scheda di benvenuto e il campo di ricerca" width="100%">
 
 > [!IMPORTANT]
-> **Cindra è in anteprima per sviluppatori.** Non esiste ancora un installer firmato. Un **installer di test 0.1.0 non firmato** è disponibile nella [pagina Releases](https://github.com/NLEchap0/cindra/releases): Windows segnalerà che l'editore è sconosciuto. Installer firmato e aggiornamenti automatici sono in preparazione. Vedi [Download e installazione](#download-e-installazione).
+> **Cindra 1.0.0 è disponibile senza certificato Authenticode pubblico per ora** (decisione del maintainer). La [pagina Releases](https://github.com/NLEchap0/cindra/releases) pubblica un installer Windows **non firmato** e uno **self-signed di test**, più pacchetti Linux reali `.deb`/`.tar.gz`. Windows segnalerà che l'editore è sconosciuto. Firma pubblica e attivazione degli aggiornamenti firmati restano il prossimo passo. Vedi [Download e installazione](#download-e-installazione).
 
 ## Perché Cindra?
 
@@ -67,7 +67,7 @@ I risultati dipendono dal computer, dalla rete e dai siti aperti. Le sessioni re
 - AI Mode di Google, Lens, Translate, Compose e Optimization Guide rimossi o disattivati; la voce AI ormai inutile non compare più nelle Impostazioni.
 - Modalità background, prewarming, prerendering dell'omnibox e preload delle ricerche disattivati.
 - Google resta il motore di ricerca predefinito (puoi cambiarlo nelle Impostazioni) e Safe Browsing e aggiornamenti dei componenti restano attivi.
-- La versione di Cindra è mostrata accanto a Chromium in Impostazioni → Informazioni e su `chrome://version` (`Cindra 0.1.0 (Chromium 162.0.8223.0)`).
+- La versione di Cindra è mostrata accanto a Chromium in Impostazioni → Informazioni e su `chrome://version` (`Cindra 1.0.0 (Chromium 162.0.8223.0)`).
 
 ### Blocco annunci, spento finché non lo scegli
 
@@ -115,24 +115,26 @@ Altri screenshot (desktop, riflusso a 390px e 320px, testo al 200%) sono in [`do
 
 ## Download e installazione
 
-Cindra è attualmente un'**anteprima per sviluppatori**. L'**installer di test 0.1.0 non firmato** è allegato alla [pre-release 0.1.0](https://github.com/NLEchap0/cindra/releases/tag/v0.1.0%2Bchromium.162.0.8223.0) come `CindraSetup-0.1.0-x64-unsigned.exe` con il relativo file `.sha256`.
+Cindra **1.0.0** è allegata alla [release 1.0.0](https://github.com/NLEchap0/cindra/releases/tag/v1.0.0%2Bchromium.162.0.8223.0) per Windows x64 e Linux x64. Non essendoci ancora un certificato Authenticode pubblico, gli artefatti Windows sono **non firmati** oppure **self-signed di test**, con nomi espliciti:
 
 > [!WARNING]
-> Questo installer **non è firmato** (`NotSigned`): Windows SmartScreen mostrerà l'avviso “Editore sconosciuto”. Eseguilo solo se ne comprendi il rischio e verifica prima l'hash SHA-256:
-> `85787cdb7fbdf96a3b5438454a2314a865da5185d2f5ec042f3d1b02ab16f464  CindraSetup-0.1.0-x64-unsigned.exe`
+> Gli installer Windows **non sono firmati con un certificato pubblico**: SmartScreen mostrerà l'avviso "Editore sconosciuto". Eseguili solo se ne comprendi il rischio e verifica prima l'hash SHA-256:
+> `166d1d5f09dfdd9062b285ef4985b11ad4b761fcc69eb504a7d337e2995d6686  CindraSetup-1.0.0-x64-unsigned.exe`
 
-- **Installa dall'anteprima non firmata:** scarica l'installer dalla [pagina Releases](https://github.com/NLEchap0/cindra/releases), oppure [compila dal sorgente](CONTRIBUTING.md).
-- **Anteprima Linux x64:** pacchetti reali `.deb` e `.tar.gz` portabile compilati da Chromium 162 + serie patch Cindra, allegati alla stessa pre-release:
-  - `cindra_0.1.0+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_0.1.0+chromium.162.0.8223.0_amd64.deb`, poi avvia `cindra`;
-  - `cindra-0.1.0-linux-x64.tar.gz` — estrai, poi `./install.sh` oppure `./bin/cindra`;
-  - `cindra-0.1.0-linux-x64.sha256` — verifica entrambi i pacchetti con `sha256sum -c`.
-  - Verificato in Ubuntu 24.04 x64: UI smoke IT/EN 15/15, smoke su `.deb` estratto 15/15, accessibilità 40/40, blocco annunci 10/10, sessioni 9/9, compatibilità 12/12, privacy 0 host inattesi, controlli pacchetto 40/40. Limiti: importatore Chrome e trim memoria sono Windows-only per ora, aggiornamenti Linux via package manager/manuale, niente PGO/ThinLTO Linux per ora, validazione desktop/VM/Wayland/GPU/Widevine ancora da fare. Evidenza: [`docs/evidence/linux-0.1.0-2026-12-23/`](docs/evidence/linux-0.1.0-2026-12-23/README.md).
-- **Build firmate:** installer Authenticode e aggiornamenti automatici sono in preparazione; segui le Releases.
-- **Note di rilascio:** [`docs/releases/`](docs/releases/).
+- **Windows non firmato:** `CindraSetup-1.0.0-x64-unsigned.exe` (+ `.sha256`) dalla [pagina Releases](https://github.com/NLEchap0/cindra/releases), oppure [compila dal sorgente](CONTRIBUTING.md).
+- **Windows self-signed di test:** `CindraSetup-1.0.0-x64-selfsigned.exe` (+ `.sha256`), `Cindra-Test-Root.cer`, `Cindra-Test-CodeSigning.cer`. Fidati di `Cindra-Test-Root.cer` solo manualmente su una macchina di test; non sostituisce un certificato Authenticode pubblico.
+- **Linux x64:** pacchetti reali `.deb` e `.tar.gz` portabile compilati da Chromium 162 + serie patch Cindra:
+  - `cindra_1.0.0+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_1.0.0+chromium.162.0.8223.0_amd64.deb`, poi avvia `cindra`;
+  - `cindra-1.0.0-linux-x64.tar.gz` — estrai, poi `./install.sh` oppure `./bin/cindra`;
+  - `cindra-1.0.0-linux-x64.sha256` — verifica entrambi i pacchetti con `sha256sum -c`.
+  - Verificato in Ubuntu 24.04 x64 (controlli pacchetto 40/40, UI IT/EN 15/15, accessibilità 40/40, blocco annunci 10/10, sessioni 9/9, compatibilità 12/12, privacy 0 host inattesi, upgrade reale `dpkg -i` con configurazione preservata). Limiti: importatore Chrome e trim memoria sono Windows-only per ora, aggiornamenti Linux via package manager/manuale, niente PGO/ThinLTO Linux per ora, validazione desktop/VM/Wayland/GPU/Widevine ancora da fare.
+- **Infrastruttura aggiornamenti/release:** script di controllo automatico/manuale, validazione feed firmato con publisher pinnato, rollback e guardia di continuità dei dati del profilo sono implementati e testati offline; l'attivazione attende un certificato pubblico. SBOM (`cindra-1.0.0-sbom.cdx.json`), metadati e licenze sono allegati alla release.
+- **Build firmate:** firma Authenticode pubblica e aggiornamenti automatici fidati sono il prossimo passo; segui le Releases.
+- **Note di rilascio ed evidenza:** [`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md) e [`docs/evidence/v1.0.0-2026-12-23/`](docs/evidence/v1.0.0-2026-12-23/README.md).
 
 ## Compatibilità in sintesi
 
-| Funzione | Stato nella 0.1.0 |
+| Funzione | Stato nella 1.0.0 |
 |---|---|
 | Estensioni Chrome / Web Store | Supporto estensioni Chromium incluso; i controlli automatici MV3, DNR, service worker, storage e DevTools passano; la verifica manuale completa sul Web Store è nella checklist di rilascio |
 | DevTools e Ispeziona | Inclusi da Chromium |
@@ -173,7 +175,7 @@ Sì. Impostazioni → Importa preferiti e impostazioni elenca i profili di Chrom
 No. Su un profilo nuovo è disattivato finché non lo attivi nella configurazione iniziale o in Impostazioni → Privacy. Disattivandolo, il blocco integrato viene rimosso.
 
 **Dov'è l'installer?**
-L'anteprima 0.1.0 ha un **installer di test non firmato** nella [pagina Releases](https://github.com/NLEchap0/cindra/releases) (`CindraSetup-0.1.0-x64-unsigned.exe`). Poiché non è firmato, Windows mostrerà l'avviso “Editore sconosciuto”: verifica l'hash SHA-256 prima di eseguirlo. Installer firmato Authenticode e aggiornamenti automatici sono ancora in preparazione.
+Cindra 1.0.0 ha un **installer non firmato** (`CindraSetup-1.0.0-x64-unsigned.exe`) e un installer self-signed di test nella [pagina Releases](https://github.com/NLEchap0/cindra/releases). Poiché nessuno dei due usa un certificato Authenticode pubblico, Windows mostrerà l'avviso "Editore sconosciuto": verifica l'hash SHA-256 prima di eseguirlo. Firma pubblica e aggiornamenti automatici fidati sono ancora in preparazione.
 
 **Quali lingue supporta Cindra?**
 Nuova scheda, configurazione iniziale, stringhe del blocco annunci nelle Impostazioni e gruppo dei preferiti importati da Chrome sono localizzati in italiano e inglese e seguono la lingua di sistema. Il resto dell'interfaccia usa la localizzazione di Chromium.

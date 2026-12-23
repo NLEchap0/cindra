@@ -21,7 +21,7 @@ Cindra is a Windows browser built on Chromium 162. It keeps everything you expec
 <img src="docs/evidence/ui-ux/after/build-window.png" alt="Cindra browser window on first run: warm dark Lava interface with the Cindra welcome card and search bar" width="100%">
 
 > [!IMPORTANT]
-> **Cindra is in developer preview.** There is no signed installer yet. An **unsigned 0.1.0 test installer** is available on the [Releases page](https://github.com/NLEchap0/cindra/releases) — Windows will warn that the publisher is unknown. Signed installer and automatic updates are still being prepared. See [Download and installation](#download-and-installation).
+> **Cindra 1.0.0 is available without a publicly trusted Authenticode certificate for now** (maintainer decision). The [Releases page](https://github.com/NLEchap0/cindra/releases) publishes an **unsigned** Windows installer and a **self-signed test** installer plus real Linux `.deb`/`.tar.gz` packages. Windows will warn that the publisher is unknown. Publicly trusted signing and trusted update activation remain the next step. See [Download and installation](#download-and-installation).
 
 ## Why Cindra?
 
@@ -67,7 +67,7 @@ Measurements depend on your machine, network and the sites you open. Sessions st
 - Google AI Mode, Lens, Translate, Compose and Optimization Guide are removed or disabled; the dead AI entry is gone from Settings.
 - Background mode, prewarming, omnibox prerendering and search preloading are off.
 - Google remains the default search engine (you can change it in Settings), and Safe Browsing and component updates stay enabled.
-- Cindra's version is shown next to Chromium in Settings → About and on `chrome://version` (`Cindra 0.1.0 (Chromium 162.0.8223.0)`).
+- Cindra's version is shown next to Chromium in Settings → About and on `chrome://version` (`Cindra 1.0.0 (Chromium 162.0.8223.0)`).
 
 ### Ad blocking, off until you choose it
 
@@ -115,24 +115,26 @@ More captures (desktop, 390px and 320px reflow, 200% text size) are in [`docs/ev
 
 ## Download and installation
 
-Cindra is currently a **developer preview**. The 0.1.0 **unsigned test installer** is attached to the [0.1.0 pre-release](https://github.com/NLEchap0/cindra/releases/tag/v0.1.0%2Bchromium.162.0.8223.0) as `CindraSetup-0.1.0-x64-unsigned.exe` with a matching `.sha256` file.
+Cindra **1.0.0** is attached to the [1.0.0 release](https://github.com/NLEchap0/cindra/releases/tag/v1.0.0%2Bchromium.162.0.8223.0) for Windows x64 and Linux x64. Because there is no publicly trusted Authenticode certificate yet, the Windows artifacts are **unsigned** or **self-signed test builds**, clearly named:
 
 > [!WARNING]
-> This installer is **not code-signed** (`NotSigned`): Windows SmartScreen will show an “Unknown publisher” warning. Only run it if you understand that, and verify its SHA-256 hash first:
-> `85787cdb7fbdf96a3b5438454a2314a865da5185d2f5ec042f3d1b02ab16f464  CindraSetup-0.1.0-x64-unsigned.exe`
+> The Windows installers are **not signed with a publicly trusted certificate**: SmartScreen will show an “Unknown publisher” warning. Only run them if you understand that, and verify the SHA-256 first:
+> `166d1d5f09dfdd9062b285ef4985b11ad4b761fcc69eb504a7d337e2995d6686  CindraSetup-1.0.0-x64-unsigned.exe`
 
-- **Install from the unsigned preview:** download the installer from the [Releases page](https://github.com/NLEchap0/cindra/releases), or [build from source](CONTRIBUTING.md).
-- **Linux x64 preview:** real `.deb` and portable `.tar.gz` packages built from Chromium 162 + the Cindra patch series are attached to the same pre-release:
-  - `cindra_0.1.0+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_0.1.0+chromium.162.0.8223.0_amd64.deb`, then run `cindra`;
-  - `cindra-0.1.0-linux-x64.tar.gz` — extract, then `./install.sh` or `./bin/cindra`;
-  - `cindra-0.1.0-linux-x64.sha256` — verify both packages with `sha256sum -c`.
-  - Verified in Ubuntu 24.04 x64: UI smoke IT/EN 15/15, extracted-deb smoke 15/15, accessibility 40/40, ad-block 10/10, session 9/9, compatibility 12/12, privacy 0 unexpected hosts, package checks 40/40. Limits: Chrome importer and memory trim are Windows-only for now, Linux updates are package-manager/manual, no Linux PGO/ThinLTO yet, desktop VM/Wayland/GPU/Widevine validation pending. Evidence: [`docs/evidence/linux-0.1.0-2026-12-23/`](docs/evidence/linux-0.1.0-2026-12-23/README.md).
-- **Signed builds:** the Authenticode-signed installer and automatic updates are still being prepared; watch Releases.
-- **Release notes:** [`docs/releases/`](docs/releases/).
+- **Windows unsigned:** `CindraSetup-1.0.0-x64-unsigned.exe` (+ `.sha256`) from the [Releases page](https://github.com/NLEchap0/cindra/releases), or [build from source](CONTRIBUTING.md).
+- **Windows self-signed test build:** `CindraSetup-1.0.0-x64-selfsigned.exe` (+ `.sha256`), `Cindra-Test-Root.cer`, `Cindra-Test-CodeSigning.cer`. Only trust `Cindra-Test-Root.cer` manually on a test machine; it is not a substitute for a public Authenticode certificate.
+- **Linux x64:** real `.deb` and portable `.tar.gz` packages built from Chromium 162 + the Cindra patch series:
+  - `cindra_1.0.0+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_1.0.0+chromium.162.0.8223.0_amd64.deb`, then run `cindra`;
+  - `cindra-1.0.0-linux-x64.tar.gz` — extract, then `./install.sh` or `./bin/cindra`;
+  - `cindra-1.0.0-linux-x64.sha256` — verify both packages with `sha256sum -c`.
+  - Verified in Ubuntu 24.04 x64 (package checks 40/40, UI IT/EN 15/15, accessibility 40/40, ad-block 10/10, session 9/9, compatibility 12/12, privacy 0 unexpected hosts, real `dpkg -i` upgrade preserving config). Limits: Chrome importer and memory trim are Windows-only for now, Linux updates are package-manager/manual, no Linux PGO/ThinLTO yet, desktop VM/Wayland/GPU/Widevine validation pending.
+- **Update/release infrastructure:** automatic/manual updater scripts, signed-feed validation with pinned publisher, rollback and a profile data-continuity guard are implemented and tested offline; activation awaits a publicly trusted certificate. SBOM (`cindra-1.0.0-sbom.cdx.json`), release metadata and licence bundle are attached to the release.
+- **Signed builds:** publicly trusted Authenticode signing and trusted automatic updates are the next step; watch Releases.
+- **Release notes and evidence:** [`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md) and [`docs/evidence/v1.0.0-2026-12-23/`](docs/evidence/v1.0.0-2026-12-23/README.md).
 
 ## Compatibility at a glance
 
-| Capability | Status in 0.1.0 |
+| Capability | Status in 1.0.0 |
 |---|---|
 | Chrome extensions / Web Store | Chromium extension support included; automated MV3, DNR, service worker, storage and DevTools checks pass; full manual Web Store pass is on the release checklist |
 | DevTools and Inspect | Included from Chromium |
@@ -173,7 +175,7 @@ Yes. Settings → Import bookmarks and settings lists your Chrome profiles and b
 No. It is off on a fresh profile until you enable it in first-run setup or Settings → Privacy. Turning it off again removes the bundled blocker.
 
 **Where is the installer?**
-The 0.1.0 preview has an **unsigned test installer** on the [Releases page](https://github.com/NLEchap0/cindra/releases) (`CindraSetup-0.1.0-x64-unsigned.exe`). Because it is not code-signed, Windows will show an “Unknown publisher” warning; verify its SHA-256 before running. The Authenticode-signed installer and automatic updates are still being prepared.
+Cindra 1.0.0 has an **unsigned installer** (`CindraSetup-1.0.0-x64-unsigned.exe`) and a self-signed test installer on the [Releases page](https://github.com/NLEchap0/cindra/releases). Because neither uses a publicly trusted Authenticode certificate, Windows will show an "Unknown publisher" warning; verify the SHA-256 before running. Publicly trusted signing and trusted automatic updates are still being prepared.
 
 **Which languages does Cindra support?**
 Cindra's new tab page, first-run setup, ad-blocker Settings strings and Chrome import bookmark group are localised in Italian and English and follow your system language. The rest of the interface uses Chromium's localisation.

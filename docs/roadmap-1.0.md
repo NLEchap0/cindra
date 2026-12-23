@@ -7,6 +7,16 @@ verified by a repeatable release process.
 Status at writing: 0.1.0 preview with Windows unsigned installer and Linux x64
 `.deb`/`.tar.gz` packages published, patches 0001–0024.
 
+## Release note — 1.0.0 (2026-12-23)
+
+Cindra 1.0.0 (`v1.0.0+chromium.162.0.8223.0`) was released from `main` with
+the maintainer's explicit decision to defer publicly trusted Authenticode
+signing. Accepted exceptions for that tag: unsigned / self-signed test Windows
+installers, trusted update-feed activation, PGO refresh, a full Chromium
+upstream rebase and the manual compatibility/accessibility/DRM/importer gates.
+The exit criteria below remain the gate for a fully signed follow-up 1.0.x /
+1.1 release.
+
 ## Product scope for 1.0
 
 Cindra 1.0 is a calm, private, accessible Chromium downstream for desktop:

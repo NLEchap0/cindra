@@ -1,0 +1,59 @@
+{
+  "timestampUtc": "2026-12-23T08:18:21.546Z",
+  "exe": "/tmp/cindra-wrap",
+  "extensionId": "gceclfbdfehlpcccgnbgojklhadknkcc",
+  "checks": [
+    {
+      "name": "fresh profile has no bundled adblock extension",
+      "ok": true,
+      "detail": "installed=false"
+    },
+    {
+      "name": "ad request is allowed with adblock off by default",
+      "ok": true,
+      "detail": "probe=loaded"
+    },
+    {
+      "name": "pref on installs bundled adblock extension",
+      "ok": true,
+      "detail": "id=gceclfbdfehlpcccgnbgojklhadknkcc"
+    },
+    {
+      "name": "ad request is blocked with adblock enabled",
+      "ok": true,
+      "detail": "probe=blocked"
+    },
+    {
+      "name": "Settings privacy toggle exists and reads pref",
+      "ok": true,
+      "detail": "value=true toggle=true label=Block ads and trackers"
+    },
+    {
+      "name": "settingsPrivate can disable adblock pref",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ad request is allowed after disabling adblock",
+      "ok": true,
+      "detail": "probe=loaded"
+    },
+    {
+      "name": "settingsPrivate can enable adblock pref",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ad request is blocked after re-enabling adblock",
+      "ok": true,
+      "detail": "probe=blocked"
+    },
+    {
+      "name": "adblock state persists across restart",
+      "ok": true,
+      "detail": "probe=blocked"
+    }
+  ],
+  "passed": 10,
+  "failed": 0
+}

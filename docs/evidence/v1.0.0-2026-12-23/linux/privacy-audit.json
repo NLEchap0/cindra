@@ -1,0 +1,42 @@
+{
+  "timestampUtc": "2026-12-23T08:18:57.736Z",
+  "exe": "/tmp/cindra-wrap",
+  "settleSeconds": 8,
+  "netlogBytes": 992808,
+  "totalUrls": 11,
+  "hosts": [
+    {
+      "host": "clients2.google.com",
+      "count": 2,
+      "allowed": true
+    },
+    {
+      "host": "edgedl.me.gvt1.com",
+      "count": 3,
+      "allowed": true
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "count": 1,
+      "allowed": true
+    },
+    {
+      "host": "update.googleapis.com",
+      "count": 4,
+      "allowed": true
+    },
+    {
+      "host": "www.gstatic.com",
+      "count": 1,
+      "allowed": true
+    }
+  ],
+  "unexpectedHosts": [],
+  "allowedHosts": [
+    "clients2.google.com",
+    "edgedl.me.gvt1.com",
+    "fonts.gstatic.com",
+    "update.googleapis.com",
+    "www.gstatic.com"
+  ]
+}

@@ -1,0 +1,2 @@
+﻿RESULT {"hasDialog":true,"title":"","selectOptions":3,"profileCount":3,"chromeProfileCount":1,"notePresent":true,"noteHidden":false,"noteText":"Cindra legge una copia temporanea del profilo Chrome selezionato e non modifica ","dialogOpen":true}
+EXCEPTIONS 0 []

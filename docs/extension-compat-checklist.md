@@ -229,19 +229,23 @@ migration.
 - PM-9: Import while Chrome is running. Cindra shows the locked-file message or copies
   the file, and does not corrupt either profile. Record which behaviour was observed.
 
-**Implemented Cindra Chrome importer (0.1.0, patch `0021-cindra-importer`):**
+**Implemented Cindra Chrome importer (1.0.0, patch `0021-cindra-importer`):**
 detects `%LOCALAPPDATA%\Google\Chrome\User Data` profiles from `Local State`
 (`profile.info_cache`, `last_used`, `last_active_profiles`) with a directory
 scan fallback; copies `History`, `Login Data` and `Web Data` plus SQLite
 sidecars to a temp directory before opening (so PM-7/PM-9 never write to
 Chrome's files); imports bookmarks (toolbar/other/synced roots, folders,
 `Bookmarks.bak` fallback), history, passwords (legacy Windows DPAPI +
-`v10` AES-256-GCM only), search engines and homepage. Explicit limitations:
-`v20` app-bound Chrome passwords are skipped and counted in the log; startup
-pages are not imported; Chrome Beta/Dev/Canary directories are not detected;
-autofill data is not supported. PM-1..PM-9 remain manual verification gates on
-a disposable Chrome profile; automated coverage is static/offline only until
-the final build is verified.
+`v10` AES-256-GCM only), search engines and homepage. The Settings dialog
+lists Chrome profiles with their names, automatically includes `HOME_PAGE` when
+the user imports any supported item, and shows a bilingual IT/EN note
+explaining the temporary copy and that `v20` app-bound passwords stay in
+Chrome. Explicit limitations: `v20` app-bound Chrome passwords are skipped and
+counted in the log (plus the dialog note); startup pages are not imported;
+Chrome Beta/Dev/Canary directories are not detected; autofill data is not
+supported; Linux has no Chrome importer. PM-1..PM-9 remain manual verification
+gates on a disposable Chrome profile; automated coverage is static/offline
+plus a dialog UI check (profile discovery, visible note, no exceptions).
 
 ## 5. Pass/fail results table (template)
 
