@@ -155,9 +155,13 @@ def validate_inputs() -> None:
             raise SystemExit(f'Rule {rule_id} must be a block rule.')
 
 
+def read_lf(path: Path) -> bytes:
+    return path.read_bytes().replace(b'\r\n', b'\n')
+
+
 def build_zip() -> bytes:
-    manifest = (MANIFEST_PATH).read_bytes()
-    rules = (RULES_PATH).read_bytes()
+    manifest = read_lf(MANIFEST_PATH)
+    rules = read_lf(RULES_PATH)
     buffer = io.BytesIO()
     entries = [('manifest.json', manifest), ('rules.json', rules)]
     for icon in ICONS:
@@ -251,9 +255,9 @@ def validate_crx_file(crx: bytes, expected_id: str, expected_version: str) -> No
         manifest = json.loads(zf.read('manifest.json').decode('utf-8'))
         if manifest.get('version') != expected_version:
             raise SystemExit('CRX manifest version does not match expected version.')
-        if zf.read('rules.json') != RULES_PATH.read_bytes():
+        if zf.read('rules.json').replace(b'\r\n', b'\n') != read_lf(RULES_PATH):
             raise SystemExit('CRX rules.json is stale; rebuild with build-adblock-override.py.')
-        if zf.read('manifest.json') != MANIFEST_PATH.read_bytes():
+        if zf.read('manifest.json').replace(b'\r\n', b'\n') != read_lf(MANIFEST_PATH):
             raise SystemExit('CRX manifest.json is stale; rebuild with build-adblock-override.py.')
         for icon in ICONS:
             if zf.read(f'icons/{icon}') != (OVERRIDE_DIR / 'icons' / icon).read_bytes():
