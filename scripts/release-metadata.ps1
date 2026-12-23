@@ -47,6 +47,17 @@ foreach ($name in @('chrome.exe', 'chrome.dll', 'setup.exe', 'mini_installer.exe
         }
     }
 }
+# Optional Linux preview packages produced by scripts/package-linux-installer.sh.
+$linuxDir = Join-Path (Join-Path $root 'dist') 'linux'
+if (Test-Path -LiteralPath $linuxDir -PathType Container) {
+    foreach ($f in @(Get-ChildItem -LiteralPath $linuxDir -File | Where-Object { $_.Extension -in @('.deb', '.gz') } | Sort-Object Name)) {
+        $artifacts[$f.Name] = [pscustomobject]@{
+            sha256 = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+            size = $f.Length
+            lastWriteUtc = $f.LastWriteTimeUtc.ToString('o')
+        }
+    }
+}
 $result = [pscustomobject]@{
     schemaVersion = 1
     name = [string]$meta.name

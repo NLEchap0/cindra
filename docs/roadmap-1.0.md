@@ -4,8 +4,8 @@
 features": it is the point where Cindra is signed, updatable, maintainable and
 verified by a repeatable release process.
 
-Status at writing: 0.1.0 Windows preview (unsigned installer available for
-testing), Linux x64 port in progress, patches 0001–0024.
+Status at writing: 0.1.0 preview with Windows unsigned installer and Linux x64
+`.deb`/`.tar.gz` packages published, patches 0001–0024.
 
 ## Product scope for 1.0
 
