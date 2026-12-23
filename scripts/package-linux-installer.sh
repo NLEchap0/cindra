@@ -213,8 +213,9 @@ cat > "${DEB_ROOT}/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ -e /usr/lib/cindra/chrome_sandbox ]; then
-  chmod 4755 /usr/lib/cindra/chrome_sandbox || true
+  # chown first: changing ownership clears setuid bits on Linux.
   chown root:root /usr/lib/cindra/chrome_sandbox || true
+  chmod 4755 /usr/lib/cindra/chrome_sandbox || true
 fi
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database -q /usr/share/applications || true

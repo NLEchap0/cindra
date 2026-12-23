@@ -27,21 +27,31 @@ build, `is_debug=false`, `is_component_build=false`, `use_thin_lto=false`,
    desktop icon/Exec are relocatable, and `.deb` dependencies include
    ATK/CUPS/cairo-gobject/xshmfence with Debian `t64` alternatives. Commit
    `091fdcb`; package structure test added (`62f8f34`).
+4. **Setuid sandbox in postinst**: `chown root:root` was called after
+   `chmod 4755`, which clears the setuid bit on Linux. Ownership is now set
+   before the mode; a real `dpkg -i` in the Ubuntu 24.04 container leaves
+   `/usr/lib/cindra/chrome_sandbox` as `4755 root:root` and `/usr/bin/cindra
+   --version` reports `Cindra 162.0.8223.0`.
 
 ## Artifacts
 
 | Artifact | Size (bytes) | SHA-256 |
 |---|---:|---|
-| `cindra_0.1.0+chromium.162.0.8223.0_amd64.deb` | 156,894,422 | `9ff7d5dc05c5c4d25150c945585b1ba72fc91887ce117822c157a24214ba1ea8` |
-| `cindra-0.1.0-linux-x64.tar.gz` | 213,279,484 | `e5a03ff3ce69e387431f7d9df60ee2ad1df14401cd7c3c807668f4ec474e5d19` |
+| `cindra_0.1.0+chromium.162.0.8223.0_amd64.deb` | 156,894,472 | `be7d7f1420c96b9070fd59da12820702c5f52a8f5f7a895b58f67b7d54277971` |
+| `cindra-0.1.0-linux-x64.tar.gz` | 213,279,222 | `653dc18c3332aed176f701e4fce4d1c08ee179a025416791439b947732243fb8` |
 | `cindra-0.1.0-linux-x64.sha256` | 207 | checksums for both artifacts above |
 
 Checksum file:
 
 ```text
-9ff7d5dc05c5c4d25150c945585b1ba72fc91887ce117822c157a24214ba1ea8  cindra_0.1.0+chromium.162.0.8223.0_amd64.deb
-e5a03ff3ce69e387431f7d9df60ee2ad1df14401cd7c3c807668f4ec474e5d19  cindra-0.1.0-linux-x64.tar.gz
+be7d7f1420c96b9070fd59da12820702c5f52a8f5f7a895b58f67b7d54277971  cindra_0.1.0+chromium.162.0.8223.0_amd64.deb
+653dc18c3332aed176f701e4fce4d1c08ee179a025416791439b947732243fb8  cindra-0.1.0-linux-x64.tar.gz
 ```
+
+A real `dpkg -i` in the Ubuntu 24.04 container succeeds; the installed
+`/usr/lib/cindra/chrome_sandbox` is `4755 root:root`, `/usr/bin/cindra` is
+present, `/usr/lib/cindra/extensions/cindra_adblock.crx` is present and
+`/usr/bin/cindra --version` prints `Cindra 162.0.8223.0`.
 
 ## Automated verification (Linux container)
 
