@@ -229,7 +229,7 @@ migration.
 - PM-9: Import while Chrome is running. Cindra shows the locked-file message or copies
   the file, and does not corrupt either profile. Record which behaviour was observed.
 
-**Implemented Cindra Chrome importer (1.0.0, patch `0021-cindra-importer`):**
+**Implemented Cindra Chrome importer (1.1.0, patch `0021-cindra-chrome-importer`):**
 detects `%LOCALAPPDATA%\Google\Chrome\User Data` profiles from `Local State`
 (`profile.info_cache`, `last_used`, `last_active_profiles`) with a directory
 scan fallback; copies `History`, `Login Data` and `Web Data` plus SQLite

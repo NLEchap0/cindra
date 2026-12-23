@@ -1,0 +1,265 @@
+{
+  "exe": "/tmp/cindra-wrap",
+  "passed": 43,
+  "failed": 0,
+  "results": [
+    {
+      "id": "lang-it",
+      "name": "Document language is Italian",
+      "pass": true,
+      "detail": "it"
+    },
+    {
+      "id": "title-it",
+      "name": "Page title is localised",
+      "pass": true,
+      "detail": "Nuova scheda"
+    },
+    {
+      "id": "unique-ids",
+      "name": "All element ids are unique",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "landmarks",
+      "name": "Main, navigation, search form and footer landmarks exist",
+      "pass": true,
+      "detail": "main=1 nav=\"Collegamenti rapidi\" footer=1"
+    },
+    {
+      "id": "heading-order",
+      "name": "First-run wizard exposes a single visible h1",
+      "pass": true,
+      "detail": "[{\"level\":1,\"text\":\"Benvenuto in Cindra\"}]"
+    },
+    {
+      "id": "decorative-svg",
+      "name": "Every inline SVG is hidden from assistive tech",
+      "pass": true,
+      "detail": "7 svg, 0 unlabelled"
+    },
+    {
+      "id": "no-autofocus",
+      "name": "No element steals initial keyboard focus",
+      "pass": true,
+      "detail": "active=H1#wizard-title"
+    },
+    {
+      "id": "viewport-meta",
+      "name": "Viewport allows zoom and uses device width",
+      "pass": true,
+      "detail": "width=device-width, initial-scale=1, viewport-fit=cover"
+    },
+    {
+      "id": "color-scheme-meta",
+      "name": "Declares a dark color scheme",
+      "pass": true,
+      "detail": "dark"
+    },
+    {
+      "id": "ax-names",
+      "name": "Every interactive control has an accessible name",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "ax-headings",
+      "name": "AX tree exposes the wizard h1 while onboarding",
+      "pass": true,
+      "detail": "1:Benvenuto in Cindra"
+    },
+    {
+      "id": "ax-landmarks",
+      "name": "AX tree exposes the main landmark on the wizard",
+      "pass": true,
+      "detail": "main:"
+    },
+    {
+      "id": "contrast-text",
+      "name": "All visible text and placeholder text meets WCAG AA contrast",
+      "pass": true,
+      "detail": "7 text nodes; 0 failures"
+    },
+    {
+      "id": "wizard-import-options",
+      "name": "Import step offers browser import and Cindra backup import",
+      "pass": true,
+      "detail": "{\"title\":\"Importa i tuoi dati\",\"browser\":\"Importa da browserPreferiti, cronologia, password e motori di ricerca da Chrome o altri browser.\",\"href\":\"chrome://settings/importData\",\"backup\":\"Importa da backupRipristina un backup Cindra (.cindra.json) da un altro dispositivo.\",\"backupTag\":\"BUTTON\"}"
+    },
+    {
+      "id": "ax-checkbox-names",
+      "name": "Checkboxes expose concise title names (hint as description)",
+      "pass": true,
+      "detail": "default=Imposta Cindra come browser predefinito [Potrai cambiarlo quando vuoi dalle impostazioni di Windows.] adblock=Abilita il blocco di annunci e tracker"
+    },
+    {
+      "id": "ax-checkbox-state",
+      "name": "Checkbox states are exposed (default on, adblock off)",
+      "pass": true,
+      "detail": "default=true adblock=false"
+    },
+    {
+      "id": "contrast-nontext",
+      "name": "Control borders, checkbox states and focus/selection markers meet 3:1",
+      "pass": true,
+      "detail": "{\"searchInside\":{\"ratio\":3.96,\"fg\":\"rgb(133, 112, 92)\",\"bg\":\"rgb(22,18,15)\"},\"searchBorderVsField\":3.66,\"checkboxBorder\":{\"ratio\":3.85},\"checkedFill\":7,\"checkmark\":7.2,\"secondaryBorder\":{\"ratio\":3.96,\"fg\":\"rgb(133, 112, 92)\",\"bg\":\"rgb(22,18,15)\"},\"hintText\":6.69}"
+    },
+    {
+      "id": "target-size-aa",
+      "name": "All targets meet WCAG 2.2 24x24 minimum",
+      "pass": true,
+      "detail": "3 targets"
+    },
+    {
+      "id": "target-size-comfort",
+      "name": "Buttons, links and field meet the 44px target",
+      "pass": true,
+      "detail": "3 active targets"
+    },
+    {
+      "id": "keyboard-order",
+      "name": "Tab reaches every control in order with no trap",
+      "pass": true,
+      "detail": "3/3 focusables: wizard-adblock -> wizard-back -> wizard-next"
+    },
+    {
+      "id": "focus-visible",
+      "name": "Every focused control shows a >=2px, 3:1 focus ring, unobscured",
+      "pass": true,
+      "detail": "3 focus stops, 0 failures"
+    },
+    {
+      "id": "reflow-setup-390",
+      "name": "No horizontal overflow at 390px viewport",
+      "pass": true,
+      "detail": "{\"cw\":390,\"sw\":390,\"sh\":844,\"ih\":844,\"off\":[]}"
+    },
+    {
+      "id": "reflow-setup-320",
+      "name": "No horizontal overflow at 320px viewport",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"sh\":720,\"ih\":720,\"off\":[]}"
+    },
+    {
+      "id": "text-zoom-200-setup",
+      "name": "Setup reflows without horizontal scroll at 200% text size",
+      "pass": true,
+      "detail": "{\"cw\":1280,\"sw\":1280}"
+    },
+    {
+      "id": "pref-css-rules",
+      "name": "CSS includes reduced-motion, high-contrast and forced-colors media rules",
+      "pass": true,
+      "detail": "(max-width: 34rem) | (max-width: 24rem) | (max-height: 40rem) | (prefers-contrast: more) | (prefers-reduced-motion: reduce) | (prefers-reduced-transparency: reduce) | (forced-colors: active) | (max-width: 34rem) | (prefers-contrast: more) | (forced-colors: active)"
+    },
+    {
+      "id": "prefers-reduced-motion",
+      "name": "Reduced-motion removes transitions and animations",
+      "pass": true,
+      "detail": "[{\"sel\":\".tile\",\"duration\":\"0s\"},{\"sel\":\".btn-primary\",\"duration\":\"0s\"},{\"sel\":\".setup-row\",\"duration\":\"0s\"},{\"sel\":\".setup-check\",\"duration\":\"0s\"}]"
+    },
+    {
+      "id": "prefers-contrast",
+      "name": "More-contrast preference raises muted text and control borders",
+      "pass": true,
+      "detail": "{\"muted\":\"#C2B4A5\",\"control\":\"#B39C88\",\"matches\":true}"
+    },
+    {
+      "id": "setup-handoff",
+      "name": "Completing setup hides the card and moves focus to search",
+      "pass": true,
+      "detail": "{\"hidden\":true,\"bodyOpen\":false,\"focused\":\"q\",\"tilesVisible\":2}"
+    },
+    {
+      "id": "shortcut-slash",
+      "name": "Pressing \"/\" focuses the search field",
+      "pass": true,
+      "detail": "q"
+    },
+    {
+      "id": "search-clear-visible",
+      "name": "Typing reveals a 44px labelled clear button",
+      "pass": true,
+      "detail": "{\"hidden\":false,\"w\":44,\"h\":44,\"value\":\"test ricerca\"}"
+    },
+    {
+      "id": "shortcut-escape",
+      "name": "Escape clears the query, hides clear button and keeps focus",
+      "pass": true,
+      "detail": "{\"value\":\"\",\"hidden\":true,\"focused\":\"q\"}"
+    },
+    {
+      "id": "search-clear-click",
+      "name": "Clear button clears the field and returns focus to the input",
+      "pass": true,
+      "detail": "{\"value\":\"\",\"hidden\":true,\"focused\":\"q\"}"
+    },
+    {
+      "id": "setup-focus-ring",
+      "name": "Search field shows a visible focus ring after setup handoff",
+      "pass": true,
+      "detail": "{\"outline\":\"solid\",\"width\":2,\"ratio\":7.2}"
+    },
+    {
+      "id": "ax-headings-completed",
+      "name": "Completed NTP exposes the Cindra h1 and hides wizard headings",
+      "pass": true,
+      "detail": "Cindra"
+    },
+    {
+      "id": "ax-search-name",
+      "name": "Search field is named \"Cerca\" from its label",
+      "pass": true,
+      "detail": "searchboxes=Cerca"
+    },
+    {
+      "id": "ax-landmarks-completed",
+      "name": "AX tree exposes main, navigation, search and contentinfo landmarks",
+      "pass": true,
+      "detail": "main:, contentinfo:, search:Cerca, navigation:Collegamenti rapidi"
+    },
+    {
+      "id": "ax-setup-removed",
+      "name": "Completed setup card is removed from the accessibility tree",
+      "pass": true,
+      "detail": "checkboxes=0"
+    },
+    {
+      "id": "contrast-completed",
+      "name": "Completed NTP (tiles and footer) meets WCAG AA contrast",
+      "pass": true,
+      "detail": "all text passes"
+    },
+    {
+      "id": "target-size-completed",
+      "name": "All completed-page controls (search + two tiles) are >=44px",
+      "pass": true,
+      "detail": "4 targets"
+    },
+    {
+      "id": "tile-focus-ring",
+      "name": "Quick-link tiles show the same visible ember focus ring",
+      "pass": true,
+      "detail": "{\"isTile\":true,\"name\":\"WIWebDev Innovations\",\"style\":\"solid\",\"width\":2,\"ratio\":7.2}"
+    },
+    {
+      "id": "reflow-home-390",
+      "name": "No horizontal overflow at 390px viewport",
+      "pass": true,
+      "detail": "{\"cw\":390,\"sw\":390,\"sh\":844,\"ih\":844,\"off\":[]}"
+    },
+    {
+      "id": "reflow-home-320",
+      "name": "No horizontal overflow at 320px viewport",
+      "pass": true,
+      "detail": "{\"cw\":320,\"sw\":320,\"sh\":720,\"ih\":720,\"off\":[]}"
+    },
+    {
+      "id": "text-zoom-200-home",
+      "name": "Completed NTP reflows without horizontal scroll at 200% text size",
+      "pass": true,
+      "detail": "{\"cw\":1280,\"sw\":1280}"
+    }
+  ]
+}

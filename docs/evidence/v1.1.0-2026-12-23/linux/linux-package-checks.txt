@@ -1,0 +1,41 @@
+PASS  artifact cindra_1.1.0+chromium.162.0.8223.0_amd64.deb
+PASS  artifact cindra-1.1.0-linux-x64.tar.gz
+PASS  artifact cindra-1.1.0-linux-x64.sha256
+PASS  checksums verify
+PASS  deb package name
+PASS  deb version
+PASS  deb architecture
+PASS  deb depends libgtk-3-0
+PASS  deb depends libnss3
+PASS  deb depends libgbm1
+PASS  deb depends libasound2
+PASS  deb depends libcups2
+PASS  deb depends libatk1.0-0
+PASS  deb depends libatk-bridge2.0-0
+PASS  deb depends libcairo-gobject2
+PASS  deb depends libxshmfence1
+PASS  deb has chrome binary
+PASS  deb has launcher
+PASS  deb sandbox is setuid
+PASS  deb has desktop entry
+PASS  deb has hicolor icons
+PASS  deb has ad-block CRX next to binary
+PASS  deb has copyright + notices
+PASS  deb has postinst + postrm
+PASS  deb launcher executes packaged chrome
+PASS  deb desktop entry valid
+PASS  deb CRX is non-empty
+PASS  tar contains bin/cindra
+PASS  tar contains lib/chrome
+PASS  tar contains lib/extensions/cindra_adblock.crx
+PASS  tar contains install.sh
+PASS  tar contains share/applications/cindra.desktop
+PASS  tar contains share/icons/hicolor/128x128/apps/cindra.png
+PASS  tar contains share/doc/cindra/copyright
+PASS  tar desktop entry is relocatable
+PASS  tar launcher resolves module dir
+PASS  tar launcher runs from another cwd - launcher-ok --raw
+PASS  install.sh launcher runs from another cwd - launcher-ok --installed
+PASS  install.sh keeps ad-block CRX
+PASS  install.sh desktop entry points to prefix
+== summary: 40 pass, 0 fail ==

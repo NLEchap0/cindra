@@ -7,6 +7,18 @@ verified by a repeatable release process.
 Status at writing: 0.1.0 preview with Windows unsigned installer and Linux x64
 `.deb`/`.tar.gz` packages published, patches 0001–0024.
 
+## Release note — 1.1.0 (2026-12-23)
+
+Cindra 1.1.0 (`v1.1.0+chromium.162.0.8223.0`) adds the guided Cindra
+onboarding wizard, versioned `.cindra.json` backup export/import, customizable
+new-tab quick links (default WebDev Innovations and Cindra), Cindra logo/intro
+branding, corrected Italian strings and Cindra help URLs, hidden AI/sync/Google
+Settings rows and privacy-safe defaults (search suggestions, alternate error
+pages and leak detection off). The SignPath signing exception remains in force
+until the foundation review completes; public Authenticode signing, trusted
+update-feed activation and the manual compatibility/accessibility/DRM/importer
+gates stay the next release-engineering tasks.
+
 ## Release note — 1.0.0 (2026-12-23)
 
 Cindra 1.0.0 (`v1.0.0+chromium.162.0.8223.0`) was released from `main` with
