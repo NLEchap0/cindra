@@ -1,6 +1,6 @@
 # Cindra 1.0.0 evidence (2026-12-23)
 
-**Version:** Cindra 1.0.0 Â· **Base:** Chromium 162.0.8223.0 Â· **Tag:** `v1.0.0+chromium.162.0.8223.0`
+**Version:** Cindra 1.0.0 Ã‚Â· **Base:** Chromium 162.0.8223.0 Ã‚Â· **Tag:** `v1.0.0+chromium.162.0.8223.0`
 **Platforms:** Windows 10/11 x64 (unsigned + self-signed test installer) and Linux x64 (`.deb` + portable `.tar.gz`).
 **Branch:** `main` (merged from `develop` for the 1.0.0 release).
 
@@ -19,9 +19,9 @@
 | `cindra_1.0.0+chromium.162.0.8223.0_amd64.deb` | 156,895,568 | `3eee7f8f40394d7224a23c7c4337362c643f4059c2ecd8dd26b0e63e3dcde460` |
 | `cindra-1.0.0-linux-x64.tar.gz` | 213,280,046 | `ace6d914f2b8f0b5d881c0d9cfcab5c0d4070971590f77448a38fe263d37bbce` |
 | `cindra-1.0.0-linux-x64.sha256` | 207 | checksums for both Linux packages |
-| `cindra-1.0.0-sbom.cdx.json` (+ `.sha256`) | generated | see .sha256 asset |
+| `cindra-1.0.0-sbom.cdx.json` (+ `.sha256`) | 18,050 | `50685e8bec6366c707195cb452ec89c49e4070547f5e308e63c5671bc6774448` |
 | `cindra-1.0.0-licenses.zip` | 7,935 | 64738820e2dcdbf547630d250261a6b6fd52ccb42d37d9a8c0c13ec0b7695cce |
-| `release-metadata.json` | generated | see published asset |
+| `release-metadata.json` | 2,909 | `579843c298efe7acba991957b96103e1ba74d8a961864eb0d046963c54809a9c` |
 
 Self-signed test certificate (same cert as 0.1.0 test flow):
 `CN=Cindra Self-Signed Test Root` (SHA-256 `C1035187BD69AFAF00638416C49FAC25E4D9EB3E387D9426F7F3555FF6230388`),
@@ -49,7 +49,7 @@ until the public root is imported into CurrentUser\Root.
 | Linux UI smoke IT / EN | **15 / 15** each | `linux/ui-smoke-it.json`, `linux/ui-smoke-en.json` |
 | Linux accessibility / ad-block / session / compatibility | **40 / 40**, **10 / 10**, **9 / 9**, **12 / 12** | `linux/*.json` |
 | Linux privacy audit | 5 expected hosts, **0 unexpected** | `linux/privacy-audit.json` |
-| Linux `dpkg -i` 0.1.0 â†’ 1.0.0 upgrade | exit 0, config sentinel preserved, sandbox `4755 root:root` | `environment.txt`, `linux-package-checks.txt` |
+| Linux `dpkg -i` 0.1.0 Ã¢â€ â€™ 1.0.0 upgrade | exit 0, config sentinel preserved, sandbox `4755 root:root` | `environment.txt`, `linux-package-checks.txt` |
 
 Windows reports are in this directory; Linux reports are in `linux/`. Both sets
 were generated on 2026-12-23 after the 1.0.0 version bump, with `chrome://version`
