@@ -27,6 +27,12 @@ repository so that releases can be automatically signed once the project is
 accepted into the SignPath Foundation program and a GitHub-hosted Windows
 build runner is available.
 
+**Application status:** SignPath Foundation application submitted on
+2026-12-23 (project Cindra, repository `NLEchap0/cindra`, GitHub Actions build
+system); awaiting review. Because the Chromium build needs more than 80 GB of
+disk, the workflow requires a GitHub-hosted larger Windows runner
+(`CINDRA_WINDOWS_RUNNER` repository variable), not the standard free runner.
+
 ## Team roles and signing approval
 
 Cindra is maintained by `NLEchap0` (Bryan Luca Ciaponi) under the Cindra
