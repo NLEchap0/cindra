@@ -144,7 +144,7 @@ Check 'NTP supports prefers-contrast and reduced-motion' `
 Check 'NTP controls meet 44px targets and 24px checkbox' `
   ($ntpCss -match 'min-height:\s*2\.75rem' -and $ntpCss -match 'min-height:\s*3\.5rem' -and $ntpCss -match 'width:\s*1\.5rem' -and $ntpCss -match 'height:\s*1\.5rem')
 Check 'NTP template is semantic and labelled' `
-  ($ntpTpl -match '<main\b' -and $ntpTpl -match 'role="search"' -and $ntpTpl -match '<nav\b' -and $ntpTpl -match 'aria-labelledby="setup-title"' -and $ntpTpl -match 'aria-describedby="setup-lead"')
+  ($ntpTpl -match '<main\b' -and $ntpTpl -match 'role="search"' -and $ntpTpl -match '<nav\b' -and $ntpTpl -match 'aria-labelledby="wizard-title"' -and $ntpTpl -match 'aria-describedby="wizard-lead"')
 Check 'NTP does not steal initial focus' ($ntpTpl -notmatch '\bautofocus\b')
 Check 'NTP selection uses a shape as well as colour' `
   ($ntpCss -match '\.setup-check::before' -and $ntpCss -match '\.setup-check:checked')

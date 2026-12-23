@@ -177,12 +177,63 @@ async function main() {
     check('NTP tagline', state.tagline === expected.tagline, state.tagline);
     check('NTP search placeholder', state.placeholder === expected.placeholder, state.placeholder);
     check('NTP Lava ground colour', state.bg === 'rgb(22, 18, 15)', state.bg);
-    check('NTP quick tiles', state.tiles === 6, `${state.tiles} tiles`);
+    check('NTP default quick tiles', state.tiles === 2, `${state.tiles} tiles`);
+    const tileHrefs = await ev("JSON.stringify([...document.querySelectorAll('.tile')].map(t => t.getAttribute('href')))");
+    check('NTP default quick links', tileHrefs.includes('https://www.webdevinnovations.ch/') &&
+      tileHrefs.includes('https://cindra.webdevinnovations.ch/'), tileHrefs);
     check('bundled fonts loaded', state.fonts === true, `fonts=${state.fonts}`);
 
     const initialFocus = await ev("document.activeElement?.id || ''");
     check('NTP search does not steal initial focus', initialFocus !== 'q',
       `active=${initialFocus || 'body'}`);
+
+    const wizard = JSON.parse(await ev(`(() => {
+      const next = () => document.getElementById('wizard-next').click();
+      const title = () => document.getElementById('wizard-title').textContent.trim();
+      const progress = () => document.getElementById('wizard-progress').textContent.trim();
+      const hidden = () => document.getElementById('wizard').hidden;
+      const out = { initialHidden: hidden(), firstTitle: title(), firstProgress: progress(),
+        defaultChecked: null, adblockDefault: null, steps: [title()], makeDefault: false };
+      next(); // welcome -> default browser
+      const defaultBox = document.getElementById('wizard-default');
+      out.defaultChecked = defaultBox ? defaultBox.checked : null;
+      out.steps.push(title());
+      if (defaultBox && defaultBox.checked) defaultBox.click();
+      next(); // default browser -> import
+      out.importBrowser = Boolean(document.getElementById('wizard-import-browser'));
+      out.importBackup = Boolean(document.getElementById('wizard-import-backup'));
+      out.steps.push(title());
+      next(); // import -> adblock
+      const adblock = document.getElementById('wizard-adblock');
+      out.adblockDefault = adblock ? adblock.checked : null;
+      if (adblock && !adblock.checked) adblock.click();
+      out.steps.push(title());
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('wizard-next');
+        const label = btn.textContent.trim().toLowerCase();
+        if (label.includes('navigare') || label.includes('browsing')) {
+          btn.click();
+          break;
+        }
+        btn.click();
+        out.steps.push(title());
+      }
+      out.hiddenAfter = hidden();
+      out.makeDefault = false;
+      return JSON.stringify(out);
+    })()`));
+    check('first-run onboarding wizard shown', wizard.initialHidden === false &&
+      wizard.firstProgress.length > 0, JSON.stringify({hidden: wizard.initialHidden, progress: wizard.firstProgress}));
+    check('default-browser checkbox on by default', wizard.defaultChecked === true, '');
+    check('ad blocker off by default', wizard.adblockDefault === false, `checked=${wizard.adblockDefault}`);
+    check('wizard offers browser and backup import',
+      wizard.importBrowser && wizard.importBackup, '');
+    const hiddenAfter = await waitFor(async () =>
+      (await ev("document.getElementById('wizard').hidden")) === true, 5000, 150, 'wizard hidden');
+    check('wizard hides after Start browsing', hiddenAfter === true, '');
+    const focusAfterSetup = await ev("document.activeElement?.id || ''");
+    check('setup completion hands focus to the search field',
+      focusAfterSetup === 'q', `active=${focusAfterSetup || 'none'}`);
 
     const clearState = await ev(`(() => {
       const q = document.getElementById('q');
@@ -203,37 +254,14 @@ async function main() {
       parsedClear.visible && parsedClear.hiddenAfter && parsedClear.valueAfter === '' &&
       parsedClear.focused === 'q', clearState);
 
-    const setup = JSON.parse(await ev(`JSON.stringify({
-      hidden: document.getElementById('setup').hidden,
-      makeDefault: document.getElementById('setup-default').checked,
-      adblock: document.getElementById('setup-adblock').checked
-    })`));
-    check('first-run setup card shown', setup.hidden === false, `hidden=${setup.hidden}`);
-    check('default-browser checkbox on by default', setup.makeDefault === true, '');
-    check('ad blocker off by default', setup.adblock === false, `checked=${setup.adblock}`);
-
-    // Uncheck "set as default" so the smoke test never changes the machine's
-    // default browser, then enable the ad blocker choice and complete.
-    await ev(`(() => {
-      const d = document.getElementById('setup-default');
-      if (d.checked) d.click();
-      document.getElementById('setup-adblock').click();
-      document.getElementById('setup-start').click();
-      return true;
-    })()`);
-    const hiddenAfter = await waitFor(async () =>
-      (await ev("document.getElementById('setup').hidden")) === true, 5000, 150, 'card hidden');
-    check('setup card hides after Get started', hiddenAfter === true, '');
-    const focusAfterSetup = await ev("document.activeElement?.id || ''");
-    check('setup completion hands focus to the search field',
-      focusAfterSetup === 'q', `active=${focusAfterSetup || 'none'}`);
-
     const page2 = await openNtp(cdp);
     const setup2 = JSON.parse(await evaluate(cdp, page2, `JSON.stringify({
-      hidden: document.getElementById('setup').hidden
+      hidden: document.getElementById('wizard').hidden,
+      tiles: document.querySelectorAll('.tile').length
     })`));
-    check('setup completion persists to profile pref', setup2.hidden === true,
-      `hidden=${setup2.hidden}`);
+    check('setup completion persists to profile pref',
+      setup2.hidden === true && setup2.tiles === 2,
+      `hidden=${setup2.hidden} tiles=${setup2.tiles}`);
 
     const versionSession = await openTarget(cdp, 'chrome://version/');
     const versionText = await waitFor(async () => {

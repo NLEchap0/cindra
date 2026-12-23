@@ -247,7 +247,7 @@ async function main() {
       for (const el of document.querySelectorAll('[id]')) ids[el.id] = (ids[el.id] || 0) + 1;
       const duplicates = Object.entries(ids).filter(([, n]) => n > 1).map(([id]) => id);
       const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
-        .filter((h) => h.offsetParent !== null || !h.closest('[hidden]'))
+        .filter((h) => h.getClientRects().length > 0 && !h.closest('[hidden]'))
         .map((h) => ({ level: Number(h.tagName.slice(1)), text: h.textContent.trim() }));
       const svgs = [...document.querySelectorAll('svg')].map((svg) => ({
         hidden: svg.getAttribute('aria-hidden') === 'true',
@@ -269,7 +269,7 @@ async function main() {
         svgBad: svgs.filter((s) => !s.hidden && !s.label && s.role !== 'img').length,
         main: document.querySelectorAll('main').length,
         navLabel: document.querySelector('nav')?.getAttribute('aria-label') || '',
-        footer: document.querySelectorAll('footer').length,
+        footer: document.querySelectorAll('.shell > footer.status').length,
         searchForm: !!document.querySelector('form[role="search"]'),
       };
     })()`);
@@ -282,11 +282,9 @@ async function main() {
       structure.main === 1 && structure.navLabel === 'Collegamenti rapidi' &&
       structure.footer === 1 && structure.searchForm,
       `main=${structure.main} nav="${structure.navLabel}" footer=${structure.footer}`);
-    check('heading-order', 'Exactly one h1 first, then the setup h2',
-      structure.headings.length === 2 && structure.headings[0].level === 1 &&
-      structure.headings[1].level === 2 &&
-      structure.headings[0].text.toLowerCase() === 'cindra' &&
-      structure.headings[1].text === 'Benvenuto in Cindra',
+    check('heading-order', 'First-run wizard exposes a single visible h1',
+      structure.headings.length === 1 && structure.headings[0].level === 1 &&
+      structure.headings[0].text === 'Benvenuto in Cindra',
       JSON.stringify(structure.headings));
     check('decorative-svg', 'Every inline SVG is hidden from assistive tech',
       structure.svgCount > 0 && structure.svgBad === 0,
@@ -310,31 +308,13 @@ async function main() {
       .map((n) => roleOf(n));
     check('ax-names', 'Every interactive control has an accessible name', unnamed.length === 0,
       unnamed.join(', '));
-    const axCheckboxes = axNodes.filter((n) => roleOf(n) === 'checkbox');
-    const defaultCb = axCheckboxes.find((n) => nameOf(n) === 'Imposta Cindra come browser predefinito');
-    const adblockCb = axCheckboxes.find((n) => nameOf(n) === 'Abilita il blocco annunci');
-    check('ax-checkbox-names', 'Checkboxes expose concise title names (hint as description)',
-      Boolean(defaultCb && adblockCb) &&
-      String(defaultCb.description?.value || '').includes('impostazioni di Windows') &&
-      String(adblockCb.description?.value || '').includes('Disattivato di default'),
-      `names=${axCheckboxes.map(nameOf).join(' | ')}`);
-    check('ax-checkbox-state', 'Checkbox states are exposed (default on, adblock off)',
-      defaultCb && adblockCb && propOf(defaultCb, 'checked') === 'true' &&
-      propOf(adblockCb, 'checked') === 'false',
-      `default=${defaultCb ? propOf(defaultCb, 'checked') : 'missing'} adblock=${adblockCb ? propOf(adblockCb, 'checked') : 'missing'}`);
-    const searchNode = axNodes.find((n) => ['searchbox', 'textbox'].includes(roleOf(n)) && nameOf(n) === 'Cerca');
-    check('ax-search-name', 'Search field is named "Cerca" from its label', Boolean(searchNode),
-      `searchboxes=${axNodes.filter((n) => ['searchbox', 'textbox'].includes(roleOf(n))).map(nameOf).join(' | ')}`);
     const axHeadings = axNodes.filter((n) => roleOf(n) === 'heading');
-    check('ax-headings', 'AX tree exposes h1 then h2 with correct levels',
-      axHeadings.length === 2 && propOf(axHeadings[0], 'level') === 1 &&
-      propOf(axHeadings[1], 'level') === 2 &&
-      /Cindra/.test(nameOf(axHeadings[0])) && /Benvenuto in Cindra/.test(nameOf(axHeadings[1])),
+    check('ax-headings', 'AX tree exposes the wizard h1 while onboarding',
+      axHeadings.length === 1 && propOf(axHeadings[0], 'level') === 1 &&
+      /Benvenuto in Cindra/.test(nameOf(axHeadings[0])),
       axHeadings.map((h) => `${propOf(h, 'level')}:${nameOf(h)}`).join(', '));
-    check('ax-landmarks', 'AX tree exposes main, search and contentinfo landmarks',
-      axNodes.some((n) => roleOf(n) === 'main') &&
-      axNodes.some((n) => roleOf(n) === 'search') &&
-      axNodes.some((n) => roleOf(n) === 'contentinfo'),
+    check('ax-landmarks', 'AX tree exposes the main landmark on the wizard',
+      axNodes.some((n) => roleOf(n) === 'main'),
       axNodes.filter((n) => ['main', 'search', 'contentinfo', 'navigation'].includes(roleOf(n)))
         .map((n) => `${roleOf(n)}:${nameOf(n)}`).join(', '));
 
@@ -381,7 +361,20 @@ async function main() {
       `${contrastInfo.textCount} text nodes; ${contrastInfo.failures.length} failures` +
       (contrastInfo.failures.length ? ': ' + JSON.stringify(contrastInfo.failures.slice(0, 4)) : ''));
 
-    const nonText = await evaluate(cdp, sessionId, `(() => {
+    // ---------- Wizard steps: default browser, import, ad-blocker ----------
+    const nextStep = async () => {
+      await evaluate(cdp, sessionId, "document.getElementById('wizard-next').click(); true");
+      await sleep(150);
+    };
+    const axAtCurrentStep = async () => {
+      const tree = await cdp.send('Accessibility.getFullAXTree', {}, sessionId);
+      return tree.nodes.filter((n) => !n.ignored);
+    };
+
+    await nextStep();  // Welcome -> Default browser.
+    const defaultAxNodes = await axAtCurrentStep();
+    const defaultCb = defaultAxNodes.find((n) => roleOf(n) === 'checkbox');
+    const defaultNonText = await evaluate(cdp, sessionId, `(() => {
       const A = window.__cindraAudit;
       const out = {};
       function ratioFor(el, againstBgOf) {
@@ -394,21 +387,68 @@ async function main() {
       const searchBg = A.effectiveBg(search);
       const border = A.parseColor(getComputedStyle(search).borderTopColor);
       out.searchBorderVsField = +A.contrast(border, searchBg).toFixed(2);
-      const cb = document.getElementById('setup-adblock');
-      out.checkboxBorder = ratioFor(cb, cb.closest('.setup-row'));
-      const checked = document.getElementById('setup-default');
+      const checked = document.getElementById('wizard-default');
+      out.checkboxBorder = ratioFor(checked, checked.closest('.setup-row'));
       const checkedBg = A.parseColor(getComputedStyle(checked).backgroundColor);
       const rowBg = A.effectiveBg(checked.closest('.setup-row'));
       out.checkedFill = +A.contrast(checkedBg, rowBg).toFixed(2);
       const markColor = A.parseColor(getComputedStyle(checked, '::before').borderRightColor);
       out.checkmark = +A.contrast(markColor, checkedBg).toFixed(2);
-      const link = document.querySelector('.btn-secondary');
+      const link = document.querySelector('.wizard-actions .btn-secondary');
       out.secondaryBorder = ratioFor(link, link.parentElement);
       const kbd = document.querySelector('.hint');
       const kbdColor = A.parseColor(getComputedStyle(kbd).color);
       out.hintText = +A.contrast(kbdColor, A.effectiveBg(kbd)).toFixed(2);
+      // Do not trigger the OS default-browser prompt while finishing the audit.
+      if (checked.checked) checked.click();
       return out;
     })()`);
+
+    await nextStep();  // Default browser -> Import.
+    const importStep = await evaluate(cdp, sessionId, `(() => {
+      const browser = document.getElementById('wizard-import-browser');
+      const backup = document.getElementById('wizard-import-backup');
+      return {
+        title: document.getElementById('wizard-title').textContent.trim(),
+        browser: browser ? browser.textContent.replace(/\\s+/g, ' ').trim() : '',
+        href: browser ? browser.getAttribute('href') : '',
+        backup: backup ? backup.textContent.replace(/\\s+/g, ' ').trim() : '',
+        backupTag: backup ? backup.tagName : '',
+      };
+    })()`);
+    check('wizard-import-options', 'Import step offers browser import and Cindra backup import',
+      importStep.browser.includes('Importa da browser') &&
+      importStep.href === 'chrome://settings/importData' &&
+      importStep.backup.includes('Importa da backup') && importStep.backupTag === 'BUTTON',
+      JSON.stringify(importStep));
+
+    await nextStep();  // Import -> Ad-blocker.
+    const adblockAxNodes = await axAtCurrentStep();
+    const adblockCb = adblockAxNodes.find(
+      (n) => roleOf(n) === 'checkbox' && nameOf(n) === 'Abilita il blocco di annunci e tracker');
+    const defaultName = defaultCb ? nameOf(defaultCb) : '';
+    const defaultDesc = defaultCb ? String(defaultCb.description?.value || '') : '';
+    const defaultIsRight =
+      (defaultName === 'Imposta Cindra come browser predefinito' &&
+       defaultDesc.includes('impostazioni di Windows')) ||
+      (defaultName === 'Cindra è già il browser predefinito' &&
+       defaultDesc.includes('Non devi fare altro'));
+    check('ax-checkbox-names', 'Checkboxes expose concise title names (hint as description)',
+      Boolean(defaultCb && adblockCb) && defaultIsRight &&
+      String(adblockCb.description?.value || '').includes('Disattivato di default'),
+      `default=${defaultName || 'missing'} [${defaultDesc}] adblock=${adblockCb ? nameOf(adblockCb) : 'missing'}`);
+    check('ax-checkbox-state', 'Checkbox states are exposed (default on, adblock off)',
+      defaultCb && adblockCb && propOf(defaultCb, 'checked') === 'true' &&
+      propOf(adblockCb, 'checked') === 'false',
+      `default=${defaultCb ? propOf(defaultCb, 'checked') : 'missing'} adblock=${adblockCb ? propOf(adblockCb, 'checked') : 'missing'}`);
+    const adblockNonText = await evaluate(cdp, sessionId, `(() => {
+      const A = window.__cindraAudit;
+      const cb = document.getElementById('wizard-adblock');
+      const fg = A.parseColor(getComputedStyle(cb).borderTopColor);
+      const bg = A.effectiveBg(cb.closest('.setup-row'));
+      return { checkboxBorder: +A.contrast(fg, bg).toFixed(2) };
+    })()`);
+    const nonText = {...defaultNonText, checkboxBorder: {ratio: adblockNonText.checkboxBorder}};
     const nonTextOk = nonText.searchInside.ratio >= 3 && nonText.searchBorderVsField >= 3 &&
       nonText.checkboxBorder.ratio >= 3 && nonText.checkedFill >= 3 &&
       nonText.checkmark >= 3 && nonText.secondaryBorder.ratio >= 3 && nonText.hintText >= 4.5;
@@ -445,7 +485,7 @@ async function main() {
       smallTargets.length === 0, smallTargets.length ? JSON.stringify(smallTargets) : `${targets.length} targets`);
     const comfortable = targets.filter((t) => t.type !== 'checkbox' && (t.w < 44 || t.h < 44));
     check('target-size-comfort', 'Buttons, links and field meet the 44px target',
-      comfortable.length === 0, comfortable.length ? JSON.stringify(comfortable) : `${targets.length - 2} non-checkbox targets`);
+      comfortable.length === 0, comfortable.length ? JSON.stringify(comfortable) : `${targets.length} active targets`);
 
     // ---------- Keyboard focus order and visible focus rings ----------
     await evaluate(cdp, sessionId, "document.activeElement?.blur(); true");
@@ -497,49 +537,13 @@ async function main() {
     const visibleInteractiveCount = await evaluate(cdp, sessionId,
       "[...document.querySelectorAll('a[href], button:not([hidden]), input:not([type=\"hidden\"])')].filter((el) => !el.closest('[hidden]') && el.getClientRects().length > 0).length");
     check('keyboard-order', 'Tab reaches every control in order with no trap',
-      focusSequence.length === visibleInteractiveCount && focusSequence[0]?.id === 'setup-default',
+      focusSequence.length === visibleInteractiveCount &&
+      focusSequence.some((f) => f.id === 'wizard-adblock') &&
+      focusSequence.some((f) => f.id === 'wizard-next'),
       `${focusSequence.length}/${visibleInteractiveCount} focusables: ` +
       focusSequence.map((f) => f.id || f.key).join(' -> '));
     check('focus-visible', 'Every focused control shows a >=2px, 3:1 focus ring, unobscured',
       focusFailures === 0, `${focusSequence.length} focus stops, ${focusFailures} failures`);
-
-    // ---------- Keyboard shortcuts and search clear ----------
-    await evaluate(cdp, sessionId, "document.activeElement?.blur(); true");
-    await cdp.send('Input.dispatchKeyEvent', {
-      type: 'rawKeyDown', key: '/', code: 'Slash', windowsVirtualKeyCode: 191, nativeVirtualKeyCode: 191,
-    }, sessionId);
-    await cdp.send('Input.dispatchKeyEvent', {
-      type: 'keyUp', key: '/', code: 'Slash', windowsVirtualKeyCode: 191, nativeVirtualKeyCode: 191,
-    }, sessionId);
-    await sleep(120);
-    const slashFocus = await evaluate(cdp, sessionId, "document.activeElement?.id");
-    check('shortcut-slash', 'Pressing "/" focuses the search field', slashFocus === 'q', slashFocus);
-
-    await cdp.send('Input.insertText', { text: 'test ricerca' }, sessionId);
-    await sleep(120);
-    const clearVisible = await evaluate(cdp, sessionId, `(() => {
-      const b = document.getElementById('q-clear');
-      const r = b.getBoundingClientRect();
-      return { hidden: b.hidden, w: Math.round(r.width), h: Math.round(r.height), value: document.getElementById('q').value };
-    })()`);
-    check('search-clear-visible', 'Typing reveals a 44px labelled clear button',
-      !clearVisible.hidden && clearVisible.w === 44 && clearVisible.h === 44 && clearVisible.value === 'test ricerca',
-      JSON.stringify(clearVisible));
-    await pressKey(cdp, sessionId, 'Escape', 'Escape', 27);
-    const afterEscape = await evaluate(cdp, sessionId,
-      "({ value: document.getElementById('q').value, hidden: document.getElementById('q-clear').hidden, focused: document.activeElement?.id })");
-    check('shortcut-escape', 'Escape clears the query, hides clear button and keeps focus',
-      afterEscape.value === '' && afterEscape.hidden && afterEscape.focused === 'q',
-      JSON.stringify(afterEscape));
-
-    await cdp.send('Input.insertText', { text: 'da cancellare' }, sessionId);
-    await sleep(80);
-    await evaluate(cdp, sessionId, "document.getElementById('q-clear').click(); true");
-    const afterClearClick = await evaluate(cdp, sessionId,
-      "({ value: document.getElementById('q').value, hidden: document.getElementById('q-clear').hidden, focused: document.activeElement?.id })");
-    check('search-clear-click', 'Clear button clears the field and returns focus to the input',
-      afterClearClick.value === '' && afterClearClick.hidden && afterClearClick.focused === 'q',
-      JSON.stringify(afterClearClick));
 
     // ---------- Reflow and 200% text (first-run) ----------
     const overflowAt = async (width, height, label) => {
@@ -547,7 +551,7 @@ async function main() {
       const info = await evaluate(cdp, sessionId, `(() => {
         const doc = document.documentElement;
         const off = [];
-        for (const el of document.querySelectorAll('.hero, .setup, .search, .tile, .status')) {
+        for (const el of document.querySelectorAll('.hero, .wizard, .search, .tile, .status')) {
           if (el.closest('[hidden]') || el.getClientRects().length === 0) continue;
           const r = el.getBoundingClientRect();
           if (r.left < -1 || r.right > innerWidth + 1) off.push(el.className + ':' + Math.round(r.left) + '..' + Math.round(r.right));
@@ -629,21 +633,63 @@ async function main() {
 
     // ---------- Complete setup, focus handoff and completed state ----------
     const handoff = await evaluate(cdp, sessionId, `(() => {
-      const d = document.getElementById('setup-default');
-      if (d.checked) d.click();
-      document.getElementById('setup-start').click();
-      const setup = document.getElementById('setup');
+      for (let i = 0; i < 8; i++) {
+        const btn = document.getElementById('wizard-next');
+        if (!btn) break;
+        const label = (btn.textContent || '').trim();
+        btn.click();
+        if (label === 'Inizia a navigare' || document.getElementById('wizard').hidden) break;
+      }
+      const wizard = document.getElementById('wizard');
       return {
-        hidden: setup.hidden,
+        hidden: wizard.hidden,
         bodyOpen: document.body.classList.contains('setup-open'),
         focused: document.activeElement?.id || document.activeElement?.tagName,
-        tilesVisible: [...document.querySelectorAll('.tile')].filter((t) => t.getBoundingClientRect().width > 0).length,
+        tilesVisible: [...document.querySelectorAll('#tiles > .tile')].filter((t) => t.getBoundingClientRect().width > 0).length,
       };
     })()`);
     await sleep(200);
     check('setup-handoff', 'Completing setup hides the card and moves focus to search',
-      handoff.hidden && !handoff.bodyOpen && handoff.focused === 'q' && handoff.tilesVisible === 6,
+      handoff.hidden && !handoff.bodyOpen && handoff.focused === 'q' && handoff.tilesVisible === 2,
       JSON.stringify(handoff));
+
+    // ---------- Keyboard shortcuts and search clear (completed NTP) ----------
+    await evaluate(cdp, sessionId, "document.activeElement?.blur(); true");
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'rawKeyDown', key: '/', code: 'Slash', windowsVirtualKeyCode: 191, nativeVirtualKeyCode: 191,
+    }, sessionId);
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: '/', code: 'Slash', windowsVirtualKeyCode: 191, nativeVirtualKeyCode: 191,
+    }, sessionId);
+    await sleep(120);
+    const slashFocus = await evaluate(cdp, sessionId, "document.activeElement?.id");
+    check('shortcut-slash', 'Pressing "/" focuses the search field', slashFocus === 'q', slashFocus);
+
+    await cdp.send('Input.insertText', { text: 'test ricerca' }, sessionId);
+    await sleep(120);
+    const clearVisible = await evaluate(cdp, sessionId, `(() => {
+      const b = document.getElementById('q-clear');
+      const r = b.getBoundingClientRect();
+      return { hidden: b.hidden, w: Math.round(r.width), h: Math.round(r.height), value: document.getElementById('q').value };
+    })()`);
+    check('search-clear-visible', 'Typing reveals a 44px labelled clear button',
+      !clearVisible.hidden && clearVisible.w === 44 && clearVisible.h === 44 && clearVisible.value === 'test ricerca',
+      JSON.stringify(clearVisible));
+    await pressKey(cdp, sessionId, 'Escape', 'Escape', 27);
+    const afterEscape = await evaluate(cdp, sessionId,
+      "({ value: document.getElementById('q').value, hidden: document.getElementById('q-clear').hidden, focused: document.activeElement?.id })");
+    check('shortcut-escape', 'Escape clears the query, hides clear button and keeps focus',
+      afterEscape.value === '' && afterEscape.hidden && afterEscape.focused === 'q',
+      JSON.stringify(afterEscape));
+
+    await cdp.send('Input.insertText', { text: 'da cancellare' }, sessionId);
+    await sleep(80);
+    await evaluate(cdp, sessionId, "document.getElementById('q-clear').click(); true");
+    const afterClearClick = await evaluate(cdp, sessionId,
+      "({ value: document.getElementById('q').value, hidden: document.getElementById('q-clear').hidden, focused: document.activeElement?.id })");
+    check('search-clear-click', 'Clear button clears the field and returns focus to the input',
+      afterClearClick.value === '' && afterClearClick.hidden && afterClearClick.focused === 'q',
+      JSON.stringify(afterClearClick));
     const focusAfterSetup = await evaluate(cdp, sessionId, `(() => {
       const A = window.__cindraAudit;
       const el = document.activeElement;
@@ -657,6 +703,23 @@ async function main() {
 
     const completedAx = await cdp.send('Accessibility.getFullAXTree', {}, sessionId);
     const completedNodes = completedAx.nodes.filter((n) => !n.ignored);
+    const completedRoleOf = (n) => n.role?.value || '';
+    const completedNameOf = (n) => n.name?.value || '';
+    const completedHeadings = completedNodes.filter((n) => completedRoleOf(n) === 'heading');
+    check('ax-headings-completed', 'Completed NTP exposes the Cindra h1 and hides wizard headings',
+      completedHeadings.length === 1 && /Cindra/i.test(completedNameOf(completedHeadings[0])),
+      completedHeadings.map((h) => completedNameOf(h)).join(', '));
+    const completedSearchNode = completedNodes.find(
+      (n) => ['searchbox', 'textbox'].includes(completedRoleOf(n)) && completedNameOf(n) === 'Cerca');
+    check('ax-search-name', 'Search field is named "Cerca" from its label', Boolean(completedSearchNode),
+      `searchboxes=${completedNodes.filter((n) => ['searchbox', 'textbox'].includes(completedRoleOf(n))).map(completedNameOf).join(' | ')}`);
+    check('ax-landmarks-completed', 'AX tree exposes main, navigation, search and contentinfo landmarks',
+      completedNodes.some((n) => completedRoleOf(n) === 'main') &&
+      completedNodes.some((n) => completedRoleOf(n) === 'navigation') &&
+      completedNodes.some((n) => completedRoleOf(n) === 'search') &&
+      completedNodes.some((n) => completedRoleOf(n) === 'contentinfo'),
+      completedNodes.filter((n) => ['main', 'search', 'contentinfo', 'navigation'].includes(completedRoleOf(n)))
+        .map((n) => `${completedRoleOf(n)}:${completedNameOf(n)}`).join(', '));
     check('ax-setup-removed', 'Completed setup card is removed from the accessibility tree',
       !completedNodes.some((n) => roleOf(n) === 'checkbox') &&
       !completedNodes.some((n) => roleOf(n) === 'heading' && nameOf(n) === 'Benvenuto in Cindra'),
@@ -698,8 +761,8 @@ async function main() {
       return rows;
     })()`);
     const smallCompleted = completedTargets.filter((t) => t.w < 44 || t.h < 44);
-    check('target-size-completed', 'All completed-page controls (search + six tiles) are >=44px',
-      smallCompleted.length === 0 && completedTargets.length === 7,
+    check('target-size-completed', 'All completed-page controls (search + two tiles) are >=44px',
+      smallCompleted.length === 0 && completedTargets.length === 4,
       smallCompleted.length ? JSON.stringify(smallCompleted) : `${completedTargets.length} targets`);
 
     // Keyboard focus on tiles (hidden during the first-run focus loop).
