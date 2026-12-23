@@ -13,10 +13,10 @@ scripts fail closed rather than weakening those gates.
   and the About page prefix in
   `chrome/browser/resources/settings/about_page/about_page.html.ts` in sync,
   and bump the bundled ad-block manifest version if its rules/package changed.
-  `chrome://version` shows `0.1.0 (Chromium 162.0.8223.0)` and
-  `chrome://settings/help` shows `Cindra 0.1.0 · Version 162.0.8223.0 ...`.
+  `chrome://version` shows `1.0.0 (Chromium 162.0.8223.0)` and
+  `chrome://settings/help` shows `Cindra 1.0.0 · Version 162.0.8223.0 ...`.
 - Cindra release tag: `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
-  (for example `v0.1.0+chromium.162.0.8223.0`).
+  (for example `v1.0.0+chromium.162.0.8223.0`).
 - Generate machine-readable metadata before publishing:
   `powershell -File scripts/release-metadata.ps1` →
   `dist/release-metadata.json` (version, Chromium base, git commit, artifact

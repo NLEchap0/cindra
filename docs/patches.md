@@ -41,7 +41,7 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0020-cindra-adblock` | Bundle the opt-in MV3 ad-block CRX (`default_extensions`), pref-driven external loader, Settings → Privacy toggle, allowlisted pref and English strings |
 | `0021-cindra-chrome-importer` | Windows Chrome profile importer: discovery, bookmarks, history, v10 passwords, search engines, homepage; copies DBs to temp, skips v20 |
 | `0022-cindra-italian-strings` | Italian translations for the ad-block Settings toggle and Chrome import bookmark group |
-| `0023-cindra-about-version` | Show Cindra `0.1.0` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
+| `0023-cindra-about-version` | Show Cindra `1.0.0` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
 | `0024-lava-native-polish` | Lava native geometry/typography/caption polish: 38px tab strip, 44px toolbar, 30px bookmark bar, 12px radii, 13px medium tab titles, rounded AA caption glyphs |
 
 ## Verification matrix
