@@ -15,7 +15,7 @@ numbered patch files in `src/patches/`, which are versioned.
 - Patches are English-commented, like all code and docs in this repo. Comments
   added in C++ must explain behavior that the code does not show.
 
-## Current series (2026-12-22, 24 patches)
+## Current series (2026-12-23, 25 patches)
 
 | Patch | Concern |
 |---|---|
@@ -41,8 +41,9 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0020-cindra-adblock` | Bundle the opt-in MV3 ad-block CRX (`default_extensions`), pref-driven external loader, Settings → Privacy toggle, allowlisted pref and English strings |
 | `0021-cindra-chrome-importer` | Windows Chrome profile importer: multi-profile discovery, bookmarks, history, v10 passwords, search engines, homepage (auto-included from Settings import), copies DBs + WAL to temp, skips v20; dialog shows bilingual IT/EN app-bound-password note |
 | `0022-cindra-italian-strings` | Italian translations for the ad-block Settings toggle and Chrome import bookmark group |
-| `0023-cindra-about-version` | Show Cindra `1.0.0` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
+| `0023-cindra-about-version` | Show Cindra `1.1.0` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
 | `0024-lava-native-polish` | Lava native geometry/typography/caption polish: 38px tab strip, 44px toolbar, 30px bookmark bar, 12px radii, 13px medium tab titles, rounded AA caption glyphs |
+| `0025-cindra-ux-wizard-backup` | Cindra onboarding wizard (welcome/default/import/adblock/search/quick links), Cindra `.cindra.json` backup export/import service and Settings UI, Cindra-branded intro/default-browser/logo, Settings Italian/branding and Cindra help URLs, privacy-safe defaults, AI/sync/Google settings hidden |
 
 ## Verification matrix
 
@@ -54,7 +55,7 @@ Every patch must have a way to prove it still works after a rebase or edit.
 | Identity, installer, version | 0003, 0004, 0005, 0022, 0023 | `verify-installer.ps1`, `installer-tests.ps1`, `script-checks.ps1` version/branding/About checks | Installer wizard on clean VM |
 | Privacy and stripped services | 0006–0009, 0012–0014, 0019 | `privacy-audit.mjs` (NetLog hosts), `ui-audit.ps1`, Settings/`chrome://version` smoke | Manual network/Settings review |
 | Performance and memory policy | 0010, 0011, 0017 | `session-smoke.mjs`, `measure-baseline.ps1`, `smoothness-smoke.mjs`, `startup-metrics.mjs` | 20/50-tab benchmark against same Chromium base |
-| Lava UI and native polish | 0015, 0016, 0018, 0024 | `ui-audit.ps1 -CheckLavaUi`, `accessibility-audit.mjs`, `ui-smoke.mjs` IT/EN, `script-checks.ps1` NTP CSP hash | NVDA/Narrator, High Contrast, 200% scaling |
+| Lava UI, onboarding, backup and native polish | 0015, 0016, 0018, 0024, 0025 | `ui-audit.ps1 -CheckLavaUi`, `accessibility-audit.mjs`, `ui-smoke.mjs` IT/EN, `script-checks.ps1` NTP CSP hash, manual backup dialog check | NVDA/Narrator, High Contrast, 200% scaling |
 | Opt-in ad blocker | 0020 | `build-adblock-override.py --check`, `adblock-smoke.mjs`, `script-checks.ps1` metadata/Settings checks | Toggle off/on on a fresh profile |
 | Chrome importer | 0021 | `script-checks.ps1` compile/apply checks | PM-1..PM-9 on a disposable Chrome profile (`docs/extension-compat-checklist.md`) |
 | Release and updater trust | all | `updater-tests.ps1`, `release-gates-tests.ps1`, `verify-installer.ps1 -RequireSigned -PublisherThumbprint …` | Signed two-version install/update/rollback on clean VM |

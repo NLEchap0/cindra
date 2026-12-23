@@ -33,7 +33,7 @@ jobs:
           import json
           from pathlib import Path
           v = json.loads(Path('version.json').read_text(encoding='utf-8'))
-          assert v['name'] == 'Cindra' and v['version'] == '1.0.0'
+          assert v['name'] == 'Cindra' and v['version'] == '1.1.0'
           m = json.loads(Path('src/overrides/adblock/manifest.json').read_text(encoding='utf-8'))
           assert m['manifest_version'] == 3
           rules = json.loads(Path('src/overrides/adblock/rules.json').read_text(encoding='utf-8'))
