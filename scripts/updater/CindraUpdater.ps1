@@ -403,6 +403,51 @@ function Invoke-CindraInstaller {
     }
 }
 
+function Get-CindraProfileContinuitySnapshot {
+    param([string]$ProfileRoot)
+    $snapshot = [pscustomobject]@{}
+    if ([string]::IsNullOrWhiteSpace($ProfileRoot) -or
+        -not (Test-Path -LiteralPath $ProfileRoot -PathType Container)) {
+        return $snapshot
+    }
+    # Key profile files that an update must never remove, reset or rewrite.
+    # Additional files created by the new version are allowed.
+    $candidates = @(
+        'Local State',
+        'Default\Bookmarks',
+        'Default\History',
+        'Default\Login Data',
+        'Default\Preferences',
+        'Default\Secure Preferences',
+        'Default\Web Data',
+        'Default\Network\Cookies'
+    )
+    foreach ($relative in $candidates) {
+        $file = Join-Path $ProfileRoot $relative
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            $info = Get-Item -LiteralPath $file
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+            $snapshot | Add-Member -NotePropertyName $relative -NotePropertyValue ("{0}:{1}" -f $hash, $info.Length)
+        }
+    }
+    return $snapshot
+}
+
+function Compare-CindraProfileContinuity {
+    param($Before, $After)
+    $issues = @()
+    if ($null -eq $Before -or $null -eq $After) { return $issues }
+    foreach ($property in $Before.PSObject.Properties) {
+        $afterProperty = $After.PSObject.Properties[$property.Name]
+        if ($null -eq $afterProperty) {
+            $issues += "profile file missing after update: $($property.Name)"
+        } elseif ([string]$afterProperty.Value -ne [string]$property.Value) {
+            $issues += "profile file changed during update: $($property.Name)"
+        }
+    }
+    return $issues
+}
+
 function Invoke-CindraUpdate {
     param(
         [Parameter(Mandatory = $true)][string]$FeedUrl,
@@ -411,6 +456,7 @@ function Invoke-CindraUpdate {
         [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$AllowedPublisherThumbprints,
         [string]$UpdaterRoot = (Join-Path $env:LOCALAPPDATA 'Cindra\Updater'),
         [string]$InstalledChromiumVersion = '',
+        [string]$ProfileDir = '',
         [switch]$CheckOnly,
         [scriptblock]$FetchFeed = $null,
         [scriptblock]$DownloadInstaller = $null,
@@ -516,6 +562,11 @@ function Invoke-CindraUpdate {
         PreviousChromiumVersion = $state.PreviousChromiumVersion
         PreviousInstallerPath = $state.PreviousInstallerPath
     }
+    # Data continuity: snapshot key profile files before the installer runs.
+    # An update must never delete, reset or rewrite the user's profile data.
+    $profileRoot = if ($ProfileDir) { $ProfileDir } else { Join-Path $env:LOCALAPPDATA 'Cindra\User Data' }
+    $profileBefore = Get-CindraProfileContinuitySnapshot -ProfileRoot $profileRoot
+    $continuityIssues = @()
     $exitCode = 0
     try {
         if ($RunInstaller) {
@@ -542,9 +593,21 @@ function Invoke-CindraUpdate {
             $exitCode = -2
         }
     }
+    if ($exitCode -eq 0) {
+        $profileAfter = Get-CindraProfileContinuitySnapshot -ProfileRoot $profileRoot
+        $continuityIssues = @(Compare-CindraProfileContinuity -Before $profileBefore -After $profileAfter)
+        if ($continuityIssues.Count -gt 0) {
+            Write-CindraUpdaterLog -UpdaterRoot $UpdaterRoot -Message ('profile continuity check failed: ' + ($continuityIssues -join '; '))
+            $exitCode = -3
+        }
+    }
 
     if ($exitCode -ne 0) {
-        $err = "Installer failed with code $exitCode."
+        $err = if ($exitCode -eq -3 -and $continuityIssues.Count -gt 0) {
+            'Profile data continuity check failed: ' + ($continuityIssues -join '; ')
+        } else {
+            "Installer failed with code $exitCode."
+        }
         $rolledBack = $false
         $previousInstaller = [string]$oldState.InstallerPath
         if ($previousInstaller -and (Test-Path -LiteralPath $previousInstaller -PathType Leaf) -and ($previousInstaller -ne $installerPath)) {

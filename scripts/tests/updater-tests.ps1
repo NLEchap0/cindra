@@ -127,12 +127,23 @@ try {
     $script:downloads = New-Object Collections.ArrayList
     $script:runnerHook = $null
 
+    # Synthetic profile files for the data-continuity guard.
+    $profileDir = Join-Path $tempRoot 'profile'
+    New-Item -ItemType Directory -Force -Path (Join-Path $profileDir 'Default\Network') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $profileDir 'Local State'), '{"profile":{"last_used":"Default"}}')
+    [IO.File]::WriteAllText((Join-Path $profileDir 'Default\Bookmarks'), '{"roots":{"bookmark_bar":{"children":[]}}}')
+    [IO.File]::WriteAllText((Join-Path $profileDir 'Default\History'), 'history-fixture')
+    [IO.File]::WriteAllText((Join-Path $profileDir 'Default\Login Data'), 'logins-fixture')
+    [IO.File]::WriteAllText((Join-Path $profileDir 'Default\Preferences'), '{"homepage":"https://example.org"}')
+    [IO.File]::WriteAllText((Join-Path $profileDir 'Default\Network\Cookies'), 'cookies-fixture')
+
     $baseParams = @{
         FeedUrl = 'https://github.com/NLEchap0/cindra/releases/download/v0.2.0/update.json'
         AllowedFeedHosts = @('github.com')
         AllowedDownloadHosts = @('github.com')
         AllowedPublisherThumbprints = @($allowedThumb)
         InstalledChromiumVersion = '162.0.8223.0'
+        ProfileDir = $profileDir
         FetchFeed = { param($u) $script:testFeedJson }
         DownloadInstaller = { param($u, $p) $script:downloads.Add($u) | Out-Null; [IO.File]::WriteAllBytes($p, $script:testBytes) }
         VerifyInstaller = { param($p, $f) [bool]$script:verifyOk }
@@ -152,6 +163,21 @@ try {
     Check 'happy path updates state' ($result.Status -eq 'updated' -and $st.CurrentVersion -eq '0.2.0' -and $st.CurrentChromiumVersion -eq '162.0.8223.0' -and $st.LastResult -eq 'updated')
     Check 'happy path caches verified installer' ((Test-Path -LiteralPath (Join-Path $root1 'cache\0.2.0\mini_installer.exe')) -and (Test-CindraSha256 -Path (Join-Path $root1 'cache\0.2.0\mini_installer.exe') -ExpectedHash $hash1))
     Check 'happy path ran installer once' ($script:runs.Count -eq 1 -and $script:downloads.Count -eq 1)
+    Check 'happy path preserves profile data' ((Test-Path -LiteralPath (Join-Path $profileDir 'Default\Bookmarks')) -and (Test-Path -LiteralPath (Join-Path $profileDir 'Default\Login Data')) -and (Test-Path -LiteralPath (Join-Path $profileDir 'Default\Network\Cookies')) -and (Get-Content -LiteralPath (Join-Path $profileDir 'Default\Preferences') -Raw) -like '*example.org*')
+
+    # Snapshot helpers: unchanged snapshot passes; modified/deleted files are reported.
+    $snapA = Get-CindraProfileContinuitySnapshot -ProfileRoot $profileDir
+    $snapB = Get-CindraProfileContinuitySnapshot -ProfileRoot $profileDir
+    Check 'profile snapshot is stable when unchanged' (@(Compare-CindraProfileContinuity -Before $snapA -After $snapB).Count -eq 0)
+    $unitProfile = Join-Path $tempRoot 'profileUnit'
+    New-Item -ItemType Directory -Force -Path (Join-Path $unitProfile 'Default') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $unitProfile 'Default\Bookmarks'), 'one')
+    [IO.File]::WriteAllText((Join-Path $unitProfile 'Default\History'), 'two')
+    $snapUnit = Get-CindraProfileContinuitySnapshot -ProfileRoot $unitProfile
+    [IO.File]::WriteAllText((Join-Path $unitProfile 'Default\Bookmarks'), 'changed')
+    Remove-Item -LiteralPath (Join-Path $unitProfile 'Default\History') -Force
+    $issuesUnit = @(Compare-CindraProfileContinuity -Before $snapUnit -After (Get-CindraProfileContinuitySnapshot -ProfileRoot $unitProfile))
+    Check 'profile snapshot detects changed and missing files' ($issuesUnit.Count -eq 2 -and ($issuesUnit -join ' ') -like '*changed*' -and ($issuesUnit -join ' ') -like '*missing*')
 
     $result2 = Invoke-CindraUpdate @p
     Check 'second run is up-to-date without download/install' ($result2.Status -eq 'up-to-date' -and $script:runs.Count -eq 1 -and $script:downloads.Count -eq 1)
@@ -250,6 +276,55 @@ try {
     $resultHealth = Invoke-CindraUpdate @p
     Check 'post-install health mismatch reported failed' ($resultHealth.Status -eq 'failed' -and $resultHealth.Message -like '*failed with code*')
     $script:healthy = '162.0.8223.0'
+
+    # Profile continuity guard: an installer that deletes/changes profile data
+    # must not be accepted as a successful update.
+    $rootContinuity = Join-Path $tempRoot 'rootContinuity'
+    $badProfile = Join-Path $tempRoot 'profileBad'
+    New-Item -ItemType Directory -Force -Path (Join-Path $badProfile 'Default') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $badProfile 'Default\Bookmarks'), 'keep-me')
+    [IO.File]::WriteAllText((Join-Path $badProfile 'Default\History'), 'history-before-update')
+    $script:testFeedJson = ($feed1 | ConvertTo-Json -Depth 4)
+    $script:testBytes = $bytes1
+    $script:healthy = '162.0.8223.0'
+    $script:runnerHook = {
+        param($installer, $payload, $allowDowngrade)
+        if ($allowDowngrade) { return 0 }
+        Remove-Item -LiteralPath (Join-Path $badProfile 'Default\History') -Force
+        return 0
+    }
+    $script:runs.Clear(); $script:downloads.Clear()
+    $p = $baseParams.Clone(); $p.UpdaterRoot = $rootContinuity; $p.ProfileDir = $badProfile
+    $resultCont = Invoke-CindraUpdate @p
+    $stateCont = Read-CindraUpdaterState -StatePath (Join-Path $rootContinuity 'state.json')
+    Check 'profile continuity violation blocks update' ($resultCont.Status -eq 'failed' -and $resultCont.Message -like '*continuity*' -and $stateCont.CurrentVersion -eq '' -and $stateCont.LastResult -eq 'failed' -and $script:runs.Count -eq 1)
+
+    # Same violation with a previous cached installer triggers rollback and
+    # keeps the previous version recorded.
+    $rootContRb = Join-Path $tempRoot 'rootContinuityRollback'
+    $prevPath2 = Join-Path $rootContRb 'cache\0.2.0\mini_installer.exe'
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $prevPath2) | Out-Null
+    [IO.File]::WriteAllBytes($prevPath2, $prevBytes)
+    $prevState2 = New-CindraUpdaterState
+    $prevState2.CurrentVersion = '0.2.0'; $prevState2.CurrentChromiumVersion = '162.0.8223.0'; $prevState2.InstallerPath = $prevPath2; $prevState2.LastResult = 'updated'
+    Write-CindraUpdaterState -StatePath (Join-Path $rootContRb 'state.json') -State $prevState2
+    $script:testFeedJson = ($feed3 | ConvertTo-Json -Depth 4)
+    $script:testBytes = $bytes3
+    $badProfile2 = Join-Path $tempRoot 'profileBad2'
+    New-Item -ItemType Directory -Force -Path (Join-Path $badProfile2 'Default') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $badProfile2 'Default\Bookmarks'), 'keep-me-2')
+    $script:runnerHook = {
+        param($installer, $payload, $allowDowngrade)
+        if ($allowDowngrade) { return 0 }
+        [IO.File]::WriteAllText((Join-Path $badProfile2 'Default\Bookmarks'), 'corrupted')
+        return 0
+    }
+    $script:runs.Clear()
+    $p = $baseParams.Clone(); $p.UpdaterRoot = $rootContRb; $p.ProfileDir = $badProfile2
+    $resultContRb = Invoke-CindraUpdate @p
+    $stateContRb = Read-CindraUpdaterState -StatePath (Join-Path $rootContRb 'state.json')
+    Check 'profile continuity violation rolls back and keeps previous version' ($resultContRb.Status -eq 'rolled-back' -and $resultContRb.RolledBack -and $stateContRb.CurrentVersion -eq '0.2.0' -and $stateContRb.LastError -like '*continuity*' -and $script:runs.Count -eq 2 -and $script:runs[1].allowDowngrade -eq $true)
+    $script:runnerHook = $null
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

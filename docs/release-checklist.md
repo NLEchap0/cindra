@@ -148,8 +148,12 @@ Blocked on the Authenticode certificate; **never bypass**.
     availability and the manual “Check for updates” action matches; install the
     update and verify version, extensions and **all profile data survive**
     (bookmarks, history, passwords, cookies/logins, open sessions, settings,
-    extension storage, download records). Run the pre/post data-continuity
-    check, then repeat after rollback. Negative tests (bad signature, wrong
+    extension storage, download records). The updater snapshots key profile
+    files (Local State, Bookmarks, History, Login Data, Preferences, Secure
+    Preferences, Web Data, Cookies) before installing and rejects/rolls back
+    any update that removes or rewrites them; offline positive/negative tests
+    live in `scripts/tests/updater-tests.ps1` (52/52). Run the pre/post
+    data-continuity check on the clean VM, then repeat after rollback. Negative tests (bad signature, wrong
     thumbprint, corrupt payload, hash mismatch, downgrade, HTTP URL) are
     rejected. Offline negative tests run in
     `scripts/tests/updater-tests.ps1`; positive signed-update validation needs
