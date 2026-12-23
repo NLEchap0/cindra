@@ -296,7 +296,7 @@ index eb67c6525d..fc09e8dcbc 100644
      const checkboxes = this.shadowRoot.querySelectorAll(
          'settings-checkbox[checked]:not([hidden])');
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea45..c512dccae7 100644
+index 9e8523ea45..631dbc1c05 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
 @@ -16,10 +16,14 @@
@@ -376,7 +376,7 @@ index 9e8523ea45..c512dccae7 100644
    select_file_dialog_ = ui::SelectFileDialog::Create(
        this,
        std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
-@@ -206,6 +226,112 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+@@ -206,6 +226,118 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
        browser->GetWindow()->GetNativeWindow(), nullptr);
  }
  
@@ -404,9 +404,15 @@ index 9e8523ea45..c512dccae7 100644
 +  base::Time::Now().LocalExplode(&now);
 +  std::string date = base::StringPrintf("%04d%02d%02d", now.year,
 +                                        now.month, now.day_of_month);
++#if BUILDFLAG(IS_WIN)
 +  const base::FilePath::StringType suggested =
 +      FILE_PATH_LITERAL("cindra-backup-") +
 +      base::ASCIIToWide(date) + FILE_PATH_LITERAL(".cindra.json");
++#else
++  const base::FilePath::StringType suggested =
++      FILE_PATH_LITERAL("cindra-backup-") + date +
++      FILE_PATH_LITERAL(".cindra.json");
++#endif
 +
 +  BrowserWindowInterface* browser =
 +      GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
@@ -489,7 +495,7 @@ index 9e8523ea45..c512dccae7 100644
  void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
    importer_list_loaded_ = true;
-@@ -231,6 +357,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -231,6 +363,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
      browser_profile.Set(
          "autofillFormData",
          (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
@@ -505,7 +511,7 @@ index 9e8523ea45..c512dccae7 100644
  
      browser_profiles.Append(std::move(browser_profile));
    }
-@@ -271,6 +406,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -271,6 +412,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
  
    select_file_dialog_ = nullptr;
@@ -523,7 +529,7 @@ index 9e8523ea45..c512dccae7 100644
  
    user_data_importer::SourceProfile source_profile;
    source_profile.importer_type = user_data_importer::TYPE_BOOKMARKS_FILE;
-@@ -281,6 +427,13 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -281,6 +433,13 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
  
  void ImportDataHandler::FileSelectionCanceled() {
    select_file_dialog_ = nullptr;
