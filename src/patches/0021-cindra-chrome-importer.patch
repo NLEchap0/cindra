@@ -167,7 +167,7 @@ index 35085c9fdf..dc6e0213ff 100644
    margin: 0 8px;
  }
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
-index a368f7d22d..e52508454b 100644
+index a368f7d22d..da852e4ec1 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
 @@ -12,6 +12,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
@@ -176,14 +176,14 @@ index a368f7d22d..e52508454b 100644
    <div slot="body">
 +    <div class="chrome-note" ?hidden="${!this.selected_.isChrome}">
 +      <cr-icon icon="cr:info"></cr-icon>
-+      <div class="description">${this.chromeImportNote_}</div>
++      <div class="description">${this.getChromeImportNote_()}</div>
 +    </div>
 +
      <div ?hidden="${!this.hasImportStatus_(ImportDataStatus.SUCCEEDED)}">
        <cr-icon id="successIcon" icon="cr:check-circle"></cr-icon>
        <div ?hidden="${!this.importDialogBookmarksPref_?.value}">
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
-index eb67c6525d..ec03821dc7 100644
+index eb67c6525d..fc09e8dcbc 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
 @@ -79,6 +79,7 @@ export class SettingsImportDataDialogElement extends
@@ -203,7 +203,7 @@ index eb67c6525d..ec03821dc7 100644
 +   * passwords stay in Chrome. The Settings UI only ships Italian and English,
 +   * so the note follows the document language without new WebUI resources.
 +   */
-+  protected get chromeImportNote_(): string {
++  protected getChromeImportNote_(): string {
 +    const italian = (document.documentElement.lang || '')
 +                        .toLowerCase()
 +                        .startsWith('it');
