@@ -255,10 +255,14 @@ async function main() {
       parsedClear.focused === 'q', clearState);
 
     const page2 = await openNtp(cdp);
-    const setup2 = JSON.parse(await evaluate(cdp, page2, `JSON.stringify({
-      hidden: document.getElementById('wizard').hidden,
-      tiles: document.querySelectorAll('.tile').length
-    })`));
+    const setup2 = await waitFor(async () => {
+      const raw = await evaluate(cdp, page2, `JSON.stringify({
+        hidden: document.getElementById('wizard').hidden,
+        tiles: document.querySelectorAll('#tiles > .tile').length
+      })`);
+      const parsed = JSON.parse(raw);
+      return parsed.tiles > 0 ? parsed : null;
+    }, 10000, 200, 'second NTP quick links');
     check('setup completion persists to profile pref',
       setup2.hidden === true && setup2.tiles === 2,
       `hidden=${setup2.hidden} tiles=${setup2.tiles}`);
