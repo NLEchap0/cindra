@@ -1,17 +1,17 @@
 diff --git a/chrome/app/bookmarks_strings.grdp b/chrome/app/bookmarks_strings.grdp
-index 7e16fc13fd..f31ad53748 100644
+index 7e16fc13fd..ac73da9324 100644
 --- a/chrome/app/bookmarks_strings.grdp
 +++ b/chrome/app/bookmarks_strings.grdp
-@@ -11,6 +11,9 @@
-       <message name="IDS_BOOKMARK_GROUP_FROM_EDGE" desc="The group name of bookmarks from Edge">
+@@ -12,6 +12,9 @@
          Imported From Edge
        </message>
-+      <message name="IDS_BOOKMARK_GROUP_FROM_CHROME" desc="The group name of bookmarks from Google Chrome">
-+        Imported From Chrome
-+      </message>
      </if>
++    <message name="IDS_BOOKMARK_GROUP_FROM_CHROME" desc="The group name of bookmarks from Google Chrome">
++      Imported From Chrome
++    </message>
      <message name="IDS_BOOKMARK_GROUP_FROM_FIREFOX" desc="The group name of bookmarks from Firefox">
        Imported From Firefox
+     </message>
 diff --git a/chrome/app/chrome_main.cc b/chrome/app/chrome_main.cc
 index 5e9cafac33..699591cc59 100644
 --- a/chrome/app/chrome_main.cc
@@ -40,19 +40,19 @@ index 5e9cafac33..699591cc59 100644
      // Raise the timer interrupt frequency and leave it raised.
      timeBeginPeriod(1);
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index ba895b94af..79a3b89deb 100644
+index ba895b94af..794ea346b2 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -11432,6 +11432,9 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Google
-           <message name="IDS_IMPORT_FROM_EDGE" desc="browser combo box: Microsoft Edge">
+@@ -11433,6 +11433,9 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Google
              Microsoft Edge
            </message>
-+          <message name="IDS_IMPORT_FROM_CHROME" desc="browser combo box: Google Chrome">
-+            Google Chrome
-+          </message>
          </if>
++        <message name="IDS_IMPORT_FROM_CHROME" desc="browser combo box: Google Chrome">
++          Google Chrome
++        </message>
          <message name="IDS_IMPORT_FROM_FIREFOX" desc="browser combo box: Mozilla Firefox">
            Mozilla Firefox
+         </message>
 @@ -19346,6 +19349,41 @@ Please help our engineers fix this problem. Tell us what happened right before y
          PDF Service
        </message>
@@ -97,10 +97,10 @@ index ba895b94af..79a3b89deb 100644
  </grit>
 diff --git a/chrome/browser/cindra/cindra_chrome_import.h b/chrome/browser/cindra/cindra_chrome_import.h
 new file mode 100644
-index 0000000000..dd55145e64
+index 0000000000..d92b575056
 --- /dev/null
 +++ b/chrome/browser/cindra/cindra_chrome_import.h
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,38 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -133,13 +133,14 @@ index 0000000000..dd55145e64
 +base::FilePath CreateChromeAppBoundKeyFileForImport(
 +    const base::FilePath& chrome_profile_path,
 +    bool need_passwords,
-+    bool need_bookmarks);
++    bool need_bookmarks,
++    bool need_cookies);
 +
 +}  // namespace cindra
 +
 +#endif  // CHROME_BROWSER_CINDRA_CINDRA_CHROME_IMPORT_H_
 diff --git a/chrome/browser/importer/external_process_importer_client.cc b/chrome/browser/importer/external_process_importer_client.cc
-index cf319714e5..52d00d2786 100644
+index cf319714e5..50800ef5b5 100644
 --- a/chrome/browser/importer/external_process_importer_client.cc
 +++ b/chrome/browser/importer/external_process_importer_client.cc
 @@ -9,6 +9,7 @@
@@ -154,7 +155,7 @@ index cf319714e5..52d00d2786 100644
    localized_strings.try_emplace(
        IDS_BOOKMARK_GROUP_FROM_SAFARI,
        l10n_util::GetStringUTF8(IDS_BOOKMARK_GROUP_FROM_SAFARI));
-+#if BUILDFLAG(IS_WIN)
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 +  localized_strings.try_emplace(
 +      IDS_BOOKMARK_GROUP_FROM_CHROME,
 +      l10n_util::GetStringUTF8(IDS_BOOKMARK_GROUP_FROM_CHROME));
@@ -163,21 +164,25 @@ index cf319714e5..52d00d2786 100644
        IDS_IMPORT_FROM_FIREFOX,
        l10n_util::GetStringUTF8(IDS_IMPORT_FROM_FIREFOX));
 diff --git a/chrome/browser/importer/importer_list.cc b/chrome/browser/importer/importer_list.cc
-index 1d7c9bca11..0f5dfa45ce 100644
+index 1d7c9bca11..d7df6efa9b 100644
 --- a/chrome/browser/importer/importer_list.cc
 +++ b/chrome/browser/importer/importer_list.cc
-@@ -24,6 +24,7 @@
+@@ -24,7 +24,10 @@
  #endif
  
  #if BUILDFLAG(IS_WIN)
 +#include "chrome/common/importer/chrome_importer_utils_win.h"
  #include "chrome/common/importer/edge_importer_utils_win.h"
++#elif BUILDFLAG(IS_LINUX)
++#include "chrome/common/importer/chrome_importer_utils_linux.h"
  #endif
  
-@@ -45,6 +46,26 @@ void DetectIEProfiles(
-   profiles->push_back(ie);
- }
+ namespace {
+@@ -71,6 +74,29 @@ void DetectBuiltinWindowsProfiles(
  
+ #endif  // BUILDFLAG(IS_WIN)
+ 
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 +void DetectChromeProfiles(
 +    std::vector<user_data_importer::SourceProfile>* profiles) {
 +  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
@@ -192,16 +197,18 @@ index 1d7c9bca11..0f5dfa45ce 100644
 +    chrome.services_supported = user_data_importer::HISTORY |
 +                                user_data_importer::FAVORITES |
 +                                user_data_importer::PASSWORDS |
++                                user_data_importer::COOKIES |
 +                                user_data_importer::SEARCH_ENGINES |
 +                                user_data_importer::HOME_PAGE;
 +    profiles->push_back(std::move(chrome));
 +  }
 +}
++#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 +
- void DetectEdgeProfiles(
+ #if BUILDFLAG(IS_MAC)
+ void DetectSafariProfiles(
      std::vector<user_data_importer::SourceProfile>* profiles) {
-   if (!importer::EdgeImporterCanImport()) {
-@@ -170,8 +191,10 @@ std::vector<user_data_importer::SourceProfile> DetectSourceProfilesWorker(
+@@ -170,8 +196,10 @@ std::vector<user_data_importer::SourceProfile> DetectSourceProfilesWorker(
  #if BUILDFLAG(IS_WIN)
    if (shell_integration::IsFirefoxDefaultBrowser()) {
      DetectFirefoxProfiles(locale, &profiles);
@@ -212,22 +219,34 @@ index 1d7c9bca11..0f5dfa45ce 100644
      DetectBuiltinWindowsProfiles(&profiles);
      DetectFirefoxProfiles(locale, &profiles);
    }
+@@ -184,6 +212,9 @@ std::vector<user_data_importer::SourceProfile> DetectSourceProfilesWorker(
+     DetectFirefoxProfiles(locale, &profiles);
+   }
+ #else
++#if BUILDFLAG(IS_LINUX)
++  DetectChromeProfiles(&profiles);
++#endif
+   DetectFirefoxProfiles(locale, &profiles);
+ #endif
+   if (include_interactive_profiles) {
 diff --git a/chrome/browser/importer/importer_uma.cc b/chrome/browser/importer/importer_uma.cc
-index d50675a79e..81b272dbd0 100644
+index d50675a79e..afbaa37f8d 100644
 --- a/chrome/browser/importer/importer_uma.cc
 +++ b/chrome/browser/importer/importer_uma.cc
-@@ -24,6 +24,7 @@ enum ImporterTypeMetrics {
-   IMPORTER_METRICS_BOOKMARKS_FILE = 6,
+@@ -25,6 +25,7 @@ enum ImporterTypeMetrics {
  #if BUILDFLAG(IS_WIN)
    IMPORTER_METRICS_EDGE = 7,
-+  IMPORTER_METRICS_CHROME = 8,
  #endif
++  IMPORTER_METRICS_CHROME = 8,
  
    // Insert new values here. Never remove any existing values, as this enum is
-@@ -47,6 +48,9 @@ void LogImporterUseToMetrics(const std::string& metric_postfix,
+   // used to bucket a UMA histogram, and removing values breaks that.
+@@ -47,6 +48,11 @@ void LogImporterUseToMetrics(const std::string& metric_postfix,
      case user_data_importer::TYPE_EDGE:
        metrics_type = IMPORTER_METRICS_EDGE;
        break;
++#endif
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 +    case user_data_importer::TYPE_CHROME:
 +      metrics_type = IMPORTER_METRICS_CHROME;
 +      break;
@@ -235,40 +254,43 @@ index d50675a79e..81b272dbd0 100644
      case user_data_importer::TYPE_FIREFOX:
        metrics_type = IMPORTER_METRICS_FIREFOX3;
 diff --git a/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts b/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
-index ca628e7029..ec2d5e08b6 100644
+index ca628e7029..fa2afecace 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_browser_proxy.ts
-@@ -19,6 +19,7 @@ export interface BrowserProfile {
+@@ -17,8 +17,10 @@ export interface BrowserProfile {
+   history: boolean;
+   favorites: boolean;
    passwords: boolean;
++  cookies: boolean;
    search: boolean;
    autofillFormData: boolean;
 +  isChrome: boolean;
  }
  
  /**
-@@ -50,6 +51,12 @@ export interface ImportDataBrowserProxy {
+@@ -50,6 +52,12 @@ export interface ImportDataBrowserProxy {
     * Prompts the user to choose a bookmarks file to import bookmarks from.
     */
    importFromBookmarksFile(): void;
 +
-+  /** Opens the save dialog for a Cindra JSON backup. */
-+  exportCindraBackup(): void;
++  /** Opens the save dialog for a password-encrypted Cindra backup. */
++  exportCindraBackup(password: string): void;
 +
-+  /** Opens a Cindra JSON backup file for import. */
-+  importCindraBackup(): void;
++  /** Opens a Cindra backup file for import using `password`. */
++  importCindraBackup(password: string): void;
  }
  
  export class ImportDataBrowserProxyImpl implements ImportDataBrowserProxy {
-@@ -66,6 +73,14 @@ export class ImportDataBrowserProxyImpl implements ImportDataBrowserProxy {
+@@ -66,6 +74,14 @@ export class ImportDataBrowserProxyImpl implements ImportDataBrowserProxy {
      chrome.send('importFromBookmarksFile');
    }
  
-+  exportCindraBackup() {
-+    chrome.send('exportCindraBackup');
++  exportCindraBackup(password: string) {
++    chrome.send('exportCindraBackup', [password]);
 +  }
 +
-+  importCindraBackup() {
-+    chrome.send('importCindraBackup');
++  importCindraBackup(password: string) {
++    chrome.send('importCindraBackup', [password]);
 +  }
 +
    static getInstance(): ImportDataBrowserProxy {
@@ -307,7 +329,7 @@ index 35085c9fdf..dc6e0213ff 100644
    margin: 0 8px;
  }
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
-index a368f7d22d..da852e4ec1 100644
+index a368f7d22d..ab4cf6dc8c 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
 @@ -12,6 +12,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
@@ -322,60 +344,87 @@ index a368f7d22d..da852e4ec1 100644
      <div ?hidden="${!this.hasImportStatus_(ImportDataStatus.SUCCEEDED)}">
        <cr-icon id="successIcon" icon="cr:check-circle"></cr-icon>
        <div ?hidden="${!this.importDialogBookmarksPref_?.value}">
+@@ -57,6 +62,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
+             pref-key="import_dialog_saved_passwords"
+             label="$i18n{importPasswords}" no-set-pref>
+         </settings-checkbox>
++        <settings-checkbox id="importDialogCookies"
++            ?hidden="${!this.selected_.cookies}"
++            pref-key="import_dialog_cookies"
++            label="${this.getCookiesCheckboxLabel_()}" no-set-pref>
++        </settings-checkbox>
+         <settings-checkbox id="importDialogSearchEngine"
+             ?hidden="${!this.selected_.search}"
+             pref-key="import_dialog_search_engine" label="$i18n{importSearch}"
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
-index eb67c6525d..823008d4f1 100644
+index eb67c6525d..37dba4a492 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
-@@ -79,6 +79,7 @@ export class SettingsImportDataDialogElement extends
+@@ -77,8 +77,10 @@ export class SettingsImportDataDialogElement extends
+     history: false,
+     favorites: false,
      passwords: false,
++    cookies: false,
      search: false,
      autofillFormData: false,
 +    isChrome: false,
    };
    private accessor noImportDataTypeSelected_: boolean = false;
    private accessor importStatus_: ImportDataStatus = ImportDataStatus.INITIAL;
-@@ -151,6 +152,33 @@ export class SettingsImportDataDialogElement extends
+@@ -151,6 +153,44 @@ export class SettingsImportDataDialogElement extends
      return profileName ? `${name} - ${profileName}` : name;
    }
  
 +  /**
-+   * Cindra: explains what is copied from Chrome, including app-bound (v20)
-+   * passwords with a single Windows administrator confirmation. The Settings
-+   * UI only ships Italian and English, so the note follows the document
-+   * language without new WebUI resources.
++   * Cindra: explains what is copied from Chrome, including cookies and
++   * app-bound (v20) data with a single Windows administrator confirmation on
++   * Windows. The Settings UI only ships Italian and English, so the note
++   * follows the document language without new WebUI resources.
 +   */
++  private isItalian_(): boolean {
++    return (document.documentElement.lang || '')
++        .toLowerCase()
++        .startsWith('it');
++  }
++
++  protected getCookiesCheckboxLabel_(): string {
++    return this.isItalian_() ? 'Cookie e sessioni di accesso' :
++                               'Cookies and sign-in sessions';
++  }
++
 +  protected getChromeImportNote_(): string {
-+    const italian = (document.documentElement.lang || '')
-+                        .toLowerCase()
-+                        .startsWith('it');
++    const italian = this.isItalian_();
 +    return italian ?
 +        'Cindra legge una copia temporanea del profilo Chrome selezionato e ' +
 +            'non modifica mai i file di Chrome. Importa preferiti, cronologia, ' +
-+            'password e motori di ricerca; anche la homepage viene importata ' +
-+            'automaticamente. Per le password protette dalla crittografia ' +
-+            'app-bound di Chrome (v20) Cindra chiede una sola conferma di ' +
-+            'amministratore di Windows e le importa automaticamente; se ' +
-+            'annulli, restano in Chrome.' :
++            'password, cookie e sessioni di accesso, motori di ricerca; anche ' +
++            'la homepage viene importata automaticamente. Per i dati protetti ' +
++            'dalla crittografia app-bound di Chrome (v20) su Windows Cindra ' +
++            'chiede una sola conferma di amministratore; se annulli, quelli ' +
++            'cifrati restano in Chrome. Su Linux i dati cifrati con il ' +
++            'portachiavi del desktop possono essere saltati.' :
 +        'Cindra reads a temporary copy of the selected Chrome profile and ' +
 +            'never changes Chrome\'s files. It imports bookmarks, history, ' +
-+            'passwords and search engines; the homepage is imported ' +
-+            'automatically too. For passwords protected by Chrome\'s app-bound ' +
-+            'encryption (v20), Cindra asks for one Windows administrator ' +
-+            'confirmation and imports them automatically; if you cancel, they ' +
-+            'stay in Chrome.';
++            'passwords, cookies and sign-in sessions, and search engines; ' +
++            'the homepage is imported automatically too. For data protected ' +
++            'by Chrome\'s app-bound encryption (v20), on Windows Cindra asks ' +
++            'for one Windows administrator confirmation; if you cancel, ' +
++            'encrypted items stay in Chrome. On Linux, data encrypted with ' +
++            'the desktop keyring may be skipped.';
 +  }
 +
    private updateImportDataTypesSelected_() {
      const checkboxes = this.shadowRoot.querySelectorAll(
          'settings-checkbox[checked]:not([hidden])');
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea45..79d1e091fd 100644
+index 9e8523ea45..57c3d79b36 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
-@@ -6,20 +6,35 @@
+@@ -6,20 +6,36 @@
  
  #include <stddef.h>
  
++#include <algorithm>
 +#include <optional>
  #include <string>
  #include <utility>
@@ -408,7 +457,7 @@ index 9e8523ea45..79d1e091fd 100644
  #include "chrome/browser/importer/external_process_importer_host.h"
  #include "chrome/browser/importer/importer_list.h"
  #include "chrome/browser/importer/importer_uma.h"
-@@ -33,6 +48,30 @@
+@@ -33,6 +49,30 @@
  #include "content/public/browser/web_ui.h"
  #include "ui/shell_dialogs/selected_file_info.h"
  
@@ -439,7 +488,7 @@ index 9e8523ea45..79d1e091fd 100644
  using content::BrowserThread;
  
  namespace settings {
-@@ -57,6 +96,10 @@ ImportDataHandler::~ImportDataHandler() {
+@@ -57,6 +97,15 @@ ImportDataHandler::~ImportDataHandler() {
    if (select_file_dialog_.get()) {
      select_file_dialog_->ListenerDestroyed();
    }
@@ -447,10 +496,15 @@ index 9e8523ea45..79d1e091fd 100644
 +    base::DeleteFile(cindra_app_bound_key_file_);
 +    cindra_app_bound_key_file_.clear();
 +  }
++  if (!cindra_backup_password_.empty()) {
++    std::fill(cindra_backup_password_.begin(), cindra_backup_password_.end(),
++              '\0');
++    cindra_backup_password_.clear();
++  }
  }
  
  void ImportDataHandler::RegisterMessages() {
-@@ -73,6 +116,14 @@ void ImportDataHandler::RegisterMessages() {
+@@ -73,6 +122,14 @@ void ImportDataHandler::RegisterMessages() {
        "importFromBookmarksFile",
        base::BindRepeating(&ImportDataHandler::HandleImportFromBookmarksFile,
                            base::Unretained(this)));
@@ -465,7 +519,7 @@ index 9e8523ea45..79d1e091fd 100644
  }
  
  void ImportDataHandler::OnJavascriptDisallowed() {
-@@ -135,28 +186,49 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -135,28 +192,84 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
  
    const base::DictValue& type_dict = types.GetDict();
    uint16_t selected_items = user_data_importer::NONE;
@@ -486,6 +540,9 @@ index 9e8523ea45..79d1e091fd 100644
      selected_items |= user_data_importer::PASSWORDS;
    }
 -  if (*type_dict.FindBool(prefs::kImportDialogSearchEngine)) {
++  if (type_dict.FindBool(prefs::kImportDialogCookies).value_or(false)) {
++    selected_items |= user_data_importer::COOKIES;
++  }
 +  if (type_dict.FindBool(prefs::kImportDialogSearchEngine).value_or(false)) {
      selected_items |= user_data_importer::SEARCH_ENGINES;
    }
@@ -504,24 +561,56 @@ index 9e8523ea45..79d1e091fd 100644
 +    imported_items |= user_data_importer::HOME_PAGE;
 +  }
    if (imported_items) {
++    cindra_importer_ended_ = false;
++    cindra_cookie_import_selected_ = false;
++    cindra_cookie_import_pending_ = false;
++    cindra_cookie_import_succeeded_ = false;
++    cindra_app_bound_key_.clear();
++    if (!cindra_app_bound_key_file_.empty()) {
++      base::DeleteFile(cindra_app_bound_key_file_);
++      cindra_app_bound_key_file_.clear();
++    }
 +#if BUILDFLAG(IS_WIN)
 +    if (source_profile.importer_type == user_data_importer::TYPE_CHROME &&
 +        (imported_items &
-+         (user_data_importer::PASSWORDS | user_data_importer::FAVORITES))) {
++         (user_data_importer::PASSWORDS | user_data_importer::FAVORITES |
++          user_data_importer::COOKIES))) {
 +      base::FilePath key_file = cindra::CreateChromeAppBoundKeyFileForImport(
 +          source_profile.source_path,
 +          (imported_items & user_data_importer::PASSWORDS) != 0,
-+          (imported_items & user_data_importer::FAVORITES) != 0);
++          (imported_items & user_data_importer::FAVORITES) != 0,
++          (imported_items & user_data_importer::COOKIES) != 0);
 +      if (!key_file.empty()) {
 +        cindra_app_bound_key_file_ = key_file;
 +        source_profile.app_path = key_file;
++        std::string encoded_key;
++        if (base::ReadFileToString(key_file, &encoded_key)) {
++          base::TrimWhitespaceASCII(encoded_key, base::TRIM_ALL, &encoded_key);
++          std::optional<std::vector<uint8_t>> decoded =
++              base::Base64Decode(encoded_key);
++          if (decoded && decoded->size() == 32) {
++            cindra_app_bound_key_ = std::move(*decoded);
++          }
++        }
 +      }
++    }
++#endif
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++    if (source_profile.importer_type == user_data_importer::TYPE_CHROME &&
++        (imported_items & user_data_importer::COOKIES)) {
++      cindra_cookie_import_selected_ = true;
++      cindra_cookie_import_pending_ = true;
++      Profile* profile = Profile::FromWebUI(web_ui());
++      cindra::ImportChromeCookies(
++          profile, source_profile.source_path, cindra_app_bound_key_,
++          base::BindOnce(&ImportDataHandler::OnChromeCookiesImported,
++                         weak_factory_.GetWeakPtr()));
 +    }
 +#endif
      StartImport(source_profile, imported_items);
    } else {
      LOG(WARNING) << "There were no settings to import from '"
-@@ -188,6 +260,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+@@ -188,6 +301,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
    }
  
    CHECK(args.empty(), base::NotFatalUntil::M162);
@@ -529,7 +618,7 @@ index 9e8523ea45..79d1e091fd 100644
    select_file_dialog_ = ui::SelectFileDialog::Create(
        this,
        std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
-@@ -206,6 +279,119 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+@@ -206,6 +320,166 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
        browser->GetWindow()->GetNativeWindow(), nullptr);
  }
  
@@ -543,6 +632,19 @@ index 9e8523ea45..79d1e091fd 100644
 +    return;
 +  }
 +  AllowJavascript();
++  std::string password;
++  if (!args.empty() && args[0].is_string()) {
++    password = args[0].GetString();
++  }
++  if (password.empty()) {
++    base::DictValue status;
++    status.Set("action", "export");
++    status.Set("ok", false);
++    status.Set("error", "password_required");
++    SendCindraBackupStatus(std::move(status));
++    return;
++  }
++  cindra_backup_password_ = std::move(password);
 +  cindra_backup_dialog_action_ = CindraBackupDialogAction::kExport;
 +  select_file_dialog_ = ui::SelectFileDialog::Create(
 +      this,
@@ -583,6 +685,10 @@ index 9e8523ea45..79d1e091fd 100644
 +    return;
 +  }
 +  AllowJavascript();
++  cindra_backup_password_.clear();
++  if (!args.empty() && args[0].is_string()) {
++    cindra_backup_password_ = args[0].GetString();
++  }
 +  cindra_backup_dialog_action_ = CindraBackupDialogAction::kImport;
 +  select_file_dialog_ = ui::SelectFileDialog::Create(
 +      this,
@@ -603,13 +709,31 @@ index 9e8523ea45..79d1e091fd 100644
 +}
 +
 +void ImportDataHandler::FinishCindraBackupExport(const base::FilePath& path) {
++  std::string password = std::move(cindra_backup_password_);
++  cindra_backup_password_.clear();
++  if (password.empty()) {
++    base::DictValue status;
++    status.Set("action", "export");
++    status.Set("ok", false);
++    status.Set("error", "password_required");
++    SendCindraBackupStatus(std::move(status));
++    return;
++  }
 +  Profile* profile = Profile::FromWebUI(web_ui());
 +  cindra::BackupOptions options;
-+  base::DictValue backup = cindra::BuildBackup(profile, options);
++  cindra::BuildBackupAsync(
++      profile, options,
++      base::BindOnce(&ImportDataHandler::OnCindraBackupBuilt,
++                     weak_factory_.GetWeakPtr(), path, std::move(password)));
++}
++
++void ImportDataHandler::OnCindraBackupBuilt(const base::FilePath& path,
++                                            const std::string& password,
++                                            base::DictValue backup) {
 +  std::string error;
 +  base::DictValue status;
 +  status.Set("action", "export");
-+  if (cindra::WriteBackupFile(path, backup, &error)) {
++  if (cindra::WriteBackupFile(path, backup, password, &error)) {
 +    status.Set("ok", true);
 +    status.Set("path", path.AsUTF8Unsafe());
 +  } else {
@@ -621,62 +745,111 @@ index 9e8523ea45..79d1e091fd 100644
 +
 +void ImportDataHandler::FinishCindraBackupImport(const base::FilePath& path) {
 +  Profile* profile = Profile::FromWebUI(web_ui());
++  std::string password = std::move(cindra_backup_password_);
++  cindra_backup_password_.clear();
 +  base::DictValue backup;
 +  std::string error;
 +  base::DictValue status;
 +  status.Set("action", "import");
-+  if (!cindra::ReadBackupFile(path, &backup, &error)) {
++  if (!cindra::ReadBackupFile(path, password, &backup, &error)) {
 +    status.Set("ok", false);
 +    status.Set("error", error);
 +    SendCindraBackupStatus(std::move(status));
 +    return;
 +  }
-+  cindra::ImportSummary summary;
-+  if (!cindra::ImportBackup(profile, backup, &summary, &error)) {
-+    status.Set("ok", false);
++  cindra::ImportBackupAsync(
++      profile, backup,
++      base::BindOnce(&ImportDataHandler::OnCindraBackupImported,
++                     weak_factory_.GetWeakPtr()));
++}
++
++void ImportDataHandler::OnCindraBackupImported(
++    bool ok,
++    const cindra::ImportSummary& summary,
++    const std::string& error) {
++  base::DictValue status;
++  status.Set("action", "import");
++  status.Set("ok", ok);
++  if (!ok) {
 +    status.Set("error", error);
-+    SendCindraBackupStatus(std::move(status));
-+    return;
++  } else {
++    status.Set("bookmarks", summary.bookmarks);
++    status.Set("history", summary.history);
++    status.Set("preferences", summary.preferences);
++    status.Set("searchEngines", summary.search_engines);
++    status.Set("cookies", summary.cookies);
 +  }
-+  status.Set("ok", true);
-+  status.Set("bookmarks", summary.bookmarks);
-+  status.Set("history", summary.history);
-+  status.Set("preferences", summary.preferences);
-+  status.Set("searchEngines", summary.search_engines);
 +  SendCindraBackupStatus(std::move(status));
 +}
 +
  void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
    importer_list_loaded_ = true;
-@@ -231,6 +417,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -226,11 +500,20 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+         "favorites", (browser_services & user_data_importer::FAVORITES) != 0);
+     browser_profile.Set(
+         "passwords", (browser_services & user_data_importer::PASSWORDS) != 0);
++    browser_profile.Set(
++        "cookies", (browser_services & user_data_importer::COOKIES) != 0);
+     browser_profile.Set(
+         "search", (browser_services & user_data_importer::SEARCH_ENGINES) != 0);
      browser_profile.Set(
          "autofillFormData",
          (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
-+#if BUILDFLAG(IS_WIN)
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 +    browser_profile.Set(
 +        "isChrome",
 +        source_profile.importer_type == user_data_importer::TYPE_CHROME);
 +#else
-+    // Chrome profile import is Windows-only (TYPE_CHROME is declared only on
-+    // Windows), so the dialog never shows the Chrome-specific note elsewhere.
 +    browser_profile.Set("isChrome", false);
 +#endif
  
      browser_profiles.Append(std::move(browser_profile));
    }
-@@ -260,6 +455,10 @@ void ImportDataHandler::ImportEnded() {
+@@ -260,10 +543,40 @@ void ImportDataHandler::ImportEnded() {
  
    importer_host_->set_observer(nullptr);
    importer_host_ = nullptr;
++  cindra_importer_ended_ = true;
++  FinishImportIfReady();
++}
++
++void ImportDataHandler::OnChromeCookiesImported(int imported,
++                                                int skipped,
++                                                const std::string& error) {
++  CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
++  cindra_cookie_import_pending_ = false;
++  cindra_cookie_import_succeeded_ = error.empty();
++  if (!error.empty()) {
++    LOG(WARNING) << "Chrome cookie import failed: " << error;
++  } else if (skipped > 0) {
++    LOG(WARNING) << "Chrome cookie import skipped " << skipped
++                 << " undecryptable or invalid cookies.";
++  }
++  FinishImportIfReady();
++}
+ 
++void ImportDataHandler::FinishImportIfReady() {
++  if (cindra_cookie_import_pending_ || !cindra_importer_ended_) {
++    return;
++  }
 +  if (!cindra_app_bound_key_file_.empty()) {
 +    base::DeleteFile(cindra_app_bound_key_file_);
 +    cindra_app_bound_key_file_.clear();
 +  }
- 
++  cindra_app_bound_key_.clear();
++  const bool ok = import_did_succeed_ ||
++                  (cindra_cookie_import_selected_ &&
++                   cindra_cookie_import_succeeded_);
    FireWebUIListener("import-data-status-changed",
-                     base::Value(import_did_succeed_ ? kImportStatusSucceeded
-@@ -271,6 +470,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+-                    base::Value(import_did_succeed_ ? kImportStatusSucceeded
+-                                                    : kImportStatusFailed));
++                    base::Value(ok ? kImportStatusSucceeded
++                                   : kImportStatusFailed));
+ }
+ 
+ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -271,6 +584,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
  
    select_file_dialog_ = nullptr;
@@ -694,10 +867,15 @@ index 9e8523ea45..79d1e091fd 100644
  
    user_data_importer::SourceProfile source_profile;
    source_profile.importer_type = user_data_importer::TYPE_BOOKMARKS_FILE;
-@@ -281,6 +491,557 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -281,6 +605,570 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
  
  void ImportDataHandler::FileSelectionCanceled() {
    select_file_dialog_ = nullptr;
++  if (!cindra_backup_password_.empty()) {
++    std::fill(cindra_backup_password_.begin(), cindra_backup_password_.end(),
++              '\0');
++    cindra_backup_password_.clear();
++  }
 +  if (cindra_backup_dialog_action_ != CindraBackupDialogAction::kNone) {
 +    cindra_backup_dialog_action_ = CindraBackupDialogAction::kNone;
 +    base::DictValue status;
@@ -1127,9 +1305,10 @@ index 9e8523ea45..79d1e091fd 100644
 +base::FilePath CreateChromeAppBoundKeyFileForImport(
 +    const base::FilePath& chrome_profile_path,
 +    bool need_passwords,
-+    bool need_bookmarks) {
++    bool need_bookmarks,
++    bool need_cookies) {
 +#if BUILDFLAG(IS_WIN)
-+  if (!need_passwords && !need_bookmarks) {
++  if (!need_passwords && !need_bookmarks && !need_cookies) {
 +    return base::FilePath();
 +  }
 +  const base::FilePath local_state =
@@ -1189,6 +1368,13 @@ index 9e8523ea45..79d1e091fd 100644
 +      }
 +    }
 +    if (!has_clear && has_encrypted) {
++      needs_key = true;
++    }
++  }
++  if (!needs_key && need_cookies) {
++    const base::FilePath cookies_file =
++        chrome_profile_path.AppendASCII("Network").AppendASCII("Cookies");
++    if (file_has_v20(cookies_file)) {
 +      needs_key = true;
 +    }
 +  }
@@ -1253,18 +1439,34 @@ index 9e8523ea45..79d1e091fd 100644
 +
 +}  // namespace cindra
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.h b/chrome/browser/ui/webui/settings/import_data_handler.h
-index 89cd5efda8..675fe86d2f 100644
+index 89cd5efda8..3b2544ce95 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.h
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.h
-@@ -9,6 +9,7 @@
+@@ -8,8 +8,12 @@
+ #include <stdint.h>
  
  #include <memory>
++#include <string>
++#include <vector>
  
 +#include "base/files/file_path.h"
  #include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
  #include "chrome/browser/importer/importer_progress_observer.h"
  #include "chrome/browser/ui/webui/settings/settings_page_ui_handler.h"
-@@ -53,6 +54,13 @@ class ImportDataHandler : public SettingsPageUIHandler,
+ #include "components/user_data_importer/common/importer_data_types.h"
+@@ -18,6 +22,10 @@
+ class ExternalProcessImporterHost;
+ class ImporterList;
+ 
++namespace cindra {
++struct ImportSummary;
++}
++
+ namespace settings {
+ 
+ // Chrome personal stuff import data overlay UI handler.
+@@ -53,6 +61,24 @@ class ImportDataHandler : public SettingsPageUIHandler,
    // dialog to choose the bookmarks HTML file.
    void HandleImportFromBookmarksFile(const base::ListValue& args);
  
@@ -1273,12 +1475,23 @@ index 89cd5efda8..675fe86d2f 100644
 +  void HandleImportCindraBackup(const base::ListValue& args);
 +  void FinishCindraBackupExport(const base::FilePath& path);
 +  void FinishCindraBackupImport(const base::FilePath& path);
++  void OnCindraBackupBuilt(const base::FilePath& path,
++                           const std::string& password,
++                           base::DictValue backup);
++  void OnCindraBackupImported(bool ok,
++                              const cindra::ImportSummary& summary,
++                              const std::string& error);
 +  void SendCindraBackupStatus(base::DictValue status);
++
++  void OnChromeCookiesImported(int imported,
++                               int skipped,
++                               const std::string& error);
++  void FinishImportIfReady();
 +
    void SendBrowserProfileData(const std::string& callback_id);
  
    // importer::ImporterProgressObserver:
-@@ -74,6 +82,15 @@ class ImportDataHandler : public SettingsPageUIHandler,
+@@ -74,7 +100,25 @@ class ImportDataHandler : public SettingsPageUIHandler,
    bool import_did_succeed_{false};
    bool importer_list_loaded_{false};
  
@@ -1290,15 +1503,38 @@ index 89cd5efda8..675fe86d2f 100644
 +  // Temporary file containing the decrypted Chrome app-bound key for the
 +  // current import, if one was requested.
 +  base::FilePath cindra_app_bound_key_file_;
++  std::vector<uint8_t> cindra_app_bound_key_;
++  std::string cindra_backup_password_;
++
++  bool cindra_cookie_import_selected_ = false;
++  bool cindra_cookie_import_pending_ = false;
++  bool cindra_cookie_import_succeeded_ = false;
++  bool cindra_importer_ended_ = false;
 +
    scoped_refptr<ui::SelectFileDialog> select_file_dialog_;
++
++  base::WeakPtrFactory<ImportDataHandler> weak_factory_{this};
  };
  
+ }  // namespace settings
 diff --git a/chrome/common/importer/BUILD.gn b/chrome/common/importer/BUILD.gn
-index 9aecb7847e..f5ebe389aa 100644
+index 9aecb7847e..e3d2c38a0d 100644
 --- a/chrome/common/importer/BUILD.gn
 +++ b/chrome/common/importer/BUILD.gn
-@@ -99,6 +99,8 @@ source_set("importer") {
+@@ -91,6 +91,12 @@ source_set("importer") {
+   ]
+   if (is_chromeos || is_linux) {
+     sources += [ "firefox_importer_utils_linux.cc" ]
++    if (is_linux) {
++      sources += [
++        "chrome_importer_utils_linux.cc",
++        "chrome_importer_utils_linux.h",
++      ]
++    }
+   } else if (is_mac) {
+     sources += [
+       "firefox_importer_utils_mac.mm",
+@@ -99,6 +105,8 @@ source_set("importer") {
      ]
    } else if (is_win) {
      sources += [
@@ -1307,6 +1543,236 @@ index 9aecb7847e..f5ebe389aa 100644
        "edge_importer_utils_win.cc",
        "edge_importer_utils_win.h",
        "firefox_importer_utils_win.cc",
+diff --git a/chrome/common/importer/chrome_importer_utils_linux.cc b/chrome/common/importer/chrome_importer_utils_linux.cc
+new file mode 100644
+index 0000000000..5c22673407
+--- /dev/null
++++ b/chrome/common/importer/chrome_importer_utils_linux.cc
+@@ -0,0 +1,182 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "chrome/common/importer/chrome_importer_utils_linux.h"
++
++#include <optional>
++#include <set>
++#include <string>
++#include <string_view>
++#include <utility>
++#include <vector>
++
++#include "base/base_paths.h"
++#include "base/files/file_enumerator.h"
++#include "base/files/file_path.h"
++#include "base/files/file_util.h"
++#include "base/json/json_reader.h"
++#include "base/path_service.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/values.h"
++
++namespace {
++
++constexpr char kChromeConfigDirName[] = "google-chrome";
++constexpr char kChromiumConfigDirName[] = "chromium";
++constexpr char kLocalStateFileName[] = "Local State";
++
++std::optional<base::DictValue> ReadJsonDictFile(const base::FilePath& path) {
++  std::string contents;
++  if (!base::ReadFileToString(path, &contents)) {
++    return std::nullopt;
++  }
++  return base::JSONReader::ReadDict(contents,
++                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++}
++
++std::u16string GetProfileNameFromPreferences(
++    const base::FilePath& profile_path) {
++  std::optional<base::DictValue> prefs =
++      ReadJsonDictFile(profile_path.AppendASCII("Preferences"));
++  if (!prefs) {
++    return std::u16string();
++  }
++  const base::DictValue* profile = prefs->FindDict("profile");
++  if (!profile) {
++    return std::u16string();
++  }
++  if (std::optional<std::string_view> name = profile->FindStr("name");
++      name && !name->empty()) {
++    return base::UTF8ToUTF16(*name);
++  }
++  return std::u16string();
++}
++
++bool LooksLikeChromeProfile(const base::FilePath& path) {
++  if (!base::DirectoryExists(path)) {
++    return false;
++  }
++  static constexpr const char* kProfileFiles[] = {
++      "Preferences", "Bookmarks", "AccountBookmarks", "History", "Web Data",
++      "Login Data", "Login Data For Account"};
++  for (const char* file_name : kProfileFiles) {
++    if (base::PathExists(path.AppendASCII(file_name))) {
++      return true;
++    }
++  }
++  return false;
++}
++
++}  // namespace
++
++namespace importer {
++
++base::FilePath GetChromeUserDataDir() {
++  base::FilePath home;
++  if (!base::PathService::Get(base::DIR_HOME, &home)) {
++    return base::FilePath();
++  }
++  const base::FilePath config = home.AppendASCII(".config");
++  base::FilePath user_data_dir = config.AppendASCII(kChromeConfigDirName);
++  if (!base::DirectoryExists(user_data_dir)) {
++    user_data_dir = config.AppendASCII(kChromiumConfigDirName);
++  }
++  if (!base::DirectoryExists(user_data_dir)) {
++    return base::FilePath();
++  }
++  return user_data_dir;
++}
++
++std::vector<ChromeProfile> GetChromeProfiles() {
++  std::vector<ChromeProfile> profiles;
++  const base::FilePath user_data_dir = GetChromeUserDataDir();
++  if (user_data_dir.empty()) {
++    return profiles;
++  }
++
++  std::set<std::string> seen_dirs;
++  auto add_profile = [&](const std::string& dir_name,
++                         const base::DictValue* info) {
++    if (dir_name.empty() || dir_name == "Guest Profile" ||
++        dir_name == "System Profile" || seen_dirs.contains(dir_name)) {
++      return;
++    }
++    const base::FilePath profile_path =
++        user_data_dir.Append(base::FilePath::FromUTF8Unsafe(dir_name));
++    if (!base::DirectoryExists(profile_path)) {
++      return;
++    }
++    std::u16string display_name;
++    if (info) {
++      if (std::optional<std::string_view> name = info->FindStr("name");
++          name && !name->empty()) {
++        display_name = base::UTF8ToUTF16(*name);
++      }
++    }
++    if (display_name.empty()) {
++      display_name = GetProfileNameFromPreferences(profile_path);
++    }
++    if (display_name.empty()) {
++      display_name = base::UTF8ToUTF16(dir_name);
++    }
++    seen_dirs.insert(dir_name);
++    profiles.push_back(ChromeProfile{profile_path, std::move(display_name)});
++  };
++
++  std::optional<base::DictValue> local_state =
++      ReadJsonDictFile(user_data_dir.AppendASCII(kLocalStateFileName));
++  if (local_state) {
++    if (const base::DictValue* profile = local_state->FindDict("profile")) {
++      const base::DictValue* info_cache = profile->FindDict("info_cache");
++      if (info_cache) {
++        if (std::optional<std::string_view> last_used =
++                profile->FindStr("last_used");
++            last_used && !last_used->empty()) {
++          const std::string last_used_dir(*last_used);
++          add_profile(last_used_dir, info_cache->FindDict(last_used_dir));
++        }
++        if (const base::ListValue* last_active =
++                profile->FindList("last_active_profiles")) {
++          for (const base::Value& value : *last_active) {
++            if (std::optional<std::string_view> dir_name = value.GetIfStr();
++                dir_name && !dir_name->empty()) {
++              const std::string dir_name_str(*dir_name);
++              add_profile(dir_name_str, info_cache->FindDict(dir_name_str));
++            }
++          }
++        }
++        for (auto entry : *info_cache) {
++          add_profile(entry.first, entry.second.GetIfDict());
++        }
++      }
++    }
++  }
++
++  base::FileEnumerator enumerator(user_data_dir, /*recursive=*/false,
++                                  base::FileEnumerator::DIRECTORIES);
++  for (base::FilePath path = enumerator.Next(); !path.empty();
++       path = enumerator.Next()) {
++    const std::string dir_name = path.BaseName().AsUTF8Unsafe();
++    if (seen_dirs.contains(dir_name) || dir_name == "Guest Profile" ||
++        dir_name == "System Profile") {
++      continue;
++    }
++    if (!LooksLikeChromeProfile(path)) {
++      continue;
++    }
++    std::u16string display_name = GetProfileNameFromPreferences(path);
++    if (display_name.empty()) {
++      display_name = base::UTF8ToUTF16(dir_name);
++    }
++    seen_dirs.insert(dir_name);
++    profiles.push_back(ChromeProfile{path, std::move(display_name)});
++  }
++  return profiles;
++}
++
++bool ChromeImporterCanImport() {
++  return !GetChromeProfiles().empty();
++}
++
++}  // namespace importer
+diff --git a/chrome/common/importer/chrome_importer_utils_linux.h b/chrome/common/importer/chrome_importer_utils_linux.h
+new file mode 100644
+index 0000000000..c9755e8d70
+--- /dev/null
++++ b/chrome/common/importer/chrome_importer_utils_linux.h
+@@ -0,0 +1,36 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_COMMON_IMPORTER_CHROME_IMPORTER_UTILS_LINUX_H_
++#define CHROME_COMMON_IMPORTER_CHROME_IMPORTER_UTILS_LINUX_H_
++
++#include <string>
++#include <vector>
++
++#include "base/files/file_path.h"
++
++namespace importer {
++
++// A Google Chrome profile detected in Chrome's User Data directory.
++struct ChromeProfile {
++  friend bool operator==(const ChromeProfile&, const ChromeProfile&) = default;
++
++  base::FilePath path;
++  std::u16string name;
++};
++
++// Returns the path to Chrome's User Data directory
++// (~/.config/google-chrome), or an empty path if it does not exist.
++base::FilePath GetChromeUserDataDir();
++
++// Returns all Chrome profiles found in the User Data directory, ordered with
++// the last used profile first.
++std::vector<ChromeProfile> GetChromeProfiles();
++
++// Returns true if Chrome has at least one importable profile.
++bool ChromeImporterCanImport();
++
++}  // namespace importer
++
++#endif  // CHROME_COMMON_IMPORTER_CHROME_IMPORTER_UTILS_LINUX_H_
 diff --git a/chrome/common/importer/chrome_importer_utils_win.cc b/chrome/common/importer/chrome_importer_utils_win.cc
 new file mode 100644
 index 0000000000..cc46f299c4
@@ -1550,7 +2016,7 @@ index b19a5aa8ce..62bfc9239d 100644
  IPC_ENUM_TRAITS_MIN_MAX_VALUE(user_data_importer::ImporterType,
                                user_data_importer::TYPE_UNKNOWN,
 diff --git a/chrome/utility/BUILD.gn b/chrome/utility/BUILD.gn
-index d9aa015c76..aa5a1cceb8 100644
+index d9aa015c76..fc4911f760 100644
 --- a/chrome/utility/BUILD.gn
 +++ b/chrome/utility/BUILD.gn
 @@ -79,9 +79,11 @@ static_library("utility") {
@@ -1565,16 +2031,20 @@ index d9aa015c76..aa5a1cceb8 100644
      ]
    }
  
-@@ -129,6 +131,8 @@ static_library("utility") {
+@@ -127,6 +129,12 @@ static_library("utility") {
+ 
+       deps += [ "//crypto:buildflags" ]
      }
-     if (is_win) {
-       sources += [
++    if (is_win || is_linux) {
++      sources += [
 +        "importer/chrome_importer.cc",
 +        "importer/chrome_importer.h",
++      ]
++    }
+     if (is_win) {
+       sources += [
          "importer/edge_database_reader_win.cc",
-         "importer/edge_database_reader_win.h",
-         "importer/edge_importer_win.cc",
-@@ -173,7 +177,7 @@ static_library("utility") {
+@@ -173,7 +181,7 @@ static_library("utility") {
        ldflags = [ "/DELAYLOAD:wininet.dll" ]
  
        # Add ESE library for Edge Import support.
@@ -1585,10 +2055,10 @@ index d9aa015c76..aa5a1cceb8 100644
        deps += [
 diff --git a/chrome/utility/importer/chrome_importer.cc b/chrome/utility/importer/chrome_importer.cc
 new file mode 100644
-index 0000000000..28d1e3cec2
+index 0000000000..45bad80cf8
 --- /dev/null
 +++ b/chrome/utility/importer/chrome_importer.cc
-@@ -0,0 +1,745 @@
+@@ -0,0 +1,784 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -1632,6 +2102,7 @@ index 0000000000..28d1e3cec2
 +#include "components/user_data_importer/common/importer_data_types.h"
 +#include "components/user_data_importer/common/importer_url_row.h"
 +#include "crypto/aead.h"
++#include "crypto/aes_cbc.h"
 +#include "sql/database.h"
 +#include "sql/statement.h"
 +#include "url/gurl.h"
@@ -1823,6 +2294,7 @@ index 0000000000..28d1e3cec2
 +#endif
 +}
 +
++#if BUILDFLAG(IS_WIN)
 +std::optional<std::string> DecryptPasswordV10(
 +    base::span<const uint8_t> key,
 +    const std::vector<uint8_t>& blob) {
@@ -1845,6 +2317,33 @@ index 0000000000..28d1e3cec2
 +    return std::nullopt;
 +  return std::string(plaintext->begin(), plaintext->end());
 +}
++#endif  // BUILDFLAG(IS_WIN)
++
++#if BUILDFLAG(IS_LINUX)
++// Chrome on Linux with the basic password store encrypts v10 values with
++// AES-128-CBC using PBKDF2-HMAC-SHA1(1, "peanuts", "saltysalt") and a fixed
++// 16-space IV. Keyring-backed v11 values are not decryptable here.
++std::optional<std::string> DecryptLinuxV10Value(const std::vector<uint8_t>& blob) {
++  static constexpr auto kV10Key = std::to_array<uint8_t>({
++      0xfd, 0x62, 0x1f, 0xe5, 0xa2, 0xb4, 0x02, 0x53,
++      0x9d, 0xfa, 0x14, 0x7c, 0xa9, 0x27, 0x27, 0x78});
++  static constexpr auto kV10Iv = std::to_array<uint8_t>({
++      ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
++      ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '});
++  if (blob.size() <= 3 ||
++      (blob.size() - 3) % crypto::aes_cbc::kBlockSize != 0) {
++    return std::nullopt;
++  }
++  auto plain = crypto::aes_cbc::Decrypt(
++      base::span<const uint8_t>(kV10Key),
++      base::span<const uint8_t, crypto::aes_cbc::kBlockSize>(kV10Iv),
++      base::as_byte_span(blob).subspan(size_t{3}));
++  if (!plain) {
++    return std::nullopt;
++  }
++  return std::string(plain->begin(), plain->end());
++}
++#endif
 +
 +std::optional<std::string> DecryptV20Value(
 +    base::span<const uint8_t> key,
@@ -2012,7 +2511,7 @@ index 0000000000..28d1e3cec2
 +void ChromeImporter::ImportBookmarks() {
 +  std::optional<std::vector<uint8_t>> legacy_key;
 +  bool tried_legacy_key = false;
-+  auto get_legacy_key = [&]() -> const std::vector<uint8_t>& {
++  [[maybe_unused]] auto get_legacy_key = [&]() -> const std::vector<uint8_t>& {
 +    if (!tried_legacy_key) {
 +      tried_legacy_key = true;
 +      legacy_key = GetChromeMasterKey(source_path_);
@@ -2029,12 +2528,16 @@ index 0000000000..28d1e3cec2
 +      return std::nullopt;
 +    }
 +    if (contents.size() >= 3 && contents.compare(0, 3, "v10") == 0) {
++      std::vector<uint8_t> blob(contents.begin(), contents.end());
++#if BUILDFLAG(IS_LINUX)
++      std::optional<std::string> json = DecryptLinuxV10Value(blob);
++#else
 +      const std::vector<uint8_t>& key = get_legacy_key();
 +      if (key.empty()) {
 +        return std::nullopt;
 +      }
-+      std::vector<uint8_t> blob(contents.begin(), contents.end());
 +      std::optional<std::string> json = DecryptPasswordV10(key, blob);
++#endif
 +      if (!json) {
 +        return std::nullopt;
 +      }
@@ -2141,7 +2644,8 @@ index 0000000000..28d1e3cec2
 +void ChromeImporter::ImportPasswords() {
 +  std::optional<std::vector<uint8_t>> master_key;
 +  bool tried_master_key = false;
-+  auto get_master_key = [&]() -> const std::vector<uint8_t>& {
++  [[maybe_unused]] auto get_master_key =
++      [&]() -> const std::vector<uint8_t>& {
 +    if (!tried_master_key) {
 +      tried_master_key = true;
 +      master_key = GetChromeMasterKey(source_path_);
@@ -2202,6 +2706,10 @@ index 0000000000..28d1e3cec2
 +        if (encrypted_password.size() >= 3 &&
 +            encrypted_password[0] == 'v' && encrypted_password[1] == '1' &&
 +            encrypted_password[2] == '0') {
++#if BUILDFLAG(IS_LINUX)
++          std::optional<std::string> decrypted =
++              DecryptLinuxV10Value(encrypted_password);
++#else
 +          const std::vector<uint8_t>& key = get_master_key();
 +          if (key.empty()) {
 +            ++decryption_failure_count;
@@ -2209,6 +2717,7 @@ index 0000000000..28d1e3cec2
 +          }
 +          std::optional<std::string> decrypted = DecryptPasswordV10(
 +              base::span<const uint8_t>(key), encrypted_password);
++#endif
 +          if (!decrypted) {
 +            ++decryption_failure_count;
 +            continue;
@@ -2391,38 +2900,47 @@ index 0000000000..fef99e29c7
 +
 +#endif  // CHROME_UTILITY_IMPORTER_CHROME_IMPORTER_H_
 diff --git a/chrome/utility/importer/importer_creator.cc b/chrome/utility/importer/importer_creator.cc
-index 5f8f27c70b..273965bfa9 100644
+index 5f8f27c70b..5c18113ae1 100644
 --- a/chrome/utility/importer/importer_creator.cc
 +++ b/chrome/utility/importer/importer_creator.cc
-@@ -11,6 +11,7 @@
+@@ -9,6 +9,10 @@
+ #include "chrome/utility/importer/bookmarks_file_importer.h"
+ #include "chrome/utility/importer/firefox_importer.h"
  
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++#include "chrome/utility/importer/chrome_importer.h"
++#endif
++
  #if BUILDFLAG(IS_WIN)
  #include "chrome/common/importer/edge_importer_utils_win.h"
-+#include "chrome/utility/importer/chrome_importer.h"
  #include "chrome/utility/importer/edge_importer_win.h"
- #include "chrome/utility/importer/ie_importer_win.h"
- #endif
-@@ -33,6 +34,8 @@ scoped_refptr<Importer> CreateImporterByType(
+@@ -33,6 +37,12 @@ scoped_refptr<Importer> CreateImporterByType(
        if (IsEdgeFavoritesLegacyMode())
          return new IEImporter();
        return new EdgeImporter();
++    case user_data_importer::TYPE_CHROME:
++      return new ChromeImporter();
++#endif
++#if BUILDFLAG(IS_LINUX)
 +    case user_data_importer::TYPE_CHROME:
 +      return new ChromeImporter();
  #endif
      case user_data_importer::TYPE_BOOKMARKS_FILE:
        return new BookmarksFileImporter();
 diff --git a/components/user_data_importer/common/importer_type.h b/components/user_data_importer/common/importer_type.h
-index d4f7de8d9a..2f632b5b9e 100644
+index d4f7de8d9a..54de6478de 100644
 --- a/components/user_data_importer/common/importer_type.h
 +++ b/components/user_data_importer/common/importer_type.h
-@@ -27,6 +27,7 @@ enum ImporterType {
-   TYPE_BOOKMARKS_FILE = 5,  // Identifies a 'bookmarks.html' file.
+@@ -28,6 +28,9 @@ enum ImporterType {
  #if BUILDFLAG(IS_WIN)
    TYPE_EDGE = 6,
-+  TYPE_CHROME = 7,
  #endif
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++  TYPE_CHROME = 7,
++#endif
  };
  
+ }  // namespace user_data_importer
 diff --git a/tools/metrics/histograms/metadata/sql/histograms.xml b/tools/metrics/histograms/metadata/sql/histograms.xml
 index 2555c9a158..1ac752fbed 100644
 --- a/tools/metrics/histograms/metadata/sql/histograms.xml

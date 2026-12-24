@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 8082451f2a..9b72291fcd 100644
+index 8082451f2a..cf2138cc9e 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -604,9 +604,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -210,6 +210,7 @@ void SettingsUI::RegisterProfilePrefs(
+   registry->RegisterBooleanPref(prefs::kImportDialogBookmarks, true);
+   registry->RegisterBooleanPref(prefs::kImportDialogHistory, true);
+   registry->RegisterBooleanPref(prefs::kImportDialogSavedPasswords, true);
++  registry->RegisterBooleanPref(prefs::kImportDialogCookies, true);
+   registry->RegisterBooleanPref(prefs::kImportDialogSearchEngine, true);
+ }
+ 
+@@ -604,9 +605,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
  
    // AI
    auto glic_enablement = glic::GlicEnabling::EnablementForProfile(profile);
@@ -15,7 +23,7 @@ index 8082451f2a..9b72291fcd 100644
    bool glic_disallowed_by_admin = glic_enablement.DisallowedByAdmin();
  
    if (glic_enablement.IsProfileEligible()) {
-@@ -968,25 +968,8 @@ void SettingsUI::CreateSettingsSearchHandler(
+@@ -968,25 +969,8 @@ void SettingsUI::CreateSettingsSearchHandler(
  }
  
  void SettingsUI::UpdateAiSettingsSection() {
