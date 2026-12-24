@@ -7,6 +7,15 @@ verified by a repeatable release process.
 Status at writing: 0.1.0 preview with Windows unsigned installer and Linux x64
 `.deb`/`.tar.gz` packages published, patches 0001–0024.
 
+## Release note — 1.1.1 (2026-12-24)
+
+Cindra 1.1.1 (`v1.1.1+chromium.162.0.8223.0`) fixes Chrome migration:
+Windows Chrome import now reads `Login Data For Account`, decrypts app-bound
+`v20` passwords through a one-time elevated helper/UAC confirmation, imports
+clear/encrypted local and account bookmark stores, and Cindra backup export
+encodes bookmarks from the live `BookmarkModel` so encrypted-only profiles keep
+their bookmarks. The 1.1.0 signing exception and pending manual gates remain.
+
 ## Release note — 1.1.0 (2026-12-23)
 
 Cindra 1.1.0 (`v1.1.0+chromium.162.0.8223.0`) adds the guided Cindra

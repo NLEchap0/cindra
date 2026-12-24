@@ -13,10 +13,10 @@ scripts fail closed rather than weakening those gates.
   and the About page prefix in
   `chrome/browser/resources/settings/about_page/about_page.html.ts` in sync,
   and bump the bundled ad-block manifest version if its rules/package changed.
-  `chrome://version` shows `1.1.0 (Chromium 162.0.8223.0)` and
-  `chrome://settings/help` shows `Cindra 1.1.0 · Version 162.0.8223.0 ...`.
+  `chrome://version` shows `1.1.1 (Chromium 162.0.8223.0)` and
+  `chrome://settings/help` shows `Cindra 1.1.1 · Version 162.0.8223.0 ...`.
 - Cindra release tag: `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
-  (for example `v1.1.0+chromium.162.0.8223.0`).
+  (for example `v1.1.1+chromium.162.0.8223.0`).
 - Generate machine-readable metadata before publishing:
   `powershell -File scripts/release-metadata.ps1` →
   `dist/release-metadata.json` (version, Chromium base, git commit, artifact
@@ -125,13 +125,15 @@ Blocked on the Authenticode certificate; **never bypass**.
    `docs/extension-compat-checklist.md` PM-1..PM-9 using disposable Chrome
    profiles (never the personal profile): the profile picker lists multiple
    Chrome profiles with readable names; import is reachable from first-run and
-   Settings; bookmarks, history, classic password v10, search engines and
+   Settings; bookmarks (including encrypted/account stores), history, classic
+   password v10 and app-bound v20 passwords (one Windows administrator/UAC
+   confirmation; cancel leaves v20 entries in Chrome), search engines and
    homepage import reliably (including a running Chrome with WAL sidecars);
-   progress/result feedback and skipped-item counts are shown; v20 app-bound
-   passwords are skipped with a clear count/message; startup pages are
-   documented as not imported unless implemented; Chrome file hashes are
-   unchanged before/after and neither profile is corrupted. Linux import is
-   either verified equivalently or documented as a clear limitation.
+   progress/result feedback is shown; startup pages are documented as not
+   imported unless implemented; Chrome file hashes are unchanged before/after
+   and neither profile is corrupted. Verify Cindra backup export includes
+   bookmarks from encrypted-only profiles. Linux import is either verified
+   equivalently or documented as a clear limitation.
 6. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
    sections 1–4 with evidence under `docs/evidence/<build-id>/`.
 7. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and
@@ -178,5 +180,6 @@ Blocked on the Authenticode certificate; **never bypass**.
 - Widevine DRM playback and signed-in/Web Store paid content: build has
   Widevine enabled and component update reachable; real DRM playback needs a
   licensed external test service.
-- v20 app-bound Chrome passwords: undecryptable by design outside Chrome's
-  app-bound key; importer skips them.
+- v20 app-bound Chrome passwords: imported through a one-time elevated helper
+  that triggers a Windows UAC prompt; if the user cancels (or the key cannot be
+  unwrapped), v20 entries stay in Chrome and the import continues.

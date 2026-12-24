@@ -15,7 +15,7 @@ numbered patch files in `src/patches/`, which are versioned.
 - Patches are English-commented, like all code and docs in this repo. Comments
   added in C++ must explain behavior that the code does not show.
 
-## Current series (2026-12-23, 25 patches)
+## Current series (2026-12-24, 25 patches)
 
 | Patch | Concern |
 |---|---|
@@ -39,9 +39,9 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0018-omnibox-lava-border` | Always draw the Lava 3:1 omnibox outline and ember focus border |
 | `0019-hide-ai-settings-page` | Hide the Settings AI page and AI controls after stripping AI features |
 | `0020-cindra-adblock` | Bundle the opt-in MV3 ad-block CRX (`default_extensions`), pref-driven external loader, Settings → Privacy toggle, allowlisted pref and English strings |
-| `0021-cindra-chrome-importer` | Windows Chrome profile importer: multi-profile discovery, bookmarks, history, v10 passwords, search engines, homepage (auto-included from Settings import), copies DBs + WAL to temp, skips v20; dialog shows bilingual IT/EN app-bound-password note |
+| `0021-cindra-chrome-importer` | Windows Chrome profile importer: multi-profile discovery, bookmarks (clear and encrypted v20 stores), history, `Login Data` and `Login Data For Account` v10/v20 passwords (one elevated helper/UAC confirmation), search engines, homepage (auto-included from Settings import), copies DBs + WAL + sidecars to temp; Chrome files untouched; bilingual IT/EN dialog note |
 | `0022-cindra-italian-strings` | Italian translations for the ad-block Settings toggle and Chrome import bookmark group |
-| `0023-cindra-about-version` | Show Cindra `1.1.0` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
+| `0023-cindra-about-version` | Show Cindra `1.1.1` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
 | `0024-lava-native-polish` | Lava native geometry/typography/caption polish: 38px tab strip, 44px toolbar, 30px bookmark bar, 12px radii, 13px medium tab titles, rounded AA caption glyphs |
 | `0025-cindra-ux-wizard-backup` | Cindra onboarding wizard (welcome/default/import/adblock/search/quick links), Cindra `.cindra.json` backup export/import service and Settings UI, Cindra-branded intro/default-browser/logo, Settings Italian/branding and Cindra help URLs, privacy-safe defaults, AI/sync/Google settings hidden |
 
@@ -80,6 +80,22 @@ The script is safe to run at any time: it never edits tracked files. It checks:
 Use `-SkipCheckout` for a hygiene-only check (for example in CI without a
 Chromium checkout). The script is also exercised with positive and negative
 fixtures by `scripts/tests/script-checks.ps1`.
+
+## Patch updates in 1.1.1 (Chrome import fix)
+
+- `0021-cindra-chrome-importer` now also owns `chrome/app/chrome_main.cc` and
+  `chrome/browser/cindra/cindra_chrome_import.h`: early elevated helper mode
+  unwraps Chrome's app-bound (v20) master key with SYSTEM + user DPAPI layers
+  and CNG `Google Chromekey1/2` (versions 1–4), then the importer decrypts
+  `v20` passwords and encrypted bookmark stores. `Login Data For Account` is
+  imported alongside `Login Data`; bookmarks read clear/encrypted local and
+  account stores with v20 decryption and fallback ordering.
+- `0025-cindra-ux-wizard-backup` exports bookmarks from the live
+  `BookmarkModel` via `BookmarkCodec::Encode` instead of reading the plain
+  `Bookmarks` file, which is absent when Chrome/Cindra stores only encrypted
+  bookmarks; the backup save dialog now passes the suggested filename as
+  `default_path` (not `default_extension`).
+- `0023-cindra-about-version` bumped to Cindra 1.1.1.
 
 ## Patch updates in 0.1.0 completion pass
 

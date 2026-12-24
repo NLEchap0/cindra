@@ -21,7 +21,7 @@ Cindra is a Windows browser built on Chromium 162. It keeps everything you expec
 <img src="docs/evidence/ui-ux/after/build-window.png" alt="Cindra browser window on first run: warm dark Lava interface with the Cindra welcome card and search bar" width="100%">
 
 > [!IMPORTANT]
-> **Cindra 1.1.0 is available without a publicly trusted Authenticode certificate for now** (maintainer decision). The [Releases page](https://github.com/NLEchap0/cindra/releases) publishes an **unsigned** Windows installer and a **self-signed test** installer plus real Linux `.deb`/`.tar.gz` packages. Windows will warn that the publisher is unknown. Publicly trusted signing and trusted update activation remain the next step. See [Download and installation](#download-and-installation).
+> **Cindra 1.1.1 is available without a publicly trusted Authenticode certificate for now** (maintainer decision). The [Releases page](https://github.com/NLEchap0/cindra/releases) publishes an **unsigned** Windows installer and a **self-signed test** installer plus real Linux `.deb`/`.tar.gz` packages. Windows will warn that the publisher is unknown. Publicly trusted signing and trusted update activation remain the next step. See [Download and installation](#download-and-installation).
 
 ## Why Cindra?
 
@@ -67,7 +67,7 @@ Measurements depend on your machine, network and the sites you open. Sessions st
 - Google AI Mode, Lens, Translate, Compose and Optimization Guide are removed or disabled; the dead AI entry is gone from Settings.
 - Background mode, prewarming, omnibox prerendering and search preloading are off.
 - Google remains the default search engine (you can change it in Settings), and Safe Browsing and component updates stay enabled.
-- Cindra's version is shown next to Chromium in Settings → About and on `chrome://version` (`Cindra 1.1.0 (Chromium 162.0.8223.0)`).
+- Cindra's version is shown next to Chromium in Settings → About and on `chrome://version` (`Cindra 1.1.1 (Chromium 162.0.8223.0)`).
 
 ### Ad blocking, off until you choose it
 
@@ -82,14 +82,14 @@ A self-contained ad blocker is built into Cindra and **disabled by default**. En
 
 Open **Settings → Import bookmarks and settings** and choose Google Chrome. Cindra detects your Chrome profiles and imports:
 
-- Bookmarks (toolbar, other bookmarks and mobile bookmarks, including folder structure)
+- Bookmarks (toolbar, other bookmarks and mobile bookmarks, including folder structure; clear and encrypted local/account bookmark stores)
 - Browsing history with original visit dates
-- Classic saved passwords (Windows DPAPI + `v10`), ready for autofill
+- Saved passwords (Windows DPAPI + `v10`, plus app-bound `v20` after one Windows administrator/UAC confirmation), ready for autofill
 - Search engines and homepage
 
 Chrome's database files are copied to a temporary folder before reading, so **Chrome is never modified**. Your existing Cindra bookmarks and data are kept while imported items are added.
 
-A few limits are worth knowing: Chrome's newer app-bound (`v20`) passwords cannot be decrypted outside Chrome and are skipped; startup pages are not imported; only the stable Chrome profile folder is detected; and extensions are never imported silently.
+A few limits are worth knowing: if you cancel the Windows UAC confirmation, app-bound (`v20`) passwords stay in Chrome and the rest of the import continues; startup pages are not imported; only the stable Chrome profile folder is detected; and extensions are never imported silently.
 
 ### Guided setup, Cindra backups and quick links
 
@@ -123,32 +123,32 @@ More captures (desktop, 390px and 320px reflow, 200% text size) are in [`docs/ev
 
 ## Download and installation
 
-Cindra **1.1.0** is attached to the [1.1.0 release](https://github.com/NLEchap0/cindra/releases/tag/v1.1.0%2Bchromium.162.0.8223.0) for Windows x64 and Linux x64. Because there is no publicly trusted Authenticode certificate yet, the Windows artifacts are **unsigned** or **self-signed test builds**, clearly named:
+Cindra **1.1.1** is attached to the [1.1.1 release](https://github.com/NLEchap0/cindra/releases/tag/v1.1.1%2Bchromium.162.0.8223.0) for Windows x64 and Linux x64. Because there is no publicly trusted Authenticode certificate yet, the Windows artifacts are **unsigned** or **self-signed test builds**, clearly named:
 
 > [!WARNING]
 > The Windows installers are **not signed with a publicly trusted certificate**: SmartScreen will show an “Unknown publisher” warning. Only run them if you understand that, and verify the SHA-256 first:
-> `dc6980f3c0e54748e64f0627cc5bff622025ad39a3c527dcc7d9d8a77dfb8406  CindraSetup-1.1.0-x64-unsigned.exe`
+> `2a8c146a6094e3769b0620315755bbd87cd6b6c17d7ebb02e8a4b3e57747cdc7  CindraSetup-1.1.1-x64-unsigned.exe`
 
-- **Windows unsigned:** `CindraSetup-1.1.0-x64-unsigned.exe` (+ `.sha256`) from the [Releases page](https://github.com/NLEchap0/cindra/releases), or [build from source](CONTRIBUTING.md).
-- **Windows self-signed test build:** `CindraSetup-1.1.0-x64-selfsigned.exe` (+ `.sha256`), `Cindra-Test-Root.cer`, `Cindra-Test-CodeSigning.cer`. Only trust `Cindra-Test-Root.cer` manually on a test machine; it is not a substitute for a public Authenticode certificate.
+- **Windows unsigned:** `CindraSetup-1.1.1-x64-unsigned.exe` (+ `.sha256`) from the [Releases page](https://github.com/NLEchap0/cindra/releases), or [build from source](CONTRIBUTING.md).
+- **Windows self-signed test build:** `CindraSetup-1.1.1-x64-selfsigned.exe` (+ `.sha256`), `Cindra-Test-Root.cer`, `Cindra-Test-CodeSigning.cer`. Only trust `Cindra-Test-Root.cer` manually on a test machine; it is not a substitute for a public Authenticode certificate.
 - **Linux x64:** real `.deb` and portable `.tar.gz` packages built from Chromium 162 + the Cindra patch series:
-  - `cindra_1.1.0+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_1.1.0+chromium.162.0.8223.0_amd64.deb`, then run `cindra`;
-  - `cindra-1.1.0-linux-x64.tar.gz` — extract, then `./install.sh` or `./bin/cindra`;
-  - `cindra-1.1.0-linux-x64.sha256` — verify both packages with `sha256sum -c`.
-  - Verified in Ubuntu 24.04 x64 (package checks 40/40, UI IT/EN 17/17, accessibility 43/43, ad-block 10/10, session 9/9, compatibility 12/12, privacy 0 unexpected hosts, real `dpkg -i` upgrade 1.0.0 → 1.1.0 preserving config). Limits: Chrome importer and memory trim are Windows-only for now, Linux updates are package-manager/manual, no Linux PGO/ThinLTO yet, desktop VM/Wayland/GPU/Widevine validation pending.
-- **Update/release infrastructure:** automatic/manual updater scripts, signed-feed validation with pinned publisher, rollback and a profile data-continuity guard are implemented and tested offline; activation awaits a publicly trusted certificate. SBOM (`cindra-1.1.0-sbom.cdx.json`), release metadata and licence bundle are attached to the release.
+  - `cindra_1.1.1+chromium.162.0.8223.0_amd64.deb` — `sudo apt install ./cindra_1.1.1+chromium.162.0.8223.0_amd64.deb`, then run `cindra`;
+  - `cindra-1.1.1-linux-x64.tar.gz` — extract, then `./install.sh` or `./bin/cindra`;
+  - `cindra-1.1.1-linux-x64.sha256` — verify both packages with `sha256sum -c`.
+  - Verified in Ubuntu 24.04 x64 (package checks 40/40, UI IT/EN 17/17, accessibility 43/43, ad-block 10/10, session 9/9, compatibility 12/12, privacy 0 unexpected hosts, real `dpkg -i` upgrade 1.1.0 → 1.1.1 preserving config). Limits: Chrome importer and memory trim are Windows-only for now, Linux updates are package-manager/manual, no Linux PGO/ThinLTO yet, desktop VM/Wayland/GPU/Widevine validation pending.
+- **Update/release infrastructure:** automatic/manual updater scripts, signed-feed validation with pinned publisher, rollback and a profile data-continuity guard are implemented and tested offline; activation awaits a publicly trusted certificate. SBOM (`cindra-1.1.1-sbom.cdx.json`), release metadata and licence bundle are attached to the release.
 - **Code signing policy:** free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See [`docs/code-signing-policy.md`](docs/code-signing-policy.md) for roles, approval and verification; the SignPath workflow is `.github/workflows/signpath-sign.yml`. Publicly trusted signing and trusted automatic updates are the next step; watch Releases.
-- **Release notes and evidence:** [`docs/releases/v1.1.0.md`](docs/releases/v1.1.0.md) and [`docs/evidence/v1.1.0-2026-12-23/`](docs/evidence/v1.1.0-2026-12-23/README.md).
+- **Release notes and evidence:** [`docs/releases/v1.1.1.md`](docs/releases/v1.1.1.md) and [`docs/evidence/v1.1.1-2026-12-24/`](docs/evidence/v1.1.1-2026-12-24/README.md).
 
 ## Compatibility at a glance
 
-| Capability | Status in 1.1.0 |
+| Capability | Status in 1.1.1 |
 |---|---|
 | Chrome extensions / Web Store | Chromium extension support included; automated MV3, DNR, service worker, storage and DevTools checks pass; full manual Web Store pass is on the release checklist |
 | DevTools and Inspect | Included from Chromium |
 | Bookmarks, history, downloads, incognito, passwords, autofill, PDF, print | Included from Chromium |
-| Import from Chrome | Bookmarks, history, classic saved passwords, search engines and homepage; Chrome files are copied and left untouched |
-| Onboarding, backups and quick links | Six-step Cindra wizard (default browser, browser/backup import, ad blocker, search engine, quick links); versioned `.cindra.json` export/import without passwords/cookies; add/edit/reorder/remove quick links |
+| Import from Chrome | Bookmarks (clear/encrypted/account stores), history, `v10` and app-bound `v20` saved passwords (one Windows UAC confirmation), search engines and homepage; Chrome files are copied and left untouched |
+| Onboarding, backups and quick links | Six-step Cindra wizard (default browser, browser/backup import, ad blocker, search engine, quick links); versioned `.cindra.json` export/import without passwords/cookies (bookmarks exported from encrypted-only profiles too); add/edit/reorder/remove quick links |
 | Ad blocking | Opt-in bundled blocker, off by default; controlled from first-run setup and Settings → Privacy |
 | Widevine streaming | Enabled in the build; playback verification pending |
 | Sync, sign-in, Google AI, Translate/Compose | Intentionally not included |
@@ -178,13 +178,13 @@ Cindra includes Chromium's extension system and the Chrome Web Store. Automated 
 No — automatic tab discarding is off by default. Hidden tabs are frozen and their resident memory is released to Windows, but the session stays alive. If you prefer maximum RAM savings over instant tab switching, you can enable Memory Saver in Settings → Performance.
 
 **Can I import my existing Chrome data?**
-Yes. Settings → Import bookmarks and settings lists your Chrome profiles and brings over bookmarks, history, classic saved passwords, search engines and homepage. Chrome is never modified. Newer app-bound Chrome passwords are skipped by design, and startup pages are not imported.
+Yes. Settings → Import bookmarks and settings lists your Chrome profiles and brings over bookmarks (including encrypted/account stores), history, saved passwords (`v10` and app-bound `v20` after one Windows administrator/UAC confirmation), search engines and homepage. Chrome is never modified. If you cancel UAC, `v20` passwords stay in Chrome; startup pages are not imported.
 
 **Is the ad blocker on by default?**
 No. It is off on a fresh profile until you enable it in first-run setup or Settings → Privacy. Turning it off again removes the bundled blocker.
 
 **Where is the installer?**
-Cindra 1.1.0 has an **unsigned installer** (`CindraSetup-1.1.0-x64-unsigned.exe`) and a self-signed test installer on the [Releases page](https://github.com/NLEchap0/cindra/releases). Because neither uses a publicly trusted Authenticode certificate, Windows will show an "Unknown publisher" warning; verify the SHA-256 before running. Publicly trusted signing and trusted automatic updates are still being prepared.
+Cindra 1.1.1 has an **unsigned installer** (`CindraSetup-1.1.1-x64-unsigned.exe`) and a self-signed test installer on the [Releases page](https://github.com/NLEchap0/cindra/releases). Because neither uses a publicly trusted Authenticode certificate, Windows will show an "Unknown publisher" warning; verify the SHA-256 before running. Publicly trusted signing and trusted automatic updates are still being prepared.
 
 **Which languages does Cindra support?**
 Cindra's new tab page, six-step onboarding wizard, backup/quick-links/Profile & backup pages, ad-blocker Settings strings and Chrome import bookmark group are localised in Italian and English and follow your system language. The rest of the interface uses Chromium's localisation.

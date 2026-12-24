@@ -1,0 +1,8 @@
+﻿Windows Chrome import smoke (disposable Cindra profile, source Chrome never modified)
+source: local Chrome Default profile, temporary copies only
+saved passwords unchecked in this run to avoid UAC prompt
+result: history=4641, bookmarks=4, searchEngines=12, localPasswords=0 (unchecked)
+stable bookmark tree rendered in chrome://bookmarks: 4 items
+bookmark store written encrypted by Chromium 162 (EncryptedBookmarks2), read back by Cindra
+note: v20 app-bound password decryption requires one interactive Windows UAC approval via elevated chrome.exe --cindra-abe-helper; elevated path could not be auto-approved in this automation session
+helper non-elevated validation check: --cindra-abe-helper with matching browser PID reaches FindSystemToken and returns exit 5 (expected without elevation)
