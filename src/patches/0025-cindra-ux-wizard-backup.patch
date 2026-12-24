@@ -105,17 +105,20 @@ index 3b0ebc6520..db6ec94217 100644
  </svg>
 diff --git a/chrome/browser/cindra/BUILD.gn b/chrome/browser/cindra/BUILD.gn
 new file mode 100644
-index 0000000000..1ff530b2e4
+index 0000000000..09560dc224
 --- /dev/null
 +++ b/chrome/browser/cindra/BUILD.gn
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +# Copyright 2026 The Cindra Authors
 +# Use of this source code is governed by a BSD-style license that can be
 +# found in the LICENSE file.
 +
 +source_set("cindra") {
 +  sources = [ "cindra_backup_service.cc" ]
-+  public = [ "cindra_backup_service.h" ]
++  public = [
++    "cindra_backup_service.h",
++    "cindra_chrome_import.h",
++  ]
 +  deps = [
 +    "//base",
 +    "//chrome/browser/bookmarks",
@@ -137,10 +140,10 @@ index 0000000000..1ff530b2e4
 +}
 diff --git a/chrome/browser/cindra/cindra_backup_service.cc b/chrome/browser/cindra/cindra_backup_service.cc
 new file mode 100644
-index 0000000000..22fc013071
+index 0000000000..9e59bba12f
 --- /dev/null
 +++ b/chrome/browser/cindra/cindra_backup_service.cc
-@@ -0,0 +1,597 @@
+@@ -0,0 +1,592 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -176,6 +179,7 @@ index 0000000000..22fc013071
 +#include "chrome/browser/profiles/profile.h"
 +#include "chrome/browser/search_engines/template_url_service_factory.h"
 +#include "chrome/common/pref_names.h"
++#include "components/bookmarks/browser/bookmark_codec.h"
 +#include "components/bookmarks/browser/bookmark_model.h"
 +#include "components/bookmarks/common/bookmark_pref_names.h"
 +#include "components/history/core/browser/history_service.h"
@@ -208,16 +212,6 @@ index 0000000000..22fc013071
 +    prefs::kURLsToRestoreOnStartup,
 +    bookmarks::prefs::kShowBookmarkBar,
 +};
-+
-+std::optional<base::DictValue> ReadJsonDictFile(const base::FilePath& path) {
-+  std::string contents;
-+  if (!base::ReadFileToString(path, &contents)) {
-+    return std::nullopt;
-+  }
-+  return base::JSONReader::ReadDict(contents,
-+                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
-+}
-+
 +
 +// Copies a SQLite database and its sidecars to a temporary directory, then
 +// opens the copy. This avoids interfering with the live profile database and
@@ -410,10 +404,14 @@ index 0000000000..22fc013071
 +      profile->GetPrefs()->GetString(kQuickLinksPref);
 +
 +  if (options.bookmarks) {
-+    std::optional<base::DictValue> bookmarks =
-+        ReadJsonDictFile(profile_path.AppendASCII("Bookmarks"));
-+    if (bookmarks) {
-+      backup.Set("bookmarks", std::move(*bookmarks));
++    bookmarks::BookmarkModel* model =
++        BookmarkModelFactory::GetForBrowserContext(profile);
++    if (model && model->loaded()) {
++      bookmarks::BookmarkCodec codec;
++      backup.Set("bookmarks",
++                 codec.Encode(model->bookmark_bar_node(),
++                              model->other_node(), model->mobile_node(),
++                              std::string()));
 +    }
 +  }
 +
