@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index d7ec5131e4..07873cdb98 100644
+index d7ec5131e4..f312df42a0 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
 @@ -59,7 +59,7 @@ export function getHtml(this: SettingsAboutPageElement) {
@@ -16,7 +16,7 @@ index d7ec5131e4..07873cdb98 100644
  </if>
        <div class="secondary settings-supporting-text">
 -        $i18n{aboutBrowserVersion}
-+        Cindra 1.1.0 · $i18n{aboutBrowserVersion}
++        Cindra 1.1.1 · $i18n{aboutBrowserVersion}
        </div>
      </div>
  <if expr="not is_chromeos">
@@ -48,7 +48,7 @@ index d550d79b12..3a1932cfdc 100644
                           GetVersionInformationalSuffix());
  
 diff --git a/chrome/browser/ui/webui/version/version_ui.h b/chrome/browser/ui/webui/version/version_ui.h
-index 03d6d4b6ed..7d02c2c4b0 100644
+index 03d6d4b6ed..1fdcbf1784 100644
 --- a/chrome/browser/ui/webui/version/version_ui.h
 +++ b/chrome/browser/ui/webui/version/version_ui.h
 @@ -51,6 +51,9 @@ class VersionUI : public content::WebUIController {
@@ -57,7 +57,7 @@ index 03d6d4b6ed..7d02c2c4b0 100644
  #endif  // !BUILDFLAG(IS_ANDROID)
 +
 +  // Cindra release version, independent of the Chromium base version.
-+  static constexpr char kCindraVersion[] = "1.1.0";
++  static constexpr char kCindraVersion[] = "1.1.1";
  };
  
  #endif  // CHROME_BROWSER_UI_WEBUI_VERSION_VERSION_UI_H_
