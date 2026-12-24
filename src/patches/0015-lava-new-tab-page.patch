@@ -14,10 +14,10 @@ index a126e50d59..65756be326 100644
    commerce::RegisterProfilePrefs(registry);
    context_hub::prefs::RegisterProfilePrefs(registry);
 diff --git a/chrome/browser/resources/new_tab_page/new_tab_page.html b/chrome/browser/resources/new_tab_page/new_tab_page.html
-index fdc88660c2..4d345f5f99 100644
+index fdc88660c2..cf08c3ab6b 100644
 --- a/chrome/browser/resources/new_tab_page/new_tab_page.html
 +++ b/chrome/browser/resources/new_tab_page/new_tab_page.html
-@@ -1,43 +1,2654 @@
+@@ -1,43 +1,2752 @@
  <!doctype html>
 -<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{roundedIconsAttribute} $i18n{webuiRoundedIconsAttribute}>
 +<html lang="it">
@@ -1741,6 +1741,26 @@ index fdc88660c2..4d345f5f99 100644
 +      </div>
 +    </section>
 +
++    <section class="links-panel" id="backup-password-panel" hidden role="dialog" aria-modal="true"
++             aria-labelledby="backup-password-title" aria-describedby="backup-password-description">
++      <div class="links-card">
++        <header class="links-head">
++          <div>
++            <h2 id="backup-password-title"></h2>
++            <p id="backup-password-description" class="links-subtitle"></p>
++          </div>
++        </header>
++        <label for="backup-password-input" id="backup-password-label"></label>
++        <input id="backup-password-input" class="link-input" type="password"
++               autocomplete="current-password" spellcheck="false">
++        <footer class="links-actions">
++          <span class="links-spacer"></span>
++          <button id="backup-password-cancel" class="btn-secondary" type="button"></button>
++          <button id="backup-password-continue" class="btn-primary" type="button"></button>
++        </footer>
++      </div>
++    </section>
++
 +    <script type="module" src="strings.m.js"></script>
 +    <script type="module">import {loadTimeData as __cindraLoadTimeData} from 'chrome://resources/js/load_time_data.js';
 +if (!globalThis.loadTimeData) { globalThis.loadTimeData = __cindraLoadTimeData; }
@@ -1795,10 +1815,14 @@ index fdc88660c2..4d345f5f99 100644
 +        wizardImportBrowserDesc: 'Preferiti, cronologia, password e motori di ricerca da Chrome o altri browser.',
 +        wizardImportBackup: 'Importa da backup',
 +        wizardImportBackupDesc: 'Ripristina un backup Cindra (.cindra.json) da un altro dispositivo.',
-+        wizardImportNote: 'Password, cookie e dati dei siti non sono inclusi nel backup Cindra.',
-+        wizardBackupImported: 'Backup importato: {bookmarks} preferiti, {history} voci di cronologia, {preferences} impostazioni, {engines} motori di ricerca.',
++        wizardImportNote: 'Il backup Cindra è cifrato con password e include preferiti, cronologia, impostazioni, motori di ricerca e cookie/sessioni di accesso; le password non sono incluse.',
++        wizardBackupImported: 'Backup importato: {bookmarks} preferiti, {history} voci di cronologia, {preferences} impostazioni, {engines} motori di ricerca, {cookies} cookie.',
 +        wizardBackupFailed: 'Backup non riuscito: {reason}',
 +        wizardBackupCanceled: 'Importazione del backup annullata.',
++        backupPasswordTitle: 'Password del backup',
++        backupPasswordDescription: 'Inserisci la password del backup. Per i backup precedenti non cifrati puoi lasciare vuoto.',
++        backupPasswordLabel: 'Password',
++        backupPasswordContinue: 'Continua',
 +        wizardAdblockTitle: 'Blocco annunci',
 +        wizardAdblockLead: 'Cindra può bloccare annunci e tracker con una lista integrata.',
 +        wizardAdblockCheckbox: 'Abilita il blocco di annunci e tracker',
@@ -1856,10 +1880,14 @@ index fdc88660c2..4d345f5f99 100644
 +        wizardImportBrowserDesc: 'Bookmarks, history, passwords and search engines from Chrome or other browsers.',
 +        wizardImportBackup: 'Import from backup',
 +        wizardImportBackupDesc: 'Restore a Cindra backup (.cindra.json) from another device.',
-+        wizardImportNote: 'Passwords, cookies and site data are not included in Cindra backups.',
-+        wizardBackupImported: 'Backup imported: {bookmarks} bookmarks, {history} history entries, {preferences} settings, {engines} search engines.',
++        wizardImportNote: 'Cindra backups are password-encrypted and include bookmarks, history, settings, search engines and cookies/sign-in sessions; passwords are not included.',
++        wizardBackupImported: 'Backup imported: {bookmarks} bookmarks, {history} history entries, {preferences} settings, {engines} search engines, {cookies} cookies.',
 +        wizardBackupFailed: 'Backup failed: {reason}',
 +        wizardBackupCanceled: 'Backup import canceled.',
++        backupPasswordTitle: 'Backup password',
++        backupPasswordDescription: 'Enter the backup password. For older unencrypted backups you can leave it empty.',
++        backupPasswordLabel: 'Password',
++        backupPasswordContinue: 'Continue',
 +        wizardAdblockTitle: 'Ad blocking',
 +        wizardAdblockLead: 'Cindra can block ads and trackers with a built-in list.',
 +        wizardAdblockCheckbox: 'Enable ad and tracker blocking',
@@ -1997,6 +2025,12 @@ index fdc88660c2..4d345f5f99 100644
 +        closeLinksEditor();
 +        return;
 +    }
++    if (event.key === 'Escape' && backupPasswordPanel &&
++        !backupPasswordPanel.hidden) {
++        event.preventDefault();
++        closeBackupPasswordDialog();
++        return;
++    }
 +    if (event.key === '/' && !event.ctrlKey && !event.metaKey &&
 +        !event.altKey && !isEditable(event.target)) {
 +        event.preventDefault();
@@ -2114,6 +2148,69 @@ index fdc88660c2..4d345f5f99 100644
 +    renderTiles();
 +    renderWizardLinksPreview();
 +    sendChromeMessage('cindraSetQuickLinks', [JSON.stringify(quickLinks)]);
++}
++// Backup password dialog.
++const backupPasswordPanel = document.getElementById('backup-password-panel');
++const backupPasswordTitle = document.getElementById('backup-password-title');
++const backupPasswordDescription = document.getElementById('backup-password-description');
++const backupPasswordLabel = document.getElementById('backup-password-label');
++const backupPasswordInput = document.getElementById('backup-password-input');
++const backupPasswordCancel = document.getElementById('backup-password-cancel');
++const backupPasswordContinue = document.getElementById('backup-password-continue');
++let backupPasswordReturnFocus = null;
++function setupBackupPasswordText() {
++    if (backupPasswordTitle)
++        backupPasswordTitle.textContent = t.backupPasswordTitle;
++    if (backupPasswordDescription) {
++        backupPasswordDescription.textContent = t.backupPasswordDescription;
++    }
++    if (backupPasswordLabel)
++        backupPasswordLabel.textContent = t.backupPasswordLabel;
++    if (backupPasswordCancel)
++        backupPasswordCancel.textContent = t.linksCancel;
++    if (backupPasswordContinue) {
++        backupPasswordContinue.textContent = t.backupPasswordContinue;
++    }
++}
++function openBackupPasswordDialog(returnFocus = null) {
++    if (!backupPasswordPanel)
++        return;
++    backupPasswordReturnFocus = returnFocus || document.activeElement;
++    setupBackupPasswordText();
++    if (backupPasswordInput)
++        backupPasswordInput.value = '';
++    backupPasswordPanel.hidden = false;
++    document.body.classList.add('links-open');
++    if (backupPasswordInput)
++        backupPasswordInput.focus();
++}
++function closeBackupPasswordDialog() {
++    if (!backupPasswordPanel)
++        return;
++    backupPasswordPanel.hidden = true;
++    document.body.classList.remove('links-open');
++    if (backupPasswordInput)
++        backupPasswordInput.value = '';
++    if (backupPasswordReturnFocus && document.contains(backupPasswordReturnFocus)) {
++        backupPasswordReturnFocus.focus();
++    }
++    backupPasswordReturnFocus = null;
++}
++if (backupPasswordCancel) {
++    backupPasswordCancel.addEventListener('click', closeBackupPasswordDialog);
++}
++if (backupPasswordContinue) {
++    backupPasswordContinue.addEventListener('click', () => {
++        const password = backupPasswordInput ? backupPasswordInput.value : '';
++        closeBackupPasswordDialog();
++        sendChromeMessage('cindraImportBackup', [password]);
++    });
++}
++if (backupPasswordPanel) {
++    backupPasswordPanel.addEventListener('click', (event) => {
++        if (event.target === backupPasswordPanel)
++            closeBackupPasswordDialog();
++    });
 +}
 +// Quick links editor dialog.
 +const linksPanel = document.getElementById('links-panel');
@@ -2523,7 +2620,7 @@ index fdc88660c2..4d345f5f99 100644
 +    backupText.append(el('strong', undefined, t.wizardImportBackup), el('em', undefined, t.wizardImportBackupDesc));
 +    backupCard.append(backupIcon, backupText);
 +    backupCard.addEventListener('click', () => {
-+        sendChromeMessage('cindraImportBackup');
++        openBackupPasswordDialog(backupCard);
 +    });
 +    grid.append(browserCard, backupCard);
 +    container.appendChild(grid);
@@ -2650,6 +2747,7 @@ index fdc88660c2..4d345f5f99 100644
 +        history: status.history ?? 0,
 +        preferences: status.preferences ?? 0,
 +        engines: status.searchEngines ?? 0,
++        cookies: status.cookies ?? 0,
 +    });
 +}
 +window.cindraBackupResult = (status) => {
@@ -2707,7 +2805,7 @@ index fdc88660c2..4d345f5f99 100644
    </body>
  </html>
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
-index 72f891fb74..72bd997938 100644
+index 72f891fb74..54835d8331 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
 @@ -5,20 +5,31 @@
@@ -2833,7 +2931,7 @@ index 72f891fb74..72bd997938 100644
 +  source->OverrideContentSecurityPolicy(
 +      network::mojom::CSPDirectiveName::ScriptSrc,
 +      "script-src chrome://resources chrome://webui-test 'self' "
-+      "'sha256-nYoHNkFNTp0FDJWgQq/l1V6UEgqz22700PVQm+xDm1g=';");
++      "'sha256-ULyyVG9gk3eagDu5ak9rtglh1K0x8MvaqcRRnE59Srs=';");
 +
    return source;
  }
@@ -2858,7 +2956,7 @@ index 72f891fb74..72bd997938 100644
  
    web_ui->AddRequestableScheme(content::kChromeUIUntrustedScheme);
  
-@@ -177,7 +261,128 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
+@@ -177,7 +261,148 @@ NewTabPageUI::NewTabPageUI(content::WebUI* web_ui)
  
  WEB_UI_CONTROLLER_TYPE_IMPL(NewTabPageUI)
  
@@ -2932,6 +3030,10 @@ index 72f891fb74..72bd997938 100644
 +  if (cindra_backup_file_dialog_) {
 +    return;
 +  }
++  cindra_backup_password_.clear();
++  if (!args.empty() && args[0].is_string()) {
++    cindra_backup_password_ = args[0].GetString();
++  }
 +  cindra_backup_file_dialog_ = ui::SelectFileDialog::Create(
 +      this, std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
 +  ui::SelectFileDialog::FileTypeInfo file_type_info;
@@ -2951,34 +3053,50 @@ index 72f891fb74..72bd997938 100644
 +  cindra_backup_file_dialog_ = nullptr;
 +  base::DictValue backup;
 +  std::string error;
++  std::string password = std::move(cindra_backup_password_);
++  cindra_backup_password_.clear();
 +  base::DictValue status;
 +  status.Set("action", "import");
-+  if (!cindra::ReadBackupFile(file.path(), &backup, &error)) {
++  if (!cindra::ReadBackupFile(file.path(), password, &backup, &error)) {
 +    status.Set("ok", false);
 +    status.Set("error", error);
-+    web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
-+                                           base::Value(std::move(status)));
++    if (web_ui()) {
++      web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
++                                             base::Value(std::move(status)));
++    }
 +    return;
 +  }
-+  cindra::ImportSummary summary;
-+  if (!cindra::ImportBackup(profile_, backup, &summary, &error)) {
-+    status.Set("ok", false);
++  cindra::ImportBackupAsync(
++      profile_, backup,
++      base::BindOnce(&NewTabPageUI::OnCindraBackupImported,
++                     cindra_weak_factory_.GetWeakPtr()));
++}
++
++void NewTabPageUI::OnCindraBackupImported(
++    bool ok,
++    const cindra::ImportSummary& summary,
++    const std::string& error) {
++  base::DictValue status;
++  status.Set("action", "import");
++  status.Set("ok", ok);
++  if (!ok) {
 +    status.Set("error", error);
++  } else {
++    status.Set("bookmarks", summary.bookmarks);
++    status.Set("history", summary.history);
++    status.Set("preferences", summary.preferences);
++    status.Set("searchEngines", summary.search_engines);
++    status.Set("cookies", summary.cookies);
++  }
++  if (web_ui()) {
 +    web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
 +                                           base::Value(std::move(status)));
-+    return;
 +  }
-+  status.Set("ok", true);
-+  status.Set("bookmarks", summary.bookmarks);
-+  status.Set("history", summary.history);
-+  status.Set("preferences", summary.preferences);
-+  status.Set("searchEngines", summary.search_engines);
-+  web_ui()->CallJavascriptFunctionUnsafe("cindraBackupResult",
-+                                         base::Value(std::move(status)));
 +}
 +
 +void NewTabPageUI::FileSelectionCanceled() {
 +  cindra_backup_file_dialog_ = nullptr;
++  cindra_backup_password_.clear();
 +  base::DictValue status;
 +  status.Set("action", "canceled");
 +  status.Set("ok", false);
@@ -2989,18 +3107,24 @@ index 72f891fb74..72bd997938 100644
  // static
  scoped_refptr<base::RefCountedMemory> NewTabPageUI::GetFaviconResourceBytes(
 diff --git a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
-index d069bdd7b6..e8f65737c0 100644
+index d069bdd7b6..64d5fe0d68 100644
 --- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
 +++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h
-@@ -10,6 +10,7 @@
+@@ -6,10 +6,13 @@
+ #define CHROME_BROWSER_UI_WEBUI_NEW_TAB_PAGE_NEW_TAB_PAGE_UI_H_
+ 
+ #include <memory>
++#include <string>
+ 
  #include "base/memory/raw_ptr.h"
  #include "base/memory/scoped_refptr.h"
++#include "base/memory/weak_ptr.h"
  #include "base/scoped_observation.h"
 +#include "base/values.h"
  #include "build/build_config.h"
  #include "chrome/browser/new_tab_page/modules/chrome_shortcuts/chrome_shortcuts.mojom.h"
  #include "chrome/browser/new_tab_page/modules/file_suggestion/drive_suggestion.mojom.h"
-@@ -34,6 +35,7 @@
+@@ -34,6 +37,7 @@
  #include "mojo/public/cpp/bindings/pending_remote.h"
  #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/resource/resource_scale_factor.h"
@@ -3008,7 +3132,18 @@ index d069bdd7b6..e8f65737c0 100644
  #include "ui/webui/mojo_web_ui_controller.h"
  #include "ui/webui/resources/cr_components/composebox/composebox.mojom.h"
  #include "ui/webui/resources/cr_components/help_bubble/help_bubble.mojom.h"
-@@ -78,7 +80,8 @@ class ContextualSearchSessionHandle;
+@@ -71,6 +75,10 @@ namespace contextual_search {
+ class ContextualSearchSessionHandle;
+ }  // namespace contextual_search
+ 
++namespace cindra {
++struct ImportSummary;
++}
++
+ // WebUI host container for `chrome://new-tab-page`.
+ //
+ // Owns the WebUIDataSource (packaged resources, Content Security Policy, and
+@@ -78,7 +86,8 @@ class ContextualSearchSessionHandle;
  // interface bindings to `NewTabPageMojoHandlers`.
  class NewTabPageUI : public ui::MojoWebUIController,
                       public NtpCustomBackgroundServiceObserver,
@@ -3018,7 +3153,7 @@ index d069bdd7b6..e8f65737c0 100644
   public:
    explicit NewTabPageUI(content::WebUI* web_ui);
  
-@@ -166,6 +169,10 @@ class NewTabPageUI : public ui::MojoWebUIController,
+@@ -166,6 +175,10 @@ class NewTabPageUI : public ui::MojoWebUIController,
    contextual_search::ContextualSearchSessionHandle*
    GetOrCreateContextualSessionHandle();
  
@@ -3029,7 +3164,7 @@ index d069bdd7b6..e8f65737c0 100644
   private:
    // NtpCustomBackgroundServiceObserver:
    void OnCustomBackgroundImageUpdated() override;
-@@ -179,6 +186,11 @@ class NewTabPageUI : public ui::MojoWebUIController,
+@@ -179,6 +192,14 @@ class NewTabPageUI : public ui::MojoWebUIController,
    // Called when the NTP (re)loads. Sets mutable load time data.
    void OnLoad();
  
@@ -3037,24 +3172,37 @@ index d069bdd7b6..e8f65737c0 100644
 +  void HandleCindraCompleteSetup(const base::ListValue& args);
 +  void HandleCindraSetQuickLinks(const base::ListValue& args);
 +  void HandleCindraImportBackup(const base::ListValue& args);
++  void OnCindraBackupImported(bool ok,
++                              const cindra::ImportSummary& summary,
++                              const std::string& error);
 +
    raw_ptr<Profile> profile_;
    raw_ptr<NtpCustomBackgroundService> ntp_custom_background_service_;
    // Declared before `ntp_custom_background_service_observation_` so the
-@@ -188,6 +200,8 @@ class NewTabPageUI : public ui::MojoWebUIController,
+@@ -188,6 +209,10 @@ class NewTabPageUI : public ui::MojoWebUIController,
                            NtpCustomBackgroundServiceObserver>
        ntp_custom_background_service_observation_{this};
  
 +  scoped_refptr<ui::SelectFileDialog> cindra_backup_file_dialog_;
++  std::string cindra_backup_password_;
++  base::WeakPtrFactory<NewTabPageUI> cindra_weak_factory_{this};
 +
    WEB_UI_CONTROLLER_TYPE_DECL();
  };
  
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
-index b7c86748ba..fe4eb356c3 100644
+index b7c86748ba..d1a92c3f07 100644
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
-@@ -3165,6 +3165,10 @@ inline constexpr char kCpuPerformanceTierOverride[] =
+@@ -820,6 +820,7 @@ inline constexpr char kImportDialogBookmarks[] = "import_dialog_bookmarks";
+ inline constexpr char kImportDialogHistory[] = "import_dialog_history";
+ inline constexpr char kImportDialogSavedPasswords[] =
+     "import_dialog_saved_passwords";
++inline constexpr char kImportDialogCookies[] = "import_dialog_cookies";
+ inline constexpr char kImportDialogSearchEngine[] =
+     "import_dialog_search_engine";
+ 
+@@ -3165,6 +3166,10 @@ inline constexpr char kCpuPerformanceTierOverride[] =
  // Value indicating that the CPU performance tier has not been overridden.
  inline constexpr int kCpuPerformanceTierOverrideNone = -1;
  

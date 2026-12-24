@@ -107,6 +107,26 @@
       </div>
     </section>
 
+    <section class="links-panel" id="backup-password-panel" hidden role="dialog" aria-modal="true"
+             aria-labelledby="backup-password-title" aria-describedby="backup-password-description">
+      <div class="links-card">
+        <header class="links-head">
+          <div>
+            <h2 id="backup-password-title"></h2>
+            <p id="backup-password-description" class="links-subtitle"></p>
+          </div>
+        </header>
+        <label for="backup-password-input" id="backup-password-label"></label>
+        <input id="backup-password-input" class="link-input" type="password"
+               autocomplete="current-password" spellcheck="false">
+        <footer class="links-actions">
+          <span class="links-spacer"></span>
+          <button id="backup-password-cancel" class="btn-secondary" type="button"></button>
+          <button id="backup-password-continue" class="btn-primary" type="button"></button>
+        </footer>
+      </div>
+    </section>
+
     <script type="module" src="strings.m.js"></script>
     <script type="module">/*__CINDRA_JS__*/</script>
   </body>

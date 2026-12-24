@@ -105,10 +105,10 @@ index 3b0ebc6520..db6ec94217 100644
  </svg>
 diff --git a/chrome/browser/cindra/BUILD.gn b/chrome/browser/cindra/BUILD.gn
 new file mode 100644
-index 0000000000..09560dc224
+index 0000000000..3f48f61e40
 --- /dev/null
 +++ b/chrome/browser/cindra/BUILD.gn
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,34 @@
 +# Copyright 2026 The Cindra Authors
 +# Use of this source code is governed by a BSD-style license that can be
 +# found in the LICENSE file.
@@ -134,16 +134,21 @@ index 0000000000..09560dc224
 +    "//components/search_engines",
 +    "//components/user_data_importer/common",
 +    "//components/version_info",
++    "//content/public/browser",
++    "//crypto",
++    "//net",
++    "//services/network/public/mojom",
 +    "//sql",
++    "//third_party/boringssl",
 +    "//url",
 +  ]
 +}
 diff --git a/chrome/browser/cindra/cindra_backup_service.cc b/chrome/browser/cindra/cindra_backup_service.cc
 new file mode 100644
-index 0000000000..9e59bba12f
+index 0000000000..1fb74cf10f
 --- /dev/null
 +++ b/chrome/browser/cindra/cindra_backup_service.cc
-@@ -0,0 +1,592 @@
+@@ -0,0 +1,1257 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -153,6 +158,8 @@ index 0000000000..9e59bba12f
 +#include <stdint.h>
 +
 +#include <algorithm>
++#include <array>
++#include <cstdint>
 +#include <iterator>
 +#include <memory>
 +#include <optional>
@@ -162,17 +169,22 @@ index 0000000000..9e59bba12f
 +#include <utility>
 +#include <vector>
 +
++#include "base/base64.h"
++#include "base/containers/span.h"
 +#include "base/files/file_path.h"
 +#include "base/files/file_util.h"
 +#include "base/functional/bind.h"
++#include "base/functional/callback.h"
 +#include "base/json/json_reader.h"
 +#include "base/json/json_writer.h"
 +#include "base/logging.h"
 +#include "base/strings/string_number_conversions.h"
++#include "base/strings/string_util.h"
 +#include "base/strings/utf_string_conversions.h"
 +#include "base/threading/thread_restrictions.h"
 +#include "base/time/time.h"
 +#include "base/values.h"
++#include "build/build_config.h"
 +#include "chrome/browser/bookmarks/bookmark_model_factory.h"
 +#include "chrome/browser/history/history_service_factory.h"
 +#include "chrome/browser/importer/profile_writer.h"
@@ -190,15 +202,40 @@ index 0000000000..9e59bba12f
 +#include "components/user_data_importer/common/imported_bookmark_entry.h"
 +#include "components/user_data_importer/common/importer_data_types.h"
 +#include "components/version_info/version_info.h"
++#include "content/public/browser/storage_partition.h"
++#include "crypto/aead.h"
++#include "crypto/aes_cbc.h"
++#include "crypto/random.h"
++#include "crypto/sha2.h"
++#include "net/cookies/canonical_cookie.h"
++#include "net/cookies/cookie_access_result.h"
++#include "net/cookies/cookie_constants.h"
++#include "net/cookies/cookie_options.h"
++#include "net/cookies/cookie_partition_key.h"
++#include "net/cookies/cookie_util.h"
++#include "services/network/public/mojom/cookie_manager.mojom.h"
 +#include "sql/database.h"
 +#include "sql/statement.h"
++#include "third_party/boringssl/src/include/openssl/evp.h"
 +#include "url/gurl.h"
++
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>
++#include <wincrypt.h>
++#endif
 +
 +namespace cindra {
 +namespace {
 +
 +inline constexpr char kBackupFormat[] = "cindra-backup";
-+inline constexpr int kBackupFormatVersion = 1;
++inline constexpr int kBackupFormatVersion = 2;
++
++inline constexpr uint64_t kBackupScryptCost = 32768;
++inline constexpr uint64_t kBackupScryptBlockSize = 8;
++inline constexpr uint64_t kBackupScryptParallelization = 1;
++inline constexpr uint64_t kBackupScryptMaxMemory = 64ull * 1024ull * 1024ull;
++inline constexpr size_t kBackupSaltSize = 16;
++inline constexpr size_t kBackupNonceSize = 12;
 +
 +inline constexpr sql::Database::Tag kBackupDatabaseTag{"ChromeImporter"};
 +
@@ -349,6 +386,459 @@ index 0000000000..9e59bba12f
 +  return std::make_unique<TemplateURL>(data);
 +}
 +
++std::string BackupTimeToString(base::Time time) {
++  if (time.is_null()) {
++    return "0";
++  }
++  return base::NumberToString(
++      time.ToDeltaSinceWindowsEpoch().InMicroseconds());
++}
++
++std::string BackupCookieAad(std::string_view salt_b64) {
++  return std::string("cindra-backup:2:scrypt:") +
++         base::NumberToString(kBackupScryptCost) + ":" +
++         base::NumberToString(kBackupScryptBlockSize) + ":" +
++         base::NumberToString(kBackupScryptParallelization) + ":" +
++         std::string(salt_b64);
++}
++
++std::optional<base::DictValue> ReadJsonDictFile(const base::FilePath& path) {
++  std::string contents;
++  if (!base::ReadFileToString(path, &contents)) {
++    return std::nullopt;
++  }
++  return base::JSONReader::ReadDict(contents,
++                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++}
++
++base::DictValue CookieToBackupDict(const net::CanonicalCookie& cookie) {
++  base::DictValue dict;
++  dict.Set("name", cookie.Name());
++  dict.Set("value", cookie.Value());
++  dict.Set("domain", cookie.Domain());
++  dict.Set("path", cookie.Path());
++  dict.Set("secure", cookie.IsSecure());
++  dict.Set("httpOnly", cookie.IsHttpOnly());
++  dict.Set("sameSite", static_cast<int>(cookie.SameSite()));
++  dict.Set("priority", static_cast<int>(cookie.Priority()));
++  dict.Set("sourceScheme", static_cast<int>(cookie.SourceScheme()));
++  dict.Set("sourcePort", cookie.SourcePort());
++  dict.Set("sourceType", static_cast<int>(cookie.SourceType()));
++  dict.Set("creation", BackupTimeToString(cookie.CreationDate()));
++  dict.Set("expiry", BackupTimeToString(cookie.ExpiryDate()));
++  dict.Set("lastAccess", BackupTimeToString(cookie.LastAccessDate()));
++  dict.Set("lastUpdate", BackupTimeToString(cookie.LastUpdateDate()));
++  const std::optional<net::CookiePartitionKey>& partition =
++      cookie.PartitionKey();
++  if (partition.has_value()) {
++    auto serialized = net::CookiePartitionKey::Serialize(*partition);
++    if (serialized.has_value()) {
++      dict.Set("partitionKey", serialized->TopLevelSite());
++      dict.Set("hasCrossSiteAncestor",
++               serialized->has_cross_site_ancestor());
++    }
++  }
++  return dict;
++}
++
++std::optional<net::CookieSameSite> BackupSameSite(int value) {
++  if (value < -1 || value > 2) {
++    return std::nullopt;
++  }
++  return static_cast<net::CookieSameSite>(value);
++}
++
++net::CookiePriority BackupPriority(int value) {
++  if (value < 0 || value > 2) {
++    return net::COOKIE_PRIORITY_MEDIUM;
++  }
++  return static_cast<net::CookiePriority>(value);
++}
++
++net::CookieSourceScheme BackupSourceScheme(int value) {
++  if (value < 0 || value > 2) {
++    return net::CookieSourceScheme::kUnset;
++  }
++  return static_cast<net::CookieSourceScheme>(value);
++}
++
++net::CookieSourceType BackupSourceType(int value) {
++  switch (value) {
++    case 1:
++      return net::CookieSourceType::kHTTP;
++    case 2:
++      return net::CookieSourceType::kScript;
++    default:
++      return net::CookieSourceType::kOther;
++  }
++}
++
++std::unique_ptr<net::CanonicalCookie> CookieFromBackupDict(
++    const base::DictValue& dict) {
++  auto name = dict.FindStr("name");
++  auto value = dict.FindStr("value");
++  auto domain = dict.FindStr("domain");
++  auto path = dict.FindStr("path");
++  if (!name || !value || !domain || !path || domain->empty() || path->empty()) {
++    return nullptr;
++  }
++  const std::optional<int> same_site = dict.FindInt("sameSite");
++  if (!same_site.has_value()) {
++    return nullptr;
++  }
++  std::optional<net::CookieSameSite> parsed_same_site =
++      BackupSameSite(*same_site);
++  if (!parsed_same_site) {
++    return nullptr;
++  }
++  std::optional<net::CookiePartitionKey> partition_key;
++  auto site = dict.FindStr("partitionKey");
++  if (site && !site->empty()) {
++    auto parsed = net::CookiePartitionKey::FromStorage(
++        std::string(*site),
++        dict.FindBool("hasCrossSiteAncestor").value_or(false));
++    if (!parsed.has_value()) {
++      return nullptr;
++    }
++    partition_key = *parsed;
++  }
++  return net::CanonicalCookie::FromStorage(
++      std::string(*name), std::string(*value), std::string(*domain),
++      std::string(*path), ParseBackupTimestamp(dict, "creation"),
++      ParseBackupTimestamp(dict, "expiry"),
++      ParseBackupTimestamp(dict, "lastAccess"),
++      ParseBackupTimestamp(dict, "lastUpdate"),
++      dict.FindBool("secure").value_or(false),
++      dict.FindBool("httpOnly").value_or(false), *parsed_same_site,
++      BackupPriority(dict.FindInt("priority").value_or(1)),
++      std::move(partition_key),
++      BackupSourceScheme(dict.FindInt("sourceScheme").value_or(0)),
++      dict.FindInt("sourcePort").value_or(-1),
++      BackupSourceType(dict.FindInt("sourceType").value_or(0)),
++      net::CanonicalCookieFromStorageCallSite::kCookieManager);
++}
++
++base::ListValue CookiesToBackupList(
++    const std::vector<net::CanonicalCookie>& cookies) {
++  base::ListValue list;
++  for (const net::CanonicalCookie& cookie : cookies) {
++    list.Append(CookieToBackupDict(cookie));
++  }
++  return list;
++}
++
++std::vector<net::CanonicalCookie> CookiesFromBackupList(
++    const base::ListValue& list,
++    int* skipped) {
++  std::vector<net::CanonicalCookie> cookies;
++  for (const base::Value& item : list) {
++    const base::DictValue* dict = item.GetIfDict();
++    if (!dict) {
++      ++(*skipped);
++      continue;
++    }
++    std::unique_ptr<net::CanonicalCookie> cookie =
++        CookieFromBackupDict(*dict);
++    if (!cookie) {
++      ++(*skipped);
++      continue;
++    }
++    cookies.push_back(std::move(*cookie));
++  }
++  return cookies;
++}
++
++using CookieInsertCallback = base::OnceCallback<void(int imported, int skipped)>;
++
++struct CookieInsertState {
++  size_t remaining = 0;
++  int imported = 0;
++  int skipped = 0;
++  CookieInsertCallback done;
++};
++
++void InsertCookies(Profile* profile,
++                   std::vector<net::CanonicalCookie> cookies,
++                   CookieInsertCallback callback) {
++  if (cookies.empty()) {
++    std::move(callback).Run(0, 0);
++    return;
++  }
++  network::mojom::CookieManager* manager =
++      profile->GetDefaultStoragePartition()->GetCookieManagerForBrowserProcess();
++  if (!manager) {
++    std::move(callback).Run(0, static_cast<int>(cookies.size()));
++    return;
++  }
++  auto state = std::make_shared<CookieInsertState>();
++  state->remaining = cookies.size();
++  state->done = std::move(callback);
++  for (const net::CanonicalCookie& cookie : cookies) {
++    net::CookieOptions options;
++    options.set_include_httponly();
++    options.set_same_site_cookie_context(
++        net::CookieOptions::SameSiteCookieContext::MakeInclusive());
++    const GURL source_url =
++        net::cookie_util::CookieOriginToURL(cookie.Domain(), cookie.IsSecure());
++    manager->SetCanonicalCookie(
++        cookie, source_url, options,
++        base::BindOnce(
++            [](std::shared_ptr<CookieInsertState> state,
++               net::CookieAccessResult result) {
++              if (result.status.IsInclude()) {
++                ++state->imported;
++              } else {
++                ++state->skipped;
++              }
++              if (--state->remaining == 0) {
++                std::move(state->done).Run(state->imported, state->skipped);
++              }
++            },
++            state));
++  }
++}
++
++std::optional<std::array<uint8_t, 32>> DeriveBackupKey(
++    const std::string& password,
++    base::span<const uint8_t> salt) {
++  if (password.empty()) {
++    return std::nullopt;
++  }
++  std::array<uint8_t, 32> key = {};
++  const int ok = EVP_PBE_scrypt(
++      password.data(), password.size(), salt.data(), salt.size(),
++      kBackupScryptCost, kBackupScryptBlockSize, kBackupScryptParallelization,
++      kBackupScryptMaxMemory, key.data(), key.size());
++  if (ok != 1) {
++    return std::nullopt;
++  }
++  return key;
++}
++
++#if BUILDFLAG(IS_WIN)
++std::optional<std::vector<uint8_t>> UnprotectDpapi(
++    base::span<const uint8_t> data) {
++  if (data.empty()) {
++    return std::nullopt;
++  }
++  DATA_BLOB input = {};
++  input.pbData = const_cast<BYTE*>(data.data());
++  input.cbData = static_cast<DWORD>(data.size());
++  DATA_BLOB output = {};
++  if (!::CryptUnprotectData(&input, nullptr, nullptr, nullptr, nullptr,
++                            CRYPTPROTECT_UI_FORBIDDEN, &output)) {
++    return std::nullopt;
++  }
++  const base::span<const uint8_t> plain = UNSAFE_BUFFERS(
++      base::span<const uint8_t>(output.pbData, output.cbData));
++  std::vector<uint8_t> result(plain.begin(), plain.end());
++  ::LocalFree(output.pbData);
++  return result;
++}
++
++std::vector<uint8_t> GetChromeLegacyMasterKey(
++    const base::FilePath& profile_path) {
++  const base::FilePath local_state =
++      profile_path.DirName().AppendASCII("Local State");
++  std::optional<base::DictValue> state = ReadJsonDictFile(local_state);
++  if (!state) {
++    return {};
++  }
++  const base::DictValue* os_crypt = state->FindDict("os_crypt");
++  if (!os_crypt) {
++    return {};
++  }
++  auto encoded = os_crypt->FindStr("encrypted_key");
++  if (!encoded || encoded->empty()) {
++    return {};
++  }
++  std::optional<std::vector<uint8_t>> decoded = base::Base64Decode(*encoded);
++  if (!decoded || decoded->size() <= 5 || (*decoded)[0] != 'D' ||
++      (*decoded)[1] != 'P' || (*decoded)[2] != 'A' ||
++      (*decoded)[3] != 'P' || (*decoded)[4] != 'I') {
++    return {};
++  }
++  std::optional<std::vector<uint8_t>> key =
++      UnprotectDpapi(base::span<const uint8_t>(*decoded).subspan(size_t{5}));
++  if (!key || key->size() != 32) {
++    return {};
++  }
++  return *key;
++}
++#endif  // BUILDFLAG(IS_WIN)
++
++std::optional<std::string> DecryptChromeV10OrV20Gcm(
++    base::span<const uint8_t> key,
++    const std::string& encrypted_value) {
++  if (key.size() != 32 || encrypted_value.size() <= 3 + 12 + 16) {
++    return std::nullopt;
++  }
++  const base::span<const uint8_t> blob =
++      base::as_byte_span(encrypted_value).subspan(size_t{3});
++  const base::span<const uint8_t> nonce = blob.first(size_t{12});
++  const base::span<const uint8_t> ciphertext = blob.subspan(size_t{12});
++  std::optional<std::vector<uint8_t>> plain = crypto::aead::Open(
++      crypto::aead::AES_256_GCM, key, ciphertext, nonce,
++      base::span<const uint8_t>());
++  if (!plain) {
++    return std::nullopt;
++  }
++  return std::string(plain->begin(), plain->end());
++}
++
++std::optional<std::string> DecryptChromeCookieValue(
++    const std::string& host_key,
++    const std::string& encrypted_value,
++    base::span<const uint8_t> legacy_key,
++    base::span<const uint8_t> app_bound_key) {
++  std::optional<std::string> plain;
++  if (encrypted_value.size() < 3) {
++    return std::nullopt;
++  }
++  if (encrypted_value.compare(0, 3, "v20") == 0) {
++#if BUILDFLAG(IS_WIN)
++    plain = DecryptChromeV10OrV20Gcm(app_bound_key, encrypted_value);
++#else
++    return std::nullopt;
++#endif
++  } else if (encrypted_value.compare(0, 3, "v10") == 0) {
++#if BUILDFLAG(IS_WIN)
++    plain = DecryptChromeV10OrV20Gcm(legacy_key, encrypted_value);
++#else
++    static constexpr auto kV10Key = std::to_array<uint8_t>({
++        0xfd, 0x62, 0x1f, 0xe5, 0xa2, 0xb4, 0x02, 0x53,
++        0x9d, 0xfa, 0x14, 0x7c, 0xa9, 0x27, 0x27, 0x78});
++    static constexpr auto kV10Iv = std::to_array<uint8_t>({
++        ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
++        ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '});
++    if ((encrypted_value.size() - 3) % crypto::aes_cbc::kBlockSize != 0) {
++      return std::nullopt;
++    }
++    auto decrypted = crypto::aes_cbc::Decrypt(
++        base::span<const uint8_t>(kV10Key),
++        base::span<const uint8_t, crypto::aes_cbc::kBlockSize>(kV10Iv),
++        base::as_byte_span(encrypted_value).subspan(size_t{3}));
++    if (!decrypted) {
++      return std::nullopt;
++    }
++    plain = std::string(decrypted->begin(), decrypted->end());
++#endif
++  } else {
++    return std::nullopt;
++  }
++  if (!plain) {
++    return std::nullopt;
++  }
++  const std::string hash = crypto::SHA256HashString(host_key);
++  if (plain->size() < hash.size() ||
++      plain->compare(0, hash.size(), hash) != 0) {
++    return std::nullopt;
++  }
++  return plain->substr(hash.size());
++}
++
++struct ChromeCookieReadResult {
++  std::vector<net::CanonicalCookie> cookies;
++  int skipped = 0;
++};
++
++ChromeCookieReadResult ReadChromeCookiesFromDatabase(
++    const base::FilePath& profile_path,
++    const std::vector<uint8_t>& app_bound_key) {
++  ChromeCookieReadResult result;
++  const base::FilePath network_dir = profile_path.AppendASCII("Network");
++  if (!base::PathExists(network_dir.AppendASCII("Cookies"))) {
++    return result;
++  }
++  base::FilePath temp_dir;
++  if (!base::CreateNewTempDirectory(FILE_PATH_LITERAL("cindra-cookies-"),
++                                    &temp_dir)) {
++    return result;
++  }
++  std::vector<uint8_t> legacy_key;
++#if BUILDFLAG(IS_WIN)
++  legacy_key = GetChromeLegacyMasterKey(profile_path);
++#endif
++  {
++    std::unique_ptr<sql::Database> db =
++        CopyAndOpenDatabase(network_dir, "Cookies", temp_dir);
++    if (!db) {
++      base::DeletePathRecursively(temp_dir);
++      return result;
++    }
++    const char query[] =
++        "SELECT creation_utc, host_key, top_frame_site_key, name, value, "
++        "path, expires_utc, is_secure, is_httponly, last_access_utc, "
++        "has_expires, is_persistent, priority, encrypted_value, samesite, "
++        "source_scheme, source_port, last_update_utc, source_type, "
++        "has_cross_site_ancestor FROM cookies";
++    sql::Statement s(db->GetUniqueStatement(query));
++    if (s.is_valid()) {
++      while (s.Step()) {
++        const std::string host_key = s.ColumnString(1);
++        const std::string name = s.ColumnString(3);
++        std::string value = s.ColumnString(4);
++        const std::string path = s.ColumnString(5);
++        const std::string encrypted_value = s.ColumnString(13);
++        if (!value.empty() && !encrypted_value.empty()) {
++          ++result.skipped;
++          continue;
++        }
++        if (!encrypted_value.empty()) {
++          std::optional<std::string> decrypted = DecryptChromeCookieValue(
++              host_key, encrypted_value, legacy_key, app_bound_key);
++          if (!decrypted) {
++            ++result.skipped;
++            continue;
++          }
++          value = std::move(*decrypted);
++        }
++        std::optional<net::CookiePartitionKey> partition_key;
++        const std::string top_frame_site_key = s.ColumnString(2);
++        if (!top_frame_site_key.empty()) {
++          auto parsed = net::CookiePartitionKey::FromStorage(
++              top_frame_site_key, s.ColumnInt(19) != 0);
++          if (!parsed.has_value()) {
++            ++result.skipped;
++            continue;
++          }
++          partition_key = *parsed;
++        }
++        const int samesite_raw = s.ColumnInt(14);
++        const std::optional<net::CookieSameSite> same_site =
++            BackupSameSite(samesite_raw == 3 ? -1 : samesite_raw);
++        if (!same_site) {
++          ++result.skipped;
++          continue;
++        }
++        const bool is_persistent = s.ColumnInt(11) != 0;
++        const base::Time expiry =
++            is_persistent ? s.ColumnTime(6) : base::Time();
++        int source_type_raw = s.ColumnInt(18);
++        if (source_type_raw == 0) {
++          source_type_raw = 3;
++        }
++        std::unique_ptr<net::CanonicalCookie> cookie =
++            net::CanonicalCookie::FromStorage(
++                name, value, host_key, path, s.ColumnTime(0), expiry,
++                s.ColumnTime(9), s.ColumnTime(17), s.ColumnInt(7) != 0,
++                s.ColumnInt(8) != 0, *same_site,
++                BackupPriority(s.ColumnInt(12)), std::move(partition_key),
++                BackupSourceScheme(s.ColumnInt(15)), s.ColumnInt(16),
++                BackupSourceType(source_type_raw),
++                net::CanonicalCookieFromStorageCallSite::kCookieManager);
++        if (!cookie) {
++          ++result.skipped;
++          continue;
++        }
++        result.cookies.push_back(std::move(*cookie));
++      }
++    }
++  }
++  base::DeletePathRecursively(temp_dir);
++  return result;
++}
++
 +}  // namespace
 +
 +std::string DefaultQuickLinksJson() {
@@ -397,6 +887,7 @@ index 0000000000..9e59bba12f
 +  exported_options.Set("history", options.history);
 +  exported_options.Set("preferences", options.preferences);
 +  exported_options.Set("searchEngines", options.search_engines);
++  exported_options.Set("cookies", options.cookies);
 +  backup.Set("options", std::move(exported_options));
 +
 +  const base::FilePath profile_path = profile->GetPath();
@@ -519,18 +1010,85 @@ index 0000000000..9e59bba12f
 +  return backup;
 +}
 +
++void BuildBackupAsync(Profile* profile,
++                      const BackupOptions& options,
++                      BuildBackupCallback callback) {
++  base::DictValue backup = BuildBackup(profile, options);
++  if (!options.cookies) {
++    std::move(callback).Run(std::move(backup));
++    return;
++  }
++  network::mojom::CookieManager* manager =
++      profile->GetDefaultStoragePartition()->GetCookieManagerForBrowserProcess();
++  if (!manager) {
++    backup.Set("cookies", base::ListValue());
++    std::move(callback).Run(std::move(backup));
++    return;
++  }
++  manager->GetAllCookies(base::BindOnce(
++      [](base::DictValue backup, BuildBackupCallback callback,
++         const std::vector<net::CanonicalCookie>& cookies) {
++        backup.Set("cookies", CookiesToBackupList(cookies));
++        std::move(callback).Run(std::move(backup));
++      },
++      std::move(backup), std::move(callback)));
++}
++
 +bool WriteBackupFile(const base::FilePath& path,
 +                     const base::DictValue& backup,
++                     const std::string& password,
 +                     std::string* error) {
-+  std::string json;
++  if (password.empty()) {
++    if (error) {
++      *error = "password_required";
++    }
++    return false;
++  }
++  std::string inner_json;
 +  if (!base::JSONWriter::WriteWithOptions(
-+          backup, base::JSONWriter::OPTIONS_PRETTY_PRINT, &json)) {
++          backup, base::JSONWriter::OPTIONS_PRETTY_PRINT, &inner_json)) {
 +    if (error) {
 +      *error = "serialization_failed";
 +    }
 +    return false;
 +  }
-+  if (!base::WriteFile(path, json)) {
++  const std::vector<uint8_t> salt = crypto::RandBytesAsVector(kBackupSaltSize);
++  const std::vector<uint8_t> nonce =
++      crypto::RandBytesAsVector(kBackupNonceSize);
++  std::optional<std::array<uint8_t, 32>> key = DeriveBackupKey(password, salt);
++  if (!key) {
++    if (error) {
++      *error = "encryption_failed";
++    }
++    return false;
++  }
++  const std::string salt_b64 = base::Base64Encode(salt);
++  const std::string nonce_b64 = base::Base64Encode(nonce);
++  const std::string aad = BackupCookieAad(salt_b64);
++  std::vector<uint8_t> ciphertext = crypto::aead::Seal(
++      crypto::aead::AES_256_GCM, base::span<const uint8_t>(*key),
++      base::as_byte_span(inner_json), nonce, base::as_byte_span(aad));
++  base::DictValue envelope;
++  envelope.Set("format", kBackupFormat);
++  envelope.Set("formatVersion", kBackupFormatVersion);
++  envelope.Set("encrypted", true);
++  envelope.Set("kdf", "scrypt");
++  envelope.Set("kdfCost", static_cast<int>(kBackupScryptCost));
++  envelope.Set("kdfBlockSize", static_cast<int>(kBackupScryptBlockSize));
++  envelope.Set("kdfParallelization",
++               static_cast<int>(kBackupScryptParallelization));
++  envelope.Set("salt", salt_b64);
++  envelope.Set("nonce", nonce_b64);
++  envelope.Set("ciphertext", base::Base64Encode(ciphertext));
++  std::string envelope_json;
++  if (!base::JSONWriter::WriteWithOptions(
++          envelope, base::JSONWriter::OPTIONS_PRETTY_PRINT, &envelope_json)) {
++    if (error) {
++      *error = "serialization_failed";
++    }
++    return false;
++  }
++  if (!base::WriteFile(path, envelope_json)) {
 +    if (error) {
 +      *error = "write_failed";
 +    }
@@ -540,6 +1098,7 @@ index 0000000000..9e59bba12f
 +}
 +
 +bool ReadBackupFile(const base::FilePath& path,
++                    const std::string& password,
 +                    base::DictValue* backup,
 +                    std::string* error) {
 +  std::string contents;
@@ -570,26 +1129,102 @@ index 0000000000..9e59bba12f
 +    }
 +    return false;
 +  }
-+  *backup = std::move(*parsed);
-+  return true;
-+}
-+
-+bool ImportBackup(Profile* profile,
-+                  const base::DictValue& backup,
-+                  ImportSummary* summary,
-+                  std::string* error) {
-+  if (backup.FindStr("format") != kBackupFormat) {
++  if (*version == 1) {
++    *backup = std::move(*parsed);
++    return true;
++  }
++  if (!parsed->FindBool("encrypted").value_or(false)) {
 +    if (error) {
 +      *error = "invalid_format";
 +    }
 +    return false;
 +  }
-+  const std::optional<int> version = backup.FindInt("formatVersion");
-+  if (!version || *version < 1 || *version > kBackupFormatVersion) {
++  if (password.empty()) {
++    if (error) {
++      *error = "password_required";
++    }
++    return false;
++  }
++  auto kdf = parsed->FindStr("kdf");
++  auto salt_b64 = parsed->FindStr("salt");
++  auto nonce_b64 = parsed->FindStr("nonce");
++  auto ciphertext_b64 = parsed->FindStr("ciphertext");
++  if (!kdf || *kdf != "scrypt" || !salt_b64 || !nonce_b64 ||
++      !ciphertext_b64 || parsed->FindInt("kdfCost").value_or(0) !=
++                             static_cast<int>(kBackupScryptCost) ||
++      parsed->FindInt("kdfBlockSize").value_or(0) !=
++          static_cast<int>(kBackupScryptBlockSize) ||
++      parsed->FindInt("kdfParallelization").value_or(0) !=
++          static_cast<int>(kBackupScryptParallelization)) {
++    if (error) {
++      *error = "invalid_format";
++    }
++    return false;
++  }
++  std::optional<std::vector<uint8_t>> salt = base::Base64Decode(*salt_b64);
++  std::optional<std::vector<uint8_t>> nonce = base::Base64Decode(*nonce_b64);
++  std::optional<std::vector<uint8_t>> ciphertext =
++      base::Base64Decode(*ciphertext_b64);
++  if (!salt || salt->size() != kBackupSaltSize || !nonce ||
++      nonce->size() != kBackupNonceSize || !ciphertext) {
++    if (error) {
++      *error = "invalid_format";
++    }
++    return false;
++  }
++  std::optional<std::array<uint8_t, 32>> key = DeriveBackupKey(password, *salt);
++  if (!key) {
++    if (error) {
++      *error = "wrong_password";
++    }
++    return false;
++  }
++  const std::string aad = BackupCookieAad(*salt_b64);
++  std::optional<std::vector<uint8_t>> plaintext = crypto::aead::Open(
++      crypto::aead::AES_256_GCM, base::span<const uint8_t>(*key), *ciphertext,
++      *nonce, base::as_byte_span(aad));
++  if (!plaintext) {
++    if (error) {
++      *error = "wrong_password";
++    }
++    return false;
++  }
++  std::string inner_json(plaintext->begin(), plaintext->end());
++  std::optional<base::DictValue> inner = base::JSONReader::ReadDict(
++      inner_json, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++  if (!inner || inner->FindStr("format") != kBackupFormat) {
++    if (error) {
++      *error = "invalid_format";
++    }
++    return false;
++  }
++  const std::optional<int> inner_version = inner->FindInt("formatVersion");
++  if (!inner_version || *inner_version < 1 ||
++      *inner_version > kBackupFormatVersion) {
 +    if (error) {
 +      *error = "unsupported_version";
 +    }
 +    return false;
++  }
++  *backup = std::move(*inner);
++  return true;
++}
++
++void ImportBackupAsync(Profile* profile,
++                       const base::DictValue& backup,
++                       ImportSummaryCallback callback) {
++  auto fail = [&](const char* error) {
++    std::move(callback).Run(false, ImportSummary(),
++                            error ? std::string(error) : std::string());
++  };
++  if (backup.FindStr("format") != kBackupFormat) {
++    fail("invalid_format");
++    return;
++  }
++  const std::optional<int> version = backup.FindInt("formatVersion");
++  if (!version || *version < 1 || *version > kBackupFormatVersion) {
++    fail("unsupported_version");
++    return;
 +  }
 +
 +  ImportSummary result;
@@ -602,10 +1237,8 @@ index 0000000000..9e59bba12f
 +      bookmarks::BookmarkModel* model =
 +          BookmarkModelFactory::GetForBrowserContext(profile);
 +      if (!model || !model->loaded()) {
-+        if (error) {
-+          *error = "bookmarks_not_ready";
-+        }
-+        return false;
++        fail("bookmarks_not_ready");
++        return;
 +      }
 +      std::vector<user_data_importer::ImportedBookmarkEntry> entries;
 +      int count = 0;
@@ -729,19 +1362,56 @@ index 0000000000..9e59bba12f
 +    }
 +  }
 +
-+  if (summary) {
-+    *summary = result;
++  // Cookies (format v2).
++  std::vector<net::CanonicalCookie> cookies;
++  if (const base::ListValue* cookie_list = backup.FindList("cookies")) {
++    int skipped = 0;
++    cookies = CookiesFromBackupList(*cookie_list, &skipped);
 +  }
-+  return true;
++  if (cookies.empty()) {
++    std::move(callback).Run(true, result, std::string());
++    return;
++  }
++  InsertCookies(
++      profile, std::move(cookies),
++      base::BindOnce(
++          [](ImportSummary result, ImportSummaryCallback callback,
++             int imported, int skipped) {
++            result.cookies = imported;
++            std::move(callback).Run(true, result, std::string());
++          },
++          result, std::move(callback)));
++}
++
++void ImportChromeCookies(Profile* profile,
++                         const base::FilePath& chrome_profile_path,
++                         const std::vector<uint8_t>& app_bound_key,
++                         ChromeCookieImportCallback callback) {
++  ChromeCookieReadResult read =
++      ReadChromeCookiesFromDatabase(chrome_profile_path, app_bound_key);
++  const int parse_skipped = read.skipped;
++  if (read.cookies.empty()) {
++    std::move(callback).Run(0, parse_skipped, std::string());
++    return;
++  }
++  InsertCookies(
++      profile, std::move(read.cookies),
++      base::BindOnce(
++          [](ChromeCookieImportCallback callback, int parse_skipped,
++             int imported, int insert_skipped) {
++            std::move(callback).Run(
++                imported, parse_skipped + insert_skipped, std::string());
++          },
++          std::move(callback), parse_skipped));
 +}
 +
 +}  // namespace cindra
 diff --git a/chrome/browser/cindra/cindra_backup_service.h b/chrome/browser/cindra/cindra_backup_service.h
 new file mode 100644
-index 0000000000..902a8e1d7b
+index 0000000000..400d7f3e62
 --- /dev/null
 +++ b/chrome/browser/cindra/cindra_backup_service.h
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,102 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -749,8 +1419,13 @@ index 0000000000..902a8e1d7b
 +#ifndef CHROME_BROWSER_CINDRA_CINDRA_BACKUP_SERVICE_H_
 +#define CHROME_BROWSER_CINDRA_CINDRA_BACKUP_SERVICE_H_
 +
-+#include <string>
++#include <stddef.h>
++#include <stdint.h>
 +
++#include <string>
++#include <vector>
++
++#include "base/functional/callback.h"
 +#include "base/files/file_path.h"
 +#include "base/values.h"
 +
@@ -766,6 +1441,7 @@ index 0000000000..902a8e1d7b
 +  bool history = true;
 +  bool preferences = true;
 +  bool search_engines = true;
++  bool cookies = true;
 +};
 +
 +// Default quick links for a fresh Cindra profile.
@@ -774,18 +1450,31 @@ index 0000000000..902a8e1d7b
 +// True when `json` is a valid Cindra quick-links list (possibly empty).
 +bool IsValidQuickLinksJson(const std::string& json);
 +
-+// Builds a versioned JSON backup of local profile data. Bookmarks and history
-+// are exported from copies of the profile databases so a running browser is
-+// never modified.
++// Builds a versioned backup of local profile data. Bookmarks and history are
++// exported from copies of the profile databases so a running browser is never
++// modified. Cookies are added asynchronously by BuildBackupAsync because they
++// live in the network service.
 +base::DictValue BuildBackup(Profile* profile, const BackupOptions& options);
 +
-+// Writes `backup` to `path` as UTF-8 pretty-printed JSON.
++// Asynchronously collects cookies and calls `callback` with the complete inner
++// backup dictionary (format version 2, not yet encrypted).
++using BuildBackupCallback = base::OnceCallback<void(base::DictValue)>;
++void BuildBackupAsync(Profile* profile,
++                      const BackupOptions& options,
++                      BuildBackupCallback callback);
++
++// Writes `backup` to `path` as a password-encrypted format v2 envelope.
++// `password` must not be empty.
 +bool WriteBackupFile(const base::FilePath& path,
 +                     const base::DictValue& backup,
++                     const std::string& password,
 +                     std::string* error);
 +
-+// Reads and validates a .cindra backup file.
++// Reads and validates a v1 plaintext or v2 encrypted .cindra backup file.
++// Returns "password_required" for an encrypted file with an empty password and
++// "wrong_password" when authentication fails.
 +bool ReadBackupFile(const base::FilePath& path,
++                    const std::string& password,
 +                    base::DictValue* backup,
 +                    std::string* error);
 +
@@ -794,16 +1483,33 @@ index 0000000000..902a8e1d7b
 +  int history = 0;
 +  int search_engines = 0;
 +  int preferences = 0;
++  int cookies = 0;
 +};
 +
-+// Merges a parsed backup into `profile`. Existing data is preserved: bookmarks
-+// from a non-empty bookmark bar are placed in a "Backup Cindra" folder, history
-+// entries are merged, and preferences are applied only when the backing pref
-+// exists and is not managed.
-+bool ImportBackup(Profile* profile,
-+                  const base::DictValue& backup,
-+                  ImportSummary* summary,
-+                  std::string* error);
++using ImportSummaryCallback =
++    base::OnceCallback<void(bool ok,
++                            const ImportSummary& summary,
++                            const std::string& error)>;
++
++// Merges a parsed backup into `profile` and inserts cookies asynchronously.
++// Existing data is preserved: bookmarks from a non-empty bookmark bar are
++// placed in a "Backup Cindra" folder, history entries are merged, and
++// preferences are applied only when the backing pref exists and is not managed.
++void ImportBackupAsync(Profile* profile,
++                       const base::DictValue& backup,
++                       ImportSummaryCallback callback);
++
++// Imports cookies from a Chrome profile's Network/Cookies SQLite database into
++// `profile` using its CookieManager. `app_bound_key` is the unwrapped Chrome
++// v20 key when available. `callback(imported, skipped, error)` is called on the
++// UI thread. On Linux v11 cookies protected by the desktop keyring are counted
++// as skipped.
++using ChromeCookieImportCallback =
++    base::OnceCallback<void(int imported, int skipped, const std::string& error)>;
++void ImportChromeCookies(Profile* profile,
++                         const base::FilePath& chrome_profile_path,
++                         const std::vector<uint8_t>& app_bound_key,
++                         ChromeCookieImportCallback callback);
 +
 +}  // namespace cindra
 +
@@ -866,7 +1572,7 @@ index efc65967cf..8961fdcb90 100644
      bookmarksBar: visible,
      defaultBrowser: visible,
 diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
-index e7626eeec5..a3574a5c7c 100644
+index e7626eeec5..82039e77b1 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.html.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
 @@ -3,11 +3,6 @@
@@ -881,7 +1587,7 @@ index e7626eeec5..a3574a5c7c 100644
  
  import type {SettingsPeoplePageElement} from './people_page.js';
  
-@@ -15,136 +10,62 @@ export function getHtml(this: SettingsPeoplePageElement) {
+@@ -15,136 +10,95 @@ export function getHtml(this: SettingsPeoplePageElement) {
    return html`<!--_html_template_start_-->
  <settings-section page-title="$i18n{peoplePageTitle}">
    <div>
@@ -1026,7 +1732,7 @@ index e7626eeec5..a3574a5c7c 100644
 -</if>
 +    <div id="cindra-backup-note" class="cr-row continuation secondary"
 +        role="note">
-+      $i18n{cindraBackupNote}
++      ${this.getCindraBackupNote_()}
 +    </div>
  
 +    <div id="cindraBackupStatus" class="cr-row continuation secondary"
@@ -1043,7 +1749,39 @@ index e7626eeec5..a3574a5c7c 100644
 -      @close="${this.onDisconnectDialogClose_}">
 -  </settings-signout-dialog>
 -` : ''}
--
++  <cr-dialog id="cindra-backup-password-dialog"
++      close-text="$i18n{close}">
++    <div slot="title">${this.getCindraBackupPasswordTitle_()}</div>
++    <div slot="body">
++      <p class="secondary">${this.getCindraBackupPasswordDescription_()}</p>
++      <cr-input id="cindraBackupPassword" type="password"
++          label="${this.getCindraBackupPasswordLabel_()}"
++          autocomplete="current-password" spellcheck="false">
++      </cr-input>
++      <cr-input id="cindraBackupPasswordConfirm" type="password"
++          label="${this.getCindraBackupPasswordConfirmLabel_()}"
++          autocomplete="new-password" spellcheck="false"
++          ?hidden="${!this.isCindraBackupExport_()}">
++      </cr-input>
++      <div id="cindraBackupPasswordError" class="secondary"
++          role="alert" ?hidden="${!this.cindraBackupPasswordError_}">
++        ${this.cindraBackupPasswordError_}
++      </div>
++    </div>
++    <div slot="button-container">
++      <cr-button id="cindraBackupPasswordCancel"
++          @click="${this.onCindraBackupPasswordCancelClick_}">
++        $i18n{cancel}
++      </cr-button>
++      <cr-button id="cindraBackupPasswordContinue" class="action-button"
++          @click="${this.onCindraBackupPasswordConfirmClick_}">
++        ${this.getCindraBackupPasswordContinueLabel_()}
++      </cr-button>
++    </div>
++  </cr-dialog>
++</if>
+ 
++<if expr="not is_chromeos">
  ${this.showImportDataDialog_ ? html`
    <settings-import-data-dialog @close="${this.onImportDataDialogClose_}">
    </settings-import-data-dialog>
@@ -1054,10 +1792,31 @@ index e7626eeec5..a3574a5c7c 100644
    <span>$i18n{syncSettingsSavedToast}</span>
  </cr-toast>
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 178356d560..10f31e9035 100644
+index 178356d560..7c0fa5106b 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
-@@ -39,7 +39,6 @@ import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
+@@ -6,9 +6,11 @@
+  * @fileoverview
+  * 'settings-people-page' is the settings page containing sign-in settings.
+  */
++import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
+ import 'chrome://resources/cr_elements/cr_icon/cr_icon.js';
+ import 'chrome://resources/cr_elements/cr_button/cr_button.js';
+ import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
++import 'chrome://resources/cr_elements/cr_input/cr_input.js';
+ import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
+ import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
+ import 'chrome://resources/cr_elements/icons.html.js';
+@@ -32,6 +34,8 @@ import {SignedInState, StatusAction, SyncBrowserProxyImpl} from '/shared/setting
+ // <if expr="is_chromeos">
+ import {convertImageSequenceToPng} from 'chrome://resources/ash/common/cr_picture/png.js';
+ // </if>
++import type {CrDialogElement} from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
++import type {CrInputElement} from 'chrome://resources/cr_elements/cr_input/cr_input.js';
+ import type {CrToastElement} from 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
+ import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+ import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
+@@ -39,7 +43,6 @@ import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
  import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
  // </if>
  import {getImage} from 'chrome://resources/js/icon.js';
@@ -1065,7 +1824,7 @@ index 178356d560..10f31e9035 100644
  import {isChromeOS} from 'chrome://resources/js/platform.js';
  // <if expr="not is_chromeos">
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -59,6 +58,7 @@ import {AccountManagerBrowserProxyImpl} from './account_manager_browser_proxy.js
+@@ -59,6 +62,7 @@ import {AccountManagerBrowserProxyImpl} from './account_manager_browser_proxy.js
  // </if>
  import {getCss} from './people_page.css.js';
  import {getHtml} from './people_page.html.js';
@@ -1073,15 +1832,17 @@ index 178356d560..10f31e9035 100644
  
  export interface SettingsPeoplePageElement {
    $: {
-@@ -124,6 +124,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -124,6 +128,9 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
        shouldShowGoogleAccount_: {type: Boolean},
        showImportDataDialog_: {type: Boolean},
        showSignoutDialog_: {type: Boolean},
 +      cindraBackupStatus_: {type: String},
++      cindraBackupPasswordAction_: {type: String},
++      cindraBackupPasswordError_: {type: String},
        // </if>
      };
    }
-@@ -137,31 +138,24 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -137,31 +144,26 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
     * migrated, this should be removed, and UIs hidden behind it should
     * become default.
     */
@@ -1116,10 +1877,12 @@ index 178356d560..10f31e9035 100644
 -  protected accessor showSignoutDialog_: boolean = false;
 +  private accessor showSignoutDialog_: boolean = false;
 +  accessor cindraBackupStatus_: string = '';
++  accessor cindraBackupPasswordAction_: string = '';
++  accessor cindraBackupPasswordError_: string = '';
    // </if>
  
    private syncBrowserProxy_: SyncBrowserProxy =
-@@ -202,9 +196,64 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -202,9 +204,208 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
      this.addWebUiListener('sync-settings-saved', () => {
        this.$.toast.show();
      });
@@ -1134,17 +1897,150 @@ index 178356d560..10f31e9035 100644
 +          history?: number,
 +          preferences?: number,
 +          searchEngines?: number,
++          cookies?: number,
 +        }) => this.handleCindraBackupStatus_(status));
      // </if>
    }
  
 +  // <if expr="not is_chromeos">
++  private isCindraBackupItalian_(): boolean {
++    return (document.documentElement.lang || '')
++        .toLowerCase()
++        .startsWith('it');
++  }
++
++  protected getCindraBackupNote_(): string {
++    return this.isCindraBackupItalian_() ?
++        'Backup cifrato con password: include preferiti, cronologia, ' +
++            'impostazioni, motori di ricerca e cookie/sessioni di accesso. ' +
++            'Le password non sono incluse.' :
++        'Password-encrypted backup: includes bookmarks, history, settings, ' +
++            'search engines and cookies/sign-in sessions. Passwords are not ' +
++            'included.';
++  }
++
++  protected getCindraBackupPasswordTitle_(): string {
++    if (this.isCindraBackupItalian_()) {
++      return this.cindraBackupPasswordAction_ === 'export' ?
++          'Password per il backup' : 'Password del backup';
++    }
++    return this.cindraBackupPasswordAction_ === 'export' ?
++        'Password for backup' : 'Backup password';
++  }
++
++  protected getCindraBackupPasswordDescription_(): string {
++    if (this.isCindraBackupItalian_()) {
++      return this.cindraBackupPasswordAction_ === 'export' ?
++          'Scegli una password per cifrare il backup. Ti servirà per ' +
++              'ripristinarlo su questo o un altro dispositivo.' :
++          'Inserisci la password del backup. Per i backup precedenti non ' +
++              'cifrati puoi lasciare vuoto.';
++    }
++    return this.cindraBackupPasswordAction_ === 'export' ?
++        'Choose a password to encrypt the backup. You will need it to ' +
++            'restore it on this or another device.' :
++        'Enter the backup password. For older unencrypted backups you can ' +
++            'leave it empty.';
++  }
++
++  protected getCindraBackupPasswordLabel_(): string {
++    return 'Password';
++  }
++
++  protected getCindraBackupPasswordConfirmLabel_(): string {
++    return this.isCindraBackupItalian_() ? 'Conferma password' :
++                                           'Confirm password';
++  }
++
++  protected getCindraBackupPasswordContinueLabel_(): string {
++    return this.isCindraBackupItalian_() ? 'Continua' : 'Continue';
++  }
++
++  protected isCindraBackupExport_(): boolean {
++    return this.cindraBackupPasswordAction_ === 'export';
++  }
++
 +  protected onCindraExportBackupClick_() {
-+    ImportDataBrowserProxyImpl.getInstance().exportCindraBackup();
++    this.openCindraBackupPasswordDialog_('export');
 +  }
 +
 +  protected onCindraImportBackupClick_() {
-+    ImportDataBrowserProxyImpl.getInstance().importCindraBackup();
++    this.openCindraBackupPasswordDialog_('import');
++  }
++
++  private openCindraBackupPasswordDialog_(action: string) {
++    this.cindraBackupPasswordAction_ = action;
++    this.cindraBackupPasswordError_ = '';
++    const password = this.shadowRoot.querySelector<CrInputElement>(
++        '#cindraBackupPassword');
++    const confirm = this.shadowRoot.querySelector<CrInputElement>(
++        '#cindraBackupPasswordConfirm');
++    if (password) {
++      password.value = '';
++    }
++    if (confirm) {
++      confirm.value = '';
++    }
++    const dialog = this.shadowRoot.querySelector<CrDialogElement>(
++        '#cindra-backup-password-dialog');
++    if (dialog) {
++      dialog.showModal();
++      password?.focus();
++    }
++  }
++
++  protected onCindraBackupPasswordCancelClick_() {
++    this.cindraBackupPasswordError_ = '';
++    this.shadowRoot.querySelector<CrDialogElement>(
++        '#cindra-backup-password-dialog')?.close();
++  }
++
++  protected onCindraBackupPasswordConfirmClick_() {
++    const password = this.shadowRoot.querySelector<CrInputElement>(
++        '#cindraBackupPassword');
++    const confirm = this.shadowRoot.querySelector<CrInputElement>(
++        '#cindraBackupPasswordConfirm');
++    const value = password?.value || '';
++    const confirmValue = confirm?.value || '';
++    const italian = this.isCindraBackupItalian_();
++    if (this.isCindraBackupExport_()) {
++      if (!value) {
++        this.cindraBackupPasswordError_ =
++            italian ? 'Inserisci una password.' : 'Enter a password.';
++        return;
++      }
++      if (value !== confirmValue) {
++        this.cindraBackupPasswordError_ = italian ?
++            'Le password non corrispondono.' : 'Passwords do not match.';
++        return;
++      }
++    }
++    this.cindraBackupPasswordError_ = '';
++    this.shadowRoot.querySelector<CrDialogElement>(
++        '#cindra-backup-password-dialog')?.close();
++    if (password) {
++      password.value = '';
++    }
++    if (confirm) {
++      confirm.value = '';
++    }
++    if (this.isCindraBackupExport_()) {
++      ImportDataBrowserProxyImpl.getInstance().exportCindraBackup(value);
++    } else {
++      ImportDataBrowserProxyImpl.getInstance().importCindraBackup(value);
++    }
++  }
++
++  private formatCindraBackupError_(code: string|undefined): string {
++    const italian = this.isCindraBackupItalian_();
++    if (code === 'wrong_password') {
++      return italian ? 'password errata o backup danneggiato' :
++                       'wrong password or damaged backup';
++    }
++    if (code === 'password_required') {
++      return italian ? 'è richiesta una password' : 'a password is required';
++    }
++    return code || 'unknown';
 +  }
 +
 +  private handleCindraBackupStatus_(status: {
@@ -1156,27 +2052,38 @@ index 178356d560..10f31e9035 100644
 +    history?: number,
 +    preferences?: number,
 +    searchEngines?: number,
++    cookies?: number,
 +  }) {
++    const italian = this.isCindraBackupItalian_();
 +    if (status.action === 'canceled') {
-+      this.cindraBackupStatus_ = loadTimeData.getString('cindraBackupCanceled');
++      this.cindraBackupStatus_ =
++          italian ? 'Backup annullato.' : 'Backup canceled.';
 +      return;
 +    }
 +    if (!status.ok) {
-+      this.cindraBackupStatus_ = loadTimeData.substituteString(
-+          loadTimeData.getString('cindraBackupFailed'),
-+          status.error || 'unknown');
++      this.cindraBackupStatus_ = (italian ? 'Backup non riuscito: ' :
++                                             'Backup failed: ') +
++          this.formatCindraBackupError_(status.error);
 +      return;
 +    }
 +    if (status.action === 'export') {
-+      this.cindraBackupStatus_ = loadTimeData.substituteString(
-+          loadTimeData.getString('cindraBackupExported'), status.path || '');
++      this.cindraBackupStatus_ = (italian ? 'Backup salvato: ' :
++                                             'Backup saved: ') +
++          (status.path || '');
 +      return;
 +    }
 +    if (status.action === 'import') {
-+      this.cindraBackupStatus_ = loadTimeData.substituteString(
-+          loadTimeData.getString('cindraBackupImported'),
-+          status.bookmarks ?? 0, status.history ?? 0,
-+          status.preferences ?? 0, status.searchEngines ?? 0);
++      this.cindraBackupStatus_ = italian ?
++          `Backup importato: ${status.bookmarks ?? 0} preferiti, ` +
++              `${status.history ?? 0} voci di cronologia, ` +
++              `${status.preferences ?? 0} impostazioni, ` +
++              `${status.searchEngines ?? 0} motori di ricerca, ` +
++              `${status.cookies ?? 0} cookie.` :
++          `Backup imported: ${status.bookmarks ?? 0} bookmarks, ` +
++              `${status.history ?? 0} history entries, ` +
++              `${status.preferences ?? 0} settings, ` +
++              `${status.searchEngines ?? 0} search engines, ` +
++              `${status.cookies ?? 0} cookies.`;
 +    }
 +  }
 +  // </if>
@@ -1184,7 +2091,7 @@ index 178356d560..10f31e9035 100644
    // <if expr="not is_chromeos">
    override willUpdate(changedProperties: PropertyValues<this>) {
      super.willUpdate(changedProperties);
-@@ -319,32 +368,11 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -319,32 +520,11 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
    }
  
    // <if expr="not is_chromeos">
@@ -1217,7 +2124,7 @@ index 178356d560..10f31e9035 100644
  
    // <if expr="not is_chromeos">
    protected onImportDataClick_() {
-@@ -356,18 +384,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -356,18 +536,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
      focusWithoutInk(this.$.importDataDialogTrigger);
    }
  
@@ -1236,7 +2143,7 @@ index 178356d560..10f31e9035 100644
  
    private handleStoredAccounts_(accounts: StoredAccount[]) {
      this.storedAccounts = accounts;
-@@ -384,14 +401,6 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -384,14 +553,6 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
      this.primaryAccountIconUrl_ = account.avatarImage!;
    }
  
@@ -1251,7 +2158,7 @@ index 178356d560..10f31e9035 100644
    // </if>
  
    /**
-@@ -404,36 +413,12 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -404,36 +565,12 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
      return getImage(iconUrl);
    }
  
@@ -1270,14 +2177,14 @@ index 178356d560..10f31e9035 100644
 -    // </if>
 -    return '';
 -  }
- 
+-
 -  protected getAccountRowSubtitle_(): string {
 -    if (this.syncStatus && this.syncStatus.statusText) {
 -      if (this.syncStatus.statusAction === StatusAction.ENTER_PASSPHRASE) {
 -        return loadTimeData.substituteString(
 -            this.syncStatus.statusText, this.primaryAccountEmail_);
 -      }
--
+ 
 -      if (this.syncStatus.statusAction ===
 -          StatusAction.SHOW_BOOKMARKS_LIMIT_HELP_ARTICLE) {
 -        return this.syncStatus.statusText;

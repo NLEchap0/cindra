@@ -56,6 +56,10 @@ interface CindraStrings {
   wizardBackupImported: string;
   wizardBackupFailed: string;
   wizardBackupCanceled: string;
+  backupPasswordTitle: string;
+  backupPasswordDescription: string;
+  backupPasswordLabel: string;
+  backupPasswordContinue: string;
   wizardAdblockTitle: string;
   wizardAdblockLead: string;
   wizardAdblockCheckbox: string;
@@ -115,10 +119,14 @@ const STRINGS: Record<'it' | 'en', CindraStrings> = {
     wizardImportBrowserDesc: 'Preferiti, cronologia, password e motori di ricerca da Chrome o altri browser.',
     wizardImportBackup: 'Importa da backup',
     wizardImportBackupDesc: 'Ripristina un backup Cindra (.cindra.json) da un altro dispositivo.',
-    wizardImportNote: 'Password, cookie e dati dei siti non sono inclusi nel backup Cindra.',
-    wizardBackupImported: 'Backup importato: {bookmarks} preferiti, {history} voci di cronologia, {preferences} impostazioni, {engines} motori di ricerca.',
+    wizardImportNote: 'Il backup Cindra è cifrato con password e include preferiti, cronologia, impostazioni, motori di ricerca e cookie/sessioni di accesso; le password non sono incluse.',
+    wizardBackupImported: 'Backup importato: {bookmarks} preferiti, {history} voci di cronologia, {preferences} impostazioni, {engines} motori di ricerca, {cookies} cookie.',
     wizardBackupFailed: 'Backup non riuscito: {reason}',
     wizardBackupCanceled: 'Importazione del backup annullata.',
+    backupPasswordTitle: 'Password del backup',
+    backupPasswordDescription: 'Inserisci la password del backup. Per i backup precedenti non cifrati puoi lasciare vuoto.',
+    backupPasswordLabel: 'Password',
+    backupPasswordContinue: 'Continua',
     wizardAdblockTitle: 'Blocco annunci',
     wizardAdblockLead: 'Cindra può bloccare annunci e tracker con una lista integrata.',
     wizardAdblockCheckbox: 'Abilita il blocco di annunci e tracker',
@@ -176,10 +184,14 @@ const STRINGS: Record<'it' | 'en', CindraStrings> = {
     wizardImportBrowserDesc: 'Bookmarks, history, passwords and search engines from Chrome or other browsers.',
     wizardImportBackup: 'Import from backup',
     wizardImportBackupDesc: 'Restore a Cindra backup (.cindra.json) from another device.',
-    wizardImportNote: 'Passwords, cookies and site data are not included in Cindra backups.',
-    wizardBackupImported: 'Backup imported: {bookmarks} bookmarks, {history} history entries, {preferences} settings, {engines} search engines.',
+    wizardImportNote: 'Cindra backups are password-encrypted and include bookmarks, history, settings, search engines and cookies/sign-in sessions; passwords are not included.',
+    wizardBackupImported: 'Backup imported: {bookmarks} bookmarks, {history} history entries, {preferences} settings, {engines} search engines, {cookies} cookies.',
     wizardBackupFailed: 'Backup failed: {reason}',
     wizardBackupCanceled: 'Backup import canceled.',
+    backupPasswordTitle: 'Backup password',
+    backupPasswordDescription: 'Enter the backup password. For older unencrypted backups you can leave it empty.',
+    backupPasswordLabel: 'Password',
+    backupPasswordContinue: 'Continue',
     wizardAdblockTitle: 'Ad blocking',
     wizardAdblockLead: 'Cindra can block ads and trackers with a built-in list.',
     wizardAdblockCheckbox: 'Enable ad and tracker blocking',
@@ -227,6 +239,7 @@ interface BackupStatus {
   history?: number;
   preferences?: number;
   searchEngines?: number;
+  cookies?: number;
 }
 
 interface Window {
@@ -369,6 +382,12 @@ document.addEventListener('keydown', (event: KeyboardEvent) => {
     closeLinksEditor();
     return;
   }
+  if (event.key === 'Escape' && backupPasswordPanel &&
+      !backupPasswordPanel.hidden) {
+    event.preventDefault();
+    closeBackupPasswordDialog();
+    return;
+  }
   if (event.key === '/' && !event.ctrlKey && !event.metaKey &&
       !event.altKey && !isEditable(event.target)) {
     event.preventDefault();
@@ -497,6 +516,69 @@ function saveQuickLinks(links: QuickLink[]): void {
   renderTiles();
   renderWizardLinksPreview();
   sendChromeMessage('cindraSetQuickLinks', [JSON.stringify(quickLinks)]);
+}
+
+// Backup password dialog.
+const backupPasswordPanel = document.getElementById('backup-password-panel');
+const backupPasswordTitle = document.getElementById('backup-password-title');
+const backupPasswordDescription =
+    document.getElementById('backup-password-description');
+const backupPasswordLabel = document.getElementById('backup-password-label');
+const backupPasswordInput = document.getElementById(
+    'backup-password-input') as HTMLInputElement | null;
+const backupPasswordCancel =
+    document.getElementById('backup-password-cancel');
+const backupPasswordContinue =
+    document.getElementById('backup-password-continue');
+let backupPasswordReturnFocus: HTMLElement | null = null;
+
+function setupBackupPasswordText(): void {
+  if (backupPasswordTitle) backupPasswordTitle.textContent = t.backupPasswordTitle;
+  if (backupPasswordDescription) {
+    backupPasswordDescription.textContent = t.backupPasswordDescription;
+  }
+  if (backupPasswordLabel) backupPasswordLabel.textContent = t.backupPasswordLabel;
+  if (backupPasswordCancel) backupPasswordCancel.textContent = t.linksCancel;
+  if (backupPasswordContinue) {
+    backupPasswordContinue.textContent = t.backupPasswordContinue;
+  }
+}
+
+function openBackupPasswordDialog(returnFocus: HTMLElement | null = null): void {
+  if (!backupPasswordPanel) return;
+  backupPasswordReturnFocus = returnFocus || document.activeElement as HTMLElement | null;
+  setupBackupPasswordText();
+  if (backupPasswordInput) backupPasswordInput.value = '';
+  backupPasswordPanel.hidden = false;
+  document.body.classList.add('links-open');
+  if (backupPasswordInput) backupPasswordInput.focus();
+}
+
+function closeBackupPasswordDialog(): void {
+  if (!backupPasswordPanel) return;
+  backupPasswordPanel.hidden = true;
+  document.body.classList.remove('links-open');
+  if (backupPasswordInput) backupPasswordInput.value = '';
+  if (backupPasswordReturnFocus && document.contains(backupPasswordReturnFocus)) {
+    backupPasswordReturnFocus.focus();
+  }
+  backupPasswordReturnFocus = null;
+}
+
+if (backupPasswordCancel) {
+  backupPasswordCancel.addEventListener('click', closeBackupPasswordDialog);
+}
+if (backupPasswordContinue) {
+  backupPasswordContinue.addEventListener('click', () => {
+    const password = backupPasswordInput ? backupPasswordInput.value : '';
+    closeBackupPasswordDialog();
+    sendChromeMessage('cindraImportBackup', [password]);
+  });
+}
+if (backupPasswordPanel) {
+  backupPasswordPanel.addEventListener('click', (event) => {
+    if (event.target === backupPasswordPanel) closeBackupPasswordDialog();
+  });
 }
 
 // Quick links editor dialog.
@@ -974,7 +1056,7 @@ function renderWizardImport(container: HTMLElement): void {
       el('em', undefined, t.wizardImportBackupDesc));
   backupCard.append(backupIcon, backupText);
   backupCard.addEventListener('click', () => {
-    sendChromeMessage('cindraImportBackup');
+    openBackupPasswordDialog(backupCard);
   });
 
   grid.append(browserCard, backupCard);
@@ -1113,6 +1195,7 @@ function updateWizardBackupStatus(status: BackupStatus): void {
     history: status.history ?? 0,
     preferences: status.preferences ?? 0,
     engines: status.searchEngines ?? 0,
+    cookies: status.cookies ?? 0,
   });
 }
 
