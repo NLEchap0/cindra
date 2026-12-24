@@ -145,10 +145,10 @@ index 0000000000..3f48f61e40
 +}
 diff --git a/chrome/browser/cindra/cindra_backup_service.cc b/chrome/browser/cindra/cindra_backup_service.cc
 new file mode 100644
-index 0000000000..1fb74cf10f
+index 0000000000..6fdabb5c3a
 --- /dev/null
 +++ b/chrome/browser/cindra/cindra_backup_service.cc
-@@ -0,0 +1,1257 @@
+@@ -0,0 +1,1348 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -171,6 +171,7 @@ index 0000000000..1fb74cf10f
 +
 +#include "base/base64.h"
 +#include "base/containers/span.h"
++#include "base/files/file.h"
 +#include "base/files/file_path.h"
 +#include "base/files/file_util.h"
 +#include "base/functional/bind.h"
@@ -250,16 +251,31 @@ index 0000000000..1fb74cf10f
 +    bookmarks::prefs::kShowBookmarkBar,
 +};
 +
++enum class DatabaseCopyStatus {
++  kOk,
++  kMissing,
++  kCopyFailed,
++  kOpenFailed,
++};
++
 +// Copies a SQLite database and its sidecars to a temporary directory, then
 +// opens the copy. This avoids interfering with the live profile database and
-+// captures committed WAL frames.
++// captures committed WAL frames. On Windows Chrome holds an exclusive lock on
++// its Cookies database while running, so copying it fails until Chrome exits.
 +std::unique_ptr<sql::Database> CopyAndOpenDatabase(
 +    const base::FilePath& source_dir,
 +    const std::string& file_name,
-+    const base::FilePath& temp_dir) {
++    const base::FilePath& temp_dir,
++    DatabaseCopyStatus* status = nullptr) {
++  if (status) {
++    *status = DatabaseCopyStatus::kMissing;
++  }
 +  const base::FilePath source = source_dir.AppendASCII(file_name);
 +  if (!base::PathExists(source)) {
 +    return nullptr;
++  }
++  if (status) {
++    *status = DatabaseCopyStatus::kCopyFailed;
 +  }
 +  const base::FilePath dest = temp_dir.AppendASCII(file_name);
 +  if (!base::CopyFile(source, dest)) {
@@ -274,11 +290,19 @@ index 0000000000..1fb74cf10f
 +      continue;
 +    }
 +    const base::FilePath dest_sidecar(dest.value() + suffix);
-+    base::CopyFile(source_sidecar, dest_sidecar);
++    if (!base::CopyFile(source_sidecar, dest_sidecar)) {
++      return nullptr;
++    }
++  }
++  if (status) {
++    *status = DatabaseCopyStatus::kOpenFailed;
 +  }
 +  auto db = std::make_unique<sql::Database>(kBackupDatabaseTag);
 +  if (!db->Open(dest)) {
 +    return nullptr;
++  }
++  if (status) {
++    *status = DatabaseCopyStatus::kOk;
 +  }
 +  return db;
 +}
@@ -737,22 +761,37 @@ index 0000000000..1fb74cf10f
 +  return plain->substr(hash.size());
 +}
 +
++base::FilePath ChromeCookiesDatabasePath(const base::FilePath& profile_path) {
++  const base::FilePath network_cookies =
++      profile_path.AppendASCII("Network").AppendASCII("Cookies");
++  if (base::PathExists(network_cookies)) {
++    return network_cookies;
++  }
++  const base::FilePath legacy_cookies = profile_path.AppendASCII("Cookies");
++  if (base::PathExists(legacy_cookies)) {
++    return legacy_cookies;
++  }
++  return network_cookies;
++}
++
 +struct ChromeCookieReadResult {
 +  std::vector<net::CanonicalCookie> cookies;
 +  int skipped = 0;
++  std::string error;
 +};
 +
 +ChromeCookieReadResult ReadChromeCookiesFromDatabase(
 +    const base::FilePath& profile_path,
 +    const std::vector<uint8_t>& app_bound_key) {
 +  ChromeCookieReadResult result;
-+  const base::FilePath network_dir = profile_path.AppendASCII("Network");
-+  if (!base::PathExists(network_dir.AppendASCII("Cookies"))) {
++  const base::FilePath db_path = ChromeCookiesDatabasePath(profile_path);
++  if (!base::PathExists(db_path)) {
 +    return result;
 +  }
 +  base::FilePath temp_dir;
 +  if (!base::CreateNewTempDirectory(FILE_PATH_LITERAL("cindra-cookies-"),
 +                                    &temp_dir)) {
++    result.error = "cookies_unreadable";
 +    return result;
 +  }
 +  std::vector<uint8_t> legacy_key;
@@ -760,10 +799,21 @@ index 0000000000..1fb74cf10f
 +  legacy_key = GetChromeLegacyMasterKey(profile_path);
 +#endif
 +  {
-+    std::unique_ptr<sql::Database> db =
-+        CopyAndOpenDatabase(network_dir, "Cookies", temp_dir);
++    DatabaseCopyStatus copy_status = DatabaseCopyStatus::kMissing;
++    std::unique_ptr<sql::Database> db = CopyAndOpenDatabase(
++        db_path.DirName(), db_path.BaseName().AsUTF8Unsafe(), temp_dir,
++        &copy_status);
 +    if (!db) {
 +      base::DeletePathRecursively(temp_dir);
++      if (copy_status == DatabaseCopyStatus::kCopyFailed) {
++#if BUILDFLAG(IS_WIN)
++        result.error = "chrome_running";
++#else
++        result.error = "cookies_unreadable";
++#endif
++      } else if (copy_status == DatabaseCopyStatus::kOpenFailed) {
++        result.error = "cookies_unreadable";
++      }
 +      return result;
 +    }
 +    const char query[] =
@@ -773,7 +823,9 @@ index 0000000000..1fb74cf10f
 +        "source_scheme, source_port, last_update_utc, source_type, "
 +        "has_cross_site_ancestor FROM cookies";
 +    sql::Statement s(db->GetUniqueStatement(query));
-+    if (s.is_valid()) {
++    if (!s.is_valid()) {
++      result.error = "cookies_unreadable";
++    } else {
 +      while (s.Step()) {
 +        const std::string host_key = s.ColumnString(1);
 +        const std::string name = s.ColumnString(3);
@@ -1383,6 +1435,41 @@ index 0000000000..1fb74cf10f
 +          result, std::move(callback)));
 +}
 +
++bool CanReadChromeCookies(const base::FilePath& chrome_profile_path,
++                          std::string* error) {
++  const base::FilePath db_path = ChromeCookiesDatabasePath(chrome_profile_path);
++  if (!base::PathExists(db_path)) {
++    return true;
++  }
++#if BUILDFLAG(IS_WIN)
++  HANDLE handle =
++      ::CreateFileW(db_path.value().c_str(), GENERIC_READ,
++                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
++                    nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
++  if (handle != INVALID_HANDLE_VALUE) {
++    ::CloseHandle(handle);
++    return true;
++  }
++  const DWORD last_error = ::GetLastError();
++  if (error) {
++    *error = (last_error == ERROR_SHARING_VIOLATION ||
++              last_error == ERROR_LOCK_VIOLATION)
++                 ? "chrome_running"
++                 : "cookies_unreadable";
++  }
++  return false;
++#else
++  base::File file(db_path, base::File::FLAG_OPEN | base::File::FLAG_READ);
++  if (file.IsValid()) {
++    return true;
++  }
++  if (error) {
++    *error = "cookies_unreadable";
++  }
++  return false;
++#endif
++}
++
 +void ImportChromeCookies(Profile* profile,
 +                         const base::FilePath& chrome_profile_path,
 +                         const std::vector<uint8_t>& app_bound_key,
@@ -1390,6 +1477,10 @@ index 0000000000..1fb74cf10f
 +  ChromeCookieReadResult read =
 +      ReadChromeCookiesFromDatabase(chrome_profile_path, app_bound_key);
 +  const int parse_skipped = read.skipped;
++  if (!read.error.empty()) {
++    std::move(callback).Run(0, parse_skipped, read.error);
++    return;
++  }
 +  if (read.cookies.empty()) {
 +    std::move(callback).Run(0, parse_skipped, std::string());
 +    return;
@@ -1408,10 +1499,10 @@ index 0000000000..1fb74cf10f
 +}  // namespace cindra
 diff --git a/chrome/browser/cindra/cindra_backup_service.h b/chrome/browser/cindra/cindra_backup_service.h
 new file mode 100644
-index 0000000000..400d7f3e62
+index 0000000000..bc377ebc9e
 --- /dev/null
 +++ b/chrome/browser/cindra/cindra_backup_service.h
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,109 @@
 +// Copyright 2026 The Cindra Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -1498,6 +1589,13 @@ index 0000000000..400d7f3e62
 +void ImportBackupAsync(Profile* profile,
 +                       const base::DictValue& backup,
 +                       ImportSummaryCallback callback);
++
++// Returns whether Chrome's cookies SQLite database can be opened for reading.
++// When Chrome is running on Windows the database is locked exclusively, so
++// cookies cannot be imported until Chrome is fully closed. On failure `error`
++// is set to "chrome_running" (Windows lock) or "cookies_unreadable".
++bool CanReadChromeCookies(const base::FilePath& chrome_profile_path,
++                          std::string* error);
 +
 +// Imports cookies from a Chrome profile's Network/Cookies SQLite database into
 +// `profile` using its CookieManager. `app_bound_key` is the unwrapped Chrome

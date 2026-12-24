@@ -297,10 +297,10 @@ index ca628e7029..fa2afecace 100644
      return instance || (instance = new ImportDataBrowserProxyImpl());
    }
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.css b/chrome/browser/resources/settings/people_page/import_data_dialog.css
-index 35085c9fdf..dc6e0213ff 100644
+index 35085c9fdf..75674f5ae6 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.css
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.css
-@@ -16,6 +16,27 @@
+@@ -16,6 +16,35 @@
    margin-top: 16px;
  }
  
@@ -325,14 +325,22 @@ index 35085c9fdf..dc6e0213ff 100644
 +  margin-top: 0;
 +}
 +
++.cindra-warning {
++  border-left: 4px solid var(--settings-error-color);
++}
++
++.cindra-warning cr-icon {
++  fill: var(--settings-error-color);
++}
++
  .spinner {
    margin: 0 8px;
  }
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
-index a368f7d22d..ab4cf6dc8c 100644
+index a368f7d22d..da0d53b825 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.html.ts
-@@ -12,6 +12,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
+@@ -12,6 +12,19 @@ export function getHtml(this: SettingsImportDataDialogElement) {
  <cr-dialog id="dialog" close-text="$i18n{close}" ignore-popstate>
    <div slot="title">$i18n{importTitle}</div>
    <div slot="body">
@@ -341,10 +349,18 @@ index a368f7d22d..ab4cf6dc8c 100644
 +      <div class="description">${this.getChromeImportNote_()}</div>
 +    </div>
 +
++    <div class="chrome-note cindra-warning"
++        ?hidden="${!this.hasCindraImportWarning_()}" role="alert">
++      <cr-icon icon="cr:error-filled"></cr-icon>
++      <div class="description" id="cindraImportWarning">
++        ${this.getCindraImportWarning_()}
++      </div>
++    </div>
++
      <div ?hidden="${!this.hasImportStatus_(ImportDataStatus.SUCCEEDED)}">
        <cr-icon id="successIcon" icon="cr:check-circle"></cr-icon>
        <div ?hidden="${!this.importDialogBookmarksPref_?.value}">
-@@ -57,6 +62,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
+@@ -57,6 +70,11 @@ export function getHtml(this: SettingsImportDataDialogElement) {
              pref-key="import_dialog_saved_passwords"
              label="$i18n{importPasswords}" no-set-pref>
          </settings-checkbox>
@@ -357,10 +373,20 @@ index a368f7d22d..ab4cf6dc8c 100644
              ?hidden="${!this.selected_.search}"
              pref-key="import_dialog_search_engine" label="$i18n{importSearch}"
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
-index eb67c6525d..37dba4a492 100644
+index eb67c6525d..a9cfc79c15 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
-@@ -77,8 +77,10 @@ export class SettingsImportDataDialogElement extends
+@@ -64,6 +64,9 @@ export class SettingsImportDataDialogElement extends
+       selected_: {type: Object},
+       noImportDataTypeSelected_: {type: Boolean},
+       importStatus_: {type: String},
++      cindraImportWarningKind_: {type: String},
++      cindraImportWarningImported_: {type: Number},
++      cindraImportWarningSkipped_: {type: Number},
+     };
+   }
+ 
+@@ -77,11 +80,16 @@ export class SettingsImportDataDialogElement extends
      history: false,
      favorites: false,
      passwords: false,
@@ -371,7 +397,33 @@ index eb67c6525d..37dba4a492 100644
    };
    private accessor noImportDataTypeSelected_: boolean = false;
    private accessor importStatus_: ImportDataStatus = ImportDataStatus.INITIAL;
-@@ -151,6 +153,44 @@ export class SettingsImportDataDialogElement extends
++  private accessor cindraImportWarningKind_: string = '';
++  private accessor cindraImportWarningImported_: number = 0;
++  private accessor cindraImportWarningSkipped_: number = 0;
+   private browserProxy_: ImportDataBrowserProxy =
+       ImportDataBrowserProxyImpl.getInstance();
+ 
+@@ -123,10 +131,18 @@ export class SettingsImportDataDialogElement extends
+     this.addWebUiListener(
+         'import-data-status-changed', (importStatus: ImportDataStatus) => {
+           this.importStatus_ = importStatus;
+-          if (this.hasImportStatus_(ImportDataStatus.FAILED)) {
++          if (this.hasImportStatus_(ImportDataStatus.FAILED) &&
++              !this.cindraImportWarningKind_) {
+             this.$.dialog.close();
+           }
+         });
++    this.addWebUiListener(
++        'cindra-import-warning',
++        (warning: {kind?: string, imported?: number, skipped?: number}) => {
++          this.cindraImportWarningKind_ = warning.kind || '';
++          this.cindraImportWarningImported_ = warning.imported ?? 0;
++          this.cindraImportWarningSkipped_ = warning.skipped ?? 0;
++        });
+   }
+ 
+   override firstUpdated(changedProperties: PropertyValues<this>) {
+@@ -151,6 +167,94 @@ export class SettingsImportDataDialogElement extends
      return profileName ? `${name} - ${profileName}` : name;
    }
  
@@ -392,32 +444,98 @@ index eb67c6525d..37dba4a492 100644
 +                               'Cookies and sign-in sessions';
 +  }
 +
++  protected hasCindraImportWarning_(): boolean {
++    return !!this.cindraImportWarningKind_;
++  }
++
++  protected getCindraImportWarning_(): string {
++    const kind = this.cindraImportWarningKind_;
++    if (!kind) {
++      return '';
++    }
++    const italian = this.isItalian_();
++    if (kind === 'chrome_running') {
++      return italian ?
++          'Chrome è in esecuzione e il suo database dei cookie è bloccato. ' +
++              'Chiudi completamente Chrome, poi premi di nuovo Importa per ' +
++              'trasferire cookie e sessioni di accesso.' :
++          'Chrome is running and its cookie database is locked. Close Chrome ' +
++              'completely, then click Import again to transfer cookies and ' +
++              'sign-in sessions.';
++    }
++    if (kind === 'cookies_skipped') {
++      if (this.cindraImportWarningImported_ > 0) {
++        return italian ?
++            `Importati ${this.cindraImportWarningImported_} cookie; ` +
++                `${this.cindraImportWarningSkipped_} saltati perché non ` +
++                'decifrabili o non validi.' :
++            `Imported ${this.cindraImportWarningImported_} cookies; ` +
++                `${this.cindraImportWarningSkipped_} skipped because they ` +
++                'could not be decrypted or were invalid.';
++      }
++      return italian ?
++          `Nessun cookie importato (` +
++              `${this.cindraImportWarningSkipped_} non decifrabili o non ` +
++              'validi). Se hai annullato la conferma di amministratore, ' +
++              'riprova accettandola; su Linux i cookie protetti dal ' +
++              'portachiavi del desktop possono essere saltati.' :
++          `No cookies were imported (` +
++              `${this.cindraImportWarningSkipped_} could not be decrypted or ` +
++              'were invalid). If you canceled the Windows administrator ' +
++              'prompt, retry and accept it; on Linux cookies protected by the ' +
++              'desktop keyring may be skipped.';
++    }
++    return italian ?
++        'Impossibile leggere il database dei cookie di Chrome. Chiudi ' +
++            'completamente Chrome, poi premi di nuovo Importa per riprovare.' :
++        'Could not read Chrome\'s cookie database. Close Chrome completely, ' +
++            'then click Import again to retry.';
++  }
++
 +  protected getChromeImportNote_(): string {
 +    const italian = this.isItalian_();
 +    return italian ?
 +        'Cindra legge una copia temporanea del profilo Chrome selezionato e ' +
 +            'non modifica mai i file di Chrome. Importa preferiti, cronologia, ' +
 +            'password, cookie e sessioni di accesso, motori di ricerca; anche ' +
-+            'la homepage viene importata automaticamente. Per i dati protetti ' +
-+            'dalla crittografia app-bound di Chrome (v20) su Windows Cindra ' +
-+            'chiede una sola conferma di amministratore; se annulli, quelli ' +
-+            'cifrati restano in Chrome. Su Linux i dati cifrati con il ' +
++            'la homepage viene importata automaticamente. Su Windows chiudi ' +
++            'Chrome prima di importare cookie e sessioni di accesso. Per i dati ' +
++            'protetti dalla crittografia app-bound di Chrome (v20) su Windows ' +
++            'Cindra chiede una sola conferma di amministratore; se annulli, ' +
++            'quelli cifrati restano in Chrome. Su Linux i dati cifrati con il ' +
 +            'portachiavi del desktop possono essere saltati.' :
 +        'Cindra reads a temporary copy of the selected Chrome profile and ' +
 +            'never changes Chrome\'s files. It imports bookmarks, history, ' +
 +            'passwords, cookies and sign-in sessions, and search engines; ' +
-+            'the homepage is imported automatically too. For data protected ' +
-+            'by Chrome\'s app-bound encryption (v20), on Windows Cindra asks ' +
-+            'for one Windows administrator confirmation; if you cancel, ' +
-+            'encrypted items stay in Chrome. On Linux, data encrypted with ' +
-+            'the desktop keyring may be skipped.';
++            'the homepage is imported automatically too. On Windows, close ' +
++            'Chrome before importing cookies and sign-in sessions. For data ' +
++            'protected by Chrome\'s app-bound encryption (v20), on Windows ' +
++            'Cindra asks for one Windows administrator confirmation; if you ' +
++            'cancel, encrypted items stay in Chrome. On Linux, data encrypted ' +
++            'with the desktop keyring may be skipped.';
 +  }
 +
    private updateImportDataTypesSelected_() {
      const checkboxes = this.shadowRoot.querySelectorAll(
          'settings-checkbox[checked]:not([hidden])');
+@@ -179,9 +283,15 @@ export class SettingsImportDataDialogElement extends
+     const selected = this.browserProfiles_[this.$.browserSelect.selectedIndex];
+     assert(selected);
+     this.selected_ = selected;
++    this.cindraImportWarningKind_ = '';
++    this.cindraImportWarningImported_ = 0;
++    this.cindraImportWarningSkipped_ = 0;
+   }
+ 
+   protected onActionButtonClick_() {
++    this.cindraImportWarningKind_ = '';
++    this.cindraImportWarningImported_ = 0;
++    this.cindraImportWarningSkipped_ = 0;
+     const checkboxes = this.shadowRoot.querySelectorAll('settings-checkbox');
+     if (this.isImportFromFileSelected_()) {
+       this.browserProxy_.importFromBookmarksFile();
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea45..57c3d79b36 100644
+index 9e8523ea45..6a30917b36 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
 @@ -6,20 +6,36 @@
@@ -519,7 +637,7 @@ index 9e8523ea45..57c3d79b36 100644
  }
  
  void ImportDataHandler::OnJavascriptDisallowed() {
-@@ -135,28 +192,84 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -135,28 +192,101 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
  
    const base::DictValue& type_dict = types.GetDict();
    uint16_t selected_items = user_data_importer::NONE;
@@ -565,10 +683,27 @@ index 9e8523ea45..57c3d79b36 100644
 +    cindra_cookie_import_selected_ = false;
 +    cindra_cookie_import_pending_ = false;
 +    cindra_cookie_import_succeeded_ = false;
++    cindra_import_warning_kind_.clear();
++    cindra_cookie_imported_ = 0;
++    cindra_cookie_skipped_ = 0;
 +    cindra_app_bound_key_.clear();
 +    if (!cindra_app_bound_key_file_.empty()) {
 +      base::DeleteFile(cindra_app_bound_key_file_);
 +      cindra_app_bound_key_file_.clear();
++    }
++    if (source_profile.importer_type == user_data_importer::TYPE_CHROME &&
++        (imported_items & user_data_importer::COOKIES)) {
++      std::string cookie_error;
++      if (!cindra::CanReadChromeCookies(source_profile.source_path,
++                                        &cookie_error)) {
++        cindra_import_warning_kind_ =
++            cookie_error.empty() ? "cookies_unreadable" : cookie_error;
++        import_did_succeed_ = false;
++        SendCindraImportWarning(cindra_import_warning_kind_, 0, 0);
++        FireWebUIListener("import-data-status-changed",
++                          base::Value(kImportStatusFailed));
++        return;
++      }
 +    }
 +#if BUILDFLAG(IS_WIN)
 +    if (source_profile.importer_type == user_data_importer::TYPE_CHROME &&
@@ -610,7 +745,7 @@ index 9e8523ea45..57c3d79b36 100644
      StartImport(source_profile, imported_items);
    } else {
      LOG(WARNING) << "There were no settings to import from '"
-@@ -188,6 +301,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+@@ -188,6 +318,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
    }
  
    CHECK(args.empty(), base::NotFatalUntil::M162);
@@ -618,7 +753,7 @@ index 9e8523ea45..57c3d79b36 100644
    select_file_dialog_ = ui::SelectFileDialog::Create(
        this,
        std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
-@@ -206,6 +320,166 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+@@ -206,6 +337,166 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
        browser->GetWindow()->GetNativeWindow(), nullptr);
  }
  
@@ -785,7 +920,7 @@ index 9e8523ea45..57c3d79b36 100644
  void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
    importer_list_loaded_ = true;
-@@ -226,11 +500,20 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -226,11 +517,20 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
          "favorites", (browser_services & user_data_importer::FAVORITES) != 0);
      browser_profile.Set(
          "passwords", (browser_services & user_data_importer::PASSWORDS) != 0);
@@ -806,12 +941,23 @@ index 9e8523ea45..57c3d79b36 100644
  
      browser_profiles.Append(std::move(browser_profile));
    }
-@@ -260,10 +543,40 @@ void ImportDataHandler::ImportEnded() {
+@@ -260,10 +560,64 @@ void ImportDataHandler::ImportEnded() {
  
    importer_host_->set_observer(nullptr);
    importer_host_ = nullptr;
 +  cindra_importer_ended_ = true;
 +  FinishImportIfReady();
++}
+ 
++void ImportDataHandler::SendCindraImportWarning(const std::string& kind,
++                                                int imported,
++                                                int skipped) {
++  CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
++  base::DictValue warning;
++  warning.Set("kind", kind);
++  warning.Set("imported", imported);
++  warning.Set("skipped", skipped);
++  FireWebUIListener("cindra-import-warning", base::Value(std::move(warning)));
 +}
 +
 +void ImportDataHandler::OnChromeCookiesImported(int imported,
@@ -819,7 +965,20 @@ index 9e8523ea45..57c3d79b36 100644
 +                                                const std::string& error) {
 +  CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
 +  cindra_cookie_import_pending_ = false;
-+  cindra_cookie_import_succeeded_ = error.empty();
++  cindra_cookie_imported_ = imported;
++  cindra_cookie_skipped_ = skipped;
++  const bool all_skipped = imported == 0 && skipped > 0;
++  std::string warning_kind;
++  if (!error.empty()) {
++    warning_kind = error;
++  } else if (skipped > 0) {
++    warning_kind = "cookies_skipped";
++  }
++  if (!warning_kind.empty()) {
++    cindra_import_warning_kind_ = warning_kind;
++    SendCindraImportWarning(warning_kind, imported, skipped);
++  }
++  cindra_cookie_import_succeeded_ = error.empty() && !all_skipped;
 +  if (!error.empty()) {
 +    LOG(WARNING) << "Chrome cookie import failed: " << error;
 +  } else if (skipped > 0) {
@@ -828,7 +987,7 @@ index 9e8523ea45..57c3d79b36 100644
 +  }
 +  FinishImportIfReady();
 +}
- 
++
 +void ImportDataHandler::FinishImportIfReady() {
 +  if (cindra_cookie_import_pending_ || !cindra_importer_ended_) {
 +    return;
@@ -849,7 +1008,7 @@ index 9e8523ea45..57c3d79b36 100644
  }
  
  void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
-@@ -271,6 +584,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -271,6 +625,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
  
    select_file_dialog_ = nullptr;
@@ -867,7 +1026,7 @@ index 9e8523ea45..57c3d79b36 100644
  
    user_data_importer::SourceProfile source_profile;
    source_profile.importer_type = user_data_importer::TYPE_BOOKMARKS_FILE;
-@@ -281,6 +605,570 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -281,6 +646,570 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
  
  void ImportDataHandler::FileSelectionCanceled() {
    select_file_dialog_ = nullptr;
@@ -1439,7 +1598,7 @@ index 9e8523ea45..57c3d79b36 100644
 +
 +}  // namespace cindra
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.h b/chrome/browser/ui/webui/settings/import_data_handler.h
-index 89cd5efda8..3b2544ce95 100644
+index 89cd5efda8..da02d09a76 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.h
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.h
 @@ -8,8 +8,12 @@
@@ -1466,7 +1625,7 @@ index 89cd5efda8..3b2544ce95 100644
  namespace settings {
  
  // Chrome personal stuff import data overlay UI handler.
-@@ -53,6 +61,24 @@ class ImportDataHandler : public SettingsPageUIHandler,
+@@ -53,6 +61,27 @@ class ImportDataHandler : public SettingsPageUIHandler,
    // dialog to choose the bookmarks HTML file.
    void HandleImportFromBookmarksFile(const base::ListValue& args);
  
@@ -1486,12 +1645,15 @@ index 89cd5efda8..3b2544ce95 100644
 +  void OnChromeCookiesImported(int imported,
 +                               int skipped,
 +                               const std::string& error);
++  void SendCindraImportWarning(const std::string& kind,
++                               int imported,
++                               int skipped);
 +  void FinishImportIfReady();
 +
    void SendBrowserProfileData(const std::string& callback_id);
  
    // importer::ImporterProgressObserver:
-@@ -74,7 +100,25 @@ class ImportDataHandler : public SettingsPageUIHandler,
+@@ -74,7 +103,28 @@ class ImportDataHandler : public SettingsPageUIHandler,
    bool import_did_succeed_{false};
    bool importer_list_loaded_{false};
  
@@ -1510,6 +1672,9 @@ index 89cd5efda8..3b2544ce95 100644
 +  bool cindra_cookie_import_pending_ = false;
 +  bool cindra_cookie_import_succeeded_ = false;
 +  bool cindra_importer_ended_ = false;
++  std::string cindra_import_warning_kind_;
++  int cindra_cookie_imported_ = 0;
++  int cindra_cookie_skipped_ = 0;
 +
    scoped_refptr<ui::SelectFileDialog> select_file_dialog_;
 +
