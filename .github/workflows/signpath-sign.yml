@@ -25,9 +25,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Cindra release version (e.g. 1.1.1)
+        description: Cindra release version (e.g. 1.1.2)
         required: true
-        default: '1.1.1'
+        default: '1.1.2'
       release_tag:
         description: Optional GitHub release tag to attach the signed installer to
         required: false
