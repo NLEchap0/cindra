@@ -1,0 +1,5 @@
+PROFILES [{"value":"0","text":"Google Chrome - TestChrome"},{"value":"1","text":"File HTML preferiti"}]
+SELECTED 0
+PRE {"cookies":{"checked":true,"hidden":false,"label":"Cookie e sessioni di accesso"},"boxes":[{"id":"importDialogHistory","checked":true,"hidden":false},{"id":"importDialogBookmarks","checked":true,"hidden":false},{"id":"importDialogSavedPasswords","checked":true,"hidden":false},{"id":"importDialogCookies","checked":true,"hidden":false},{"id":"importDialogSearchEngine","checked":true,"hidden":false},{"id":"importDialogAutofillFormData","checked":true,"hidden":true}]}
+STATUS {"dialog":true,"open":true,"doneHidden":false,"cancelHidden":true}
+COOKIES [{"name":"cindra_plain_test","value":"cookie-ok","domain":".example.com","session":true,"httpOnly":true},{"name":"cindra_v10_test","value":"v10-secret","domain":".v10.example.com","session":true,"httpOnly":true}]

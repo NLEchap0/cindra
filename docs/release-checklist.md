@@ -13,10 +13,10 @@ scripts fail closed rather than weakening those gates.
   and the About page prefix in
   `chrome/browser/resources/settings/about_page/about_page.html.ts` in sync,
   and bump the bundled ad-block manifest version if its rules/package changed.
-  `chrome://version` shows `1.1.2 (Chromium 162.0.8223.0)` and
-  `chrome://settings/help` shows `Cindra 1.1.2 · Version 162.0.8223.0 ...`.
+  `chrome://version` shows `1.1.3 (Chromium 162.0.8223.0)` and
+  `chrome://settings/help` shows `Cindra 1.1.3 · Version 162.0.8223.0 ...`.
 - Cindra release tag: `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
-  (for example `v1.1.2+chromium.162.0.8223.0`).
+  (for example `v1.1.3+chromium.162.0.8223.0`).
 - Generate machine-readable metadata before publishing:
   `powershell -File scripts/release-metadata.ps1` →
   `dist/release-metadata.json` (version, Chromium base, git commit, artifact
@@ -128,8 +128,13 @@ Blocked on the Authenticode certificate; **never bypass**.
    Settings; bookmarks (including encrypted/account stores), history, classic
    password v10 and app-bound v20 passwords (one Windows administrator/UAC
    confirmation; cancel leaves v20 entries in Chrome), cookies and sign-in
-   sessions, search engines and homepage import reliably (including a running
-   Chrome with WAL sidecars); progress/result feedback is shown; startup pages
+   sessions, search engines and homepage import reliably. On Windows, cookies
+   require Chrome to be closed because Chrome holds an exclusive lock on its
+   cookie database: with Chrome running and cookies selected, the import must
+   abort before UAC/importer work and show the IT/EN locked-file message asking
+   to close Chrome and retry (never silent success); non-cookie items still
+   import with Chrome running via WAL sidecars. Progress/result feedback is
+   shown, including skipped-cookie warnings; startup pages
    are documented as not imported unless implemented; Chrome file hashes are
    unchanged before/after and neither profile is corrupted. Verify encrypted
    Cindra backup v2 rejects wrong passwords, contains no plaintext cookie

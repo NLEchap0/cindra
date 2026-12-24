@@ -5,7 +5,21 @@ features": it is the point where Cindra is signed, updatable, maintainable and
 verified by a repeatable release process.
 
 Status at writing: 0.1.0 preview with Windows unsigned installer and Linux x64
-`.deb`/`.tar.gz` packages published, patches 0001–0024.
+`.deb`/`.tar.gz` packages published, patches 0001–0025.
+
+## Release note — 1.1.3 (2026-12-24)
+
+Cindra 1.1.3 (`v1.1.3+chromium.162.0.8223.0`) fixes Chrome cookie/session
+migration when Chrome is running. On Windows Chrome holds an exclusive lock on
+`Network/Cookies`, so 1.1.2's cookie copy failed and the import silently
+reported success with zero cookies. 1.1.3 preflights the cookie database before
+UAC/importer work, aborts without importing anything, and shows a clear IT/EN
+locked-file message asking to close Chrome completely and retry; cookie read
+and skipped-cookie warnings (including canceled UAC and Linux v11 keyring) are
+surfaced in the import dialog. Verified with locked-Chrome and unlocked
+synthetic-profile cookie tests, Windows/Linux UI and security suites, and a
+1.1.2 → 1.1.3 Linux package upgrade. The signing exception and pending manual
+gates remain in force.
 
 ## Release note — 1.1.2 (2026-12-24)
 

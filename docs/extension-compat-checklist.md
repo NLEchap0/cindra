@@ -229,7 +229,7 @@ migration.
 - PM-9: Import while Chrome is running. Cindra shows the locked-file message or copies
   the file, and does not corrupt either profile. Record which behaviour was observed.
 
-**Implemented Cindra Chrome importer (1.1.2, patch `0021-cindra-chrome-importer`):**
+**Implemented Cindra Chrome importer (1.1.3, patch `0021-cindra-chrome-importer`):**
 detects Windows Chrome profiles in `%LOCALAPPDATA%\Google\Chrome\User Data`
 and Linux profiles in `~/.config/google-chrome` (fallback `~/.config/chromium`)
 from `Local State` (`profile.info_cache`, `last_used`,
@@ -242,17 +242,23 @@ passwords (legacy Windows DPAPI + `v10` AES-256-GCM and app-bound `v20`
 AES-256-GCM after one elevated helper/UAC confirmation; Linux `v10` basic
 store), cookies and sign-in sessions (plain/v10/v20 through `CookieManager`,
 including session cookies, attributes and partition keys), search engines and
-homepage. The Settings dialog lists Chrome profiles with their names,
-automatically includes `HOME_PAGE` when the user imports any supported item,
-shows a default-on **Cookie e sessioni di accesso / Cookies and sign-in
-sessions** checkbox, and a bilingual IT/EN note explaining the temporary copy
-and UAC/keyring behavior. Explicit limitations: canceling UAC leaves `v20`
-entries in Chrome (the import continues); Linux `v11` keyring-protected
+homepage. On Windows Chrome holds an exclusive lock on `Network/Cookies` while
+running: 1.1.3 preflights the database before UAC/importer work, aborts the
+import without touching data, and shows a bilingual locked-file message asking
+to close Chrome completely and retry; cookie read/skip failures are shown in the
+dialog instead of silent success. The Settings dialog lists Chrome profiles
+with their names, automatically includes `HOME_PAGE` when the user imports any
+supported item, shows a default-on **Cookie e sessioni di accesso / Cookies and
+sign-in sessions** checkbox, and a bilingual IT/EN note explaining the
+temporary copy, close-Chrome requirement and UAC/keyring behavior. Explicit
+limitations: canceling UAC leaves `v20` entries in Chrome (the import
+continues with a skipped-cookie warning); Linux `v11` keyring-protected
 passwords/cookies are skipped with a warning; Snap/Flatpak Chrome paths are not
 scanned; startup pages and autofill data are not imported; Chrome
 Beta/Dev/Canary directories are not detected. PM-1..PM-9 remain manual
 verification gates on a disposable Chrome profile; automated coverage includes
-the dialog UI check and 1.1.2 Linux Chrome import smoke evidence.
+the locked/unlocked Windows cookie tests, dialog UI checks and 1.1.3 Linux
+Chrome import smoke evidence.
 
 ## 5. Pass/fail results table (template)
 

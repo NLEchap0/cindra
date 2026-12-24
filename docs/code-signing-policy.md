@@ -12,16 +12,16 @@ SignPath.io with a certificate issued to SignPath Foundation.
 
 ## Current status
 
-Cindra 1.0.0, 1.1.0, 1.1.1 and 1.1.2 were published without a publicly trusted
-Authenticode certificate. Their Windows artifacts are clearly marked:
+Cindra 1.0.0, 1.1.0, 1.1.1, 1.1.2 and 1.1.3 were published without a publicly
+trusted Authenticode certificate. Their Windows artifacts are clearly marked:
 
-- `CindraSetup-1.1.2-x64-unsigned.exe` — unsigned, for testing;
-- `CindraSetup-1.1.2-x64-selfsigned.exe` — signed with a self-signed test
+- `CindraSetup-1.1.3-x64-unsigned.exe` — unsigned, for testing;
+- `CindraSetup-1.1.3-x64-selfsigned.exe` — signed with a self-signed test
   certificate (`CN=Cindra Self-Signed Test`) whose public root is
   `Cindra-Test-Root.cer`. It is not trusted by Windows unless a tester
   manually imports that root on a test machine, and it is **not** a substitute
   for SignPath/CA code signing. The same naming applies to the retained
-  1.0.0, 1.1.0 and 1.1.1 artifacts.
+  1.0.0, 1.1.0, 1.1.1 and 1.1.2 artifacts.
 
 The SignPath submission workflow and artifact configurations are in the
 repository so that releases can be automatically signed once the project is
@@ -80,9 +80,9 @@ telemetry, analytics, crash upload or account sync.
 Users can inspect a signed release with:
 
 ```powershell
-Get-AuthenticodeSignature .\CindraSetup-1.1.2-x64-unsigned.exe |
+Get-AuthenticodeSignature .\CindraSetup-1.1.3-x64-unsigned.exe |
   Format-List Status, SignerCertificate, TimeStamperCertificate
-signtool verify /pa /all .\CindraSetup-1.1.2-x64-unsigned.exe
+signtool verify /pa /all .\CindraSetup-1.1.3-x64-unsigned.exe
 ```
 
 For SignPath-signed builds the signer publisher will be **SignPath

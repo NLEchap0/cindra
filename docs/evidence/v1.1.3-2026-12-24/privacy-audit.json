@@ -1,0 +1,54 @@
+{
+  "timestampUtc": "2026-12-24T16:48:18.724Z",
+  "exe": "chromium\\src\\out\\PgoUse\\chrome.exe",
+  "settleSeconds": 12,
+  "netlogBytes": 4447686,
+  "totalUrls": 25,
+  "hosts": [
+    {
+      "host": "chromewebstore.googleapis.com",
+      "count": 3,
+      "allowed": true
+    },
+    {
+      "host": "clients2.google.com",
+      "count": 2,
+      "allowed": true
+    },
+    {
+      "host": "clients2.googleusercontent.com",
+      "count": 3,
+      "allowed": true
+    },
+    {
+      "host": "edgedl.me.gvt1.com",
+      "count": 5,
+      "allowed": true
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "count": 1,
+      "allowed": true
+    },
+    {
+      "host": "update.googleapis.com",
+      "count": 4,
+      "allowed": true
+    },
+    {
+      "host": "www.gstatic.com",
+      "count": 1,
+      "allowed": true
+    }
+  ],
+  "unexpectedHosts": [],
+  "allowedHosts": [
+    "chromewebstore.googleapis.com",
+    "clients2.google.com",
+    "clients2.googleusercontent.com",
+    "edgedl.me.gvt1.com",
+    "fonts.gstatic.com",
+    "update.googleapis.com",
+    "www.gstatic.com"
+  ]
+}

@@ -15,7 +15,7 @@ numbered patch files in `src/patches/`, which are versioned.
 - Patches are English-commented, like all code and docs in this repo. Comments
   added in C++ must explain behavior that the code does not show.
 
-## Current series (2026-12-24, 1.1.2 release, 25 patches)
+## Current series (2026-12-24, 1.1.3 release, 25 patches)
 
 | Patch | Concern |
 |---|---|
@@ -39,9 +39,9 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0018-omnibox-lava-border` | Always draw the Lava 3:1 omnibox outline and ember focus border |
 | `0019-hide-ai-settings-page` | Hide the Settings AI page and AI controls after stripping AI features; register the `import_dialog_cookies` pref |
 | `0020-cindra-adblock` | Bundle the opt-in MV3 ad-block CRX (`default_extensions`), pref-driven external loader, Settings → Privacy toggle, allowlisted prefs (ad-block and import-cookies) and English strings |
-| `0021-cindra-chrome-importer` | Windows and Linux Chrome profile importer: multi-profile discovery, bookmarks (clear and encrypted v20 stores), history, `Login Data` and `Login Data For Account` v10/v20 passwords (Windows one elevated helper/UAC confirmation; Linux v10 basic store), cookies and sign-in sessions (clear/v10/v20 with CookieManager, `Cookies` checkbox default on), search engines, homepage; copies DBs + WAL + sidecars to temp; Chrome files untouched; bilingual IT/EN dialog note |
+| `0021-cindra-chrome-importer` | Windows and Linux Chrome profile importer: multi-profile discovery, bookmarks (clear and encrypted v20 stores), history, `Login Data` and `Login Data For Account` v10/v20 passwords (Windows one elevated helper/UAC confirmation; Linux v10 basic store), cookies and sign-in sessions (clear/v10/v20 with CookieManager, `Cookies` checkbox default on), search engines, homepage; copies DBs + WAL + sidecars to temp; Chrome files untouched; locked-cookie preflight with bilingual locked/skip/retry warnings (Windows Chrome must be closed for cookies); bilingual IT/EN dialog note |
 | `0022-cindra-italian-strings` | Italian translations for the ad-block Settings toggle and Chrome import bookmark group |
-| `0023-cindra-about-version` | Show Cindra `1.1.2` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
+| `0023-cindra-about-version` | Show Cindra `1.1.3` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
 | `0024-lava-native-polish` | Lava native geometry/typography/caption polish: 38px tab strip, 44px toolbar, 30px bookmark bar, 12px radii, 13px medium tab titles, rounded AA caption glyphs |
 | `0025-cindra-ux-wizard-backup` | Cindra onboarding wizard (welcome/default/import/adblock/search/quick links), password-encrypted `.cindra.json` v2 backup export/import service including cookies with scrypt/AES-256-GCM and password dialogs, Settings UI, Cindra-branded intro/default-browser/logo, Settings Italian/branding and Cindra help URLs, privacy-safe defaults, AI/sync/Google settings hidden |
 
@@ -80,6 +80,21 @@ The script is safe to run at any time: it never edits tracked files. It checks:
 Use `-SkipCheckout` for a hygiene-only check (for example in CI without a
 Chromium checkout). The script is also exercised with positive and negative
 fixtures by `scripts/tests/script-checks.ps1`.
+
+## Patch updates in 1.1.3 (locked Chrome cookie detection)
+
+- `0021-cindra-chrome-importer` adds the `CanReadChromeCookies` preflight
+  before UAC/importer work, the `cindra-import-warning` WebUI event and
+  IT/EN locked-file, unreadable-database and skipped-cookie messages in the
+  import dialog, keeps the dialog open for retry on warning failures, and
+  updates the Chrome import note to close Chrome on Windows before importing
+  cookies/sessions.
+- `0025-cindra-ux-wizard-backup` adds `CanReadChromeCookies`, legacy
+  `Cookies` path fallback, `CopyAndOpenDatabase` status tracking and sidecar
+  copy-failure handling, explicit `chrome_running`/`cookies_unreadable`
+  errors from `ReadChromeCookiesFromDatabase`, and error propagation through
+  `ImportChromeCookies`.
+- `0023-cindra-about-version` bumped to Cindra 1.1.3.
 
 ## Patch updates in 1.1.2 (cookies, encrypted backups, Linux importer)
 
