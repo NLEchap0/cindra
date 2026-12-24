@@ -15,7 +15,7 @@ numbered patch files in `src/patches/`, which are versioned.
 - Patches are English-commented, like all code and docs in this repo. Comments
   added in C++ must explain behavior that the code does not show.
 
-## Current series (2026-12-24, 25 patches)
+## Current series (2026-12-24, 1.1.2 release, 25 patches)
 
 | Patch | Concern |
 |---|---|
@@ -33,17 +33,17 @@ numbered patch files in `src/patches/`, which are versioned.
 | `0012-disable-metrics-and-ukm` | Disable UMA/UKM/crash reporting and upload |
 | `0013-disable-translate-compose-optimization` | Disable Translate, Compose and Optimization Guide features |
 | `0014-disable-signin` | Sign-in disabled by default |
-| `0015-lava-new-tab-page` | Lava new tab page, first-run setup card, prefs and CSP |
+| `0015-lava-new-tab-page` | Lava new tab page, first-run setup card, prefs, CSP and password prompt for encrypted backup import |
 | `0016-lava-color-mixer` | Lava palette applied via the Views colour pipeline |
 | `0017-freeze-trim-working-set` | Periodically return hidden, loaded renderers' working sets to the OS (sessions stay alive) |
 | `0018-omnibox-lava-border` | Always draw the Lava 3:1 omnibox outline and ember focus border |
-| `0019-hide-ai-settings-page` | Hide the Settings AI page and AI controls after stripping AI features |
-| `0020-cindra-adblock` | Bundle the opt-in MV3 ad-block CRX (`default_extensions`), pref-driven external loader, Settings → Privacy toggle, allowlisted pref and English strings |
-| `0021-cindra-chrome-importer` | Windows Chrome profile importer: multi-profile discovery, bookmarks (clear and encrypted v20 stores), history, `Login Data` and `Login Data For Account` v10/v20 passwords (one elevated helper/UAC confirmation), search engines, homepage (auto-included from Settings import), copies DBs + WAL + sidecars to temp; Chrome files untouched; bilingual IT/EN dialog note |
+| `0019-hide-ai-settings-page` | Hide the Settings AI page and AI controls after stripping AI features; register the `import_dialog_cookies` pref |
+| `0020-cindra-adblock` | Bundle the opt-in MV3 ad-block CRX (`default_extensions`), pref-driven external loader, Settings → Privacy toggle, allowlisted prefs (ad-block and import-cookies) and English strings |
+| `0021-cindra-chrome-importer` | Windows and Linux Chrome profile importer: multi-profile discovery, bookmarks (clear and encrypted v20 stores), history, `Login Data` and `Login Data For Account` v10/v20 passwords (Windows one elevated helper/UAC confirmation; Linux v10 basic store), cookies and sign-in sessions (clear/v10/v20 with CookieManager, `Cookies` checkbox default on), search engines, homepage; copies DBs + WAL + sidecars to temp; Chrome files untouched; bilingual IT/EN dialog note |
 | `0022-cindra-italian-strings` | Italian translations for the ad-block Settings toggle and Chrome import bookmark group |
-| `0023-cindra-about-version` | Show Cindra `1.1.1` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
+| `0023-cindra-about-version` | Show Cindra `1.1.2` alongside Chromium `162.0.8223.0` on `chrome://version` and Settings → About |
 | `0024-lava-native-polish` | Lava native geometry/typography/caption polish: 38px tab strip, 44px toolbar, 30px bookmark bar, 12px radii, 13px medium tab titles, rounded AA caption glyphs |
-| `0025-cindra-ux-wizard-backup` | Cindra onboarding wizard (welcome/default/import/adblock/search/quick links), Cindra `.cindra.json` backup export/import service and Settings UI, Cindra-branded intro/default-browser/logo, Settings Italian/branding and Cindra help URLs, privacy-safe defaults, AI/sync/Google settings hidden |
+| `0025-cindra-ux-wizard-backup` | Cindra onboarding wizard (welcome/default/import/adblock/search/quick links), password-encrypted `.cindra.json` v2 backup export/import service including cookies with scrypt/AES-256-GCM and password dialogs, Settings UI, Cindra-branded intro/default-browser/logo, Settings Italian/branding and Cindra help URLs, privacy-safe defaults, AI/sync/Google settings hidden |
 
 ## Verification matrix
 
@@ -80,6 +80,23 @@ The script is safe to run at any time: it never edits tracked files. It checks:
 Use `-SkipCheckout` for a hygiene-only check (for example in CI without a
 Chromium checkout). The script is also exercised with positive and negative
 fixtures by `scripts/tests/script-checks.ps1`.
+
+## Patch updates in 1.1.2 (cookies, encrypted backups, Linux importer)
+
+- `0015-lava-new-tab-page` adds the backup-password dialog and updated IT/EN
+  backup strings, with the regenerated inline-script CSP hash.
+- `0019-hide-ai-settings-page` registers `import_dialog_cookies`; `0020-cindra-adblock`
+  exposes it through `prefs_util.cc`.
+- `0021-cindra-chrome-importer` adds Chrome cookie import (plain/v10/v20,
+  `CookieManager`, session cookies, partitioned keys), the default-on cookies
+  checkbox, `Network/Cookies` in app-bound key detection, Linux Chrome profile
+  detection (`chrome_importer_utils_linux.cc/.h`), `TYPE_CHROME` and the
+  ChromeImporter on Linux, v10 Linux basic-store password/cookie decryption
+  and cross-platform importer strings.
+- `0025-cindra-ux-wizard-backup` bumps backup format to v2 (password-encrypted
+  scrypt + AES-256-GCM envelope with authenticated metadata), exports/imports
+  cookies through `CookieManager`, adds password dialogs in Settings/NTP,
+  keeps v1 plaintext import compatibility and fixes backup bookmark encoding.
 
 ## Patch updates in 1.1.1 (Chrome import fix)
 

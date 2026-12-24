@@ -1,0 +1,60 @@
+{
+  "exe": "chromium\\src\\out\\PgoUse\\chrome.exe",
+  "waitMs": 25000,
+  "results": [
+    {
+      "id": "in-session-0",
+      "name": "tab 0 keeps DOM and JS session state",
+      "pass": true,
+      "detail": "token=tab-0-token input=kept-0 loads=1"
+    },
+    {
+      "id": "no-reload-0",
+      "name": "tab 0 was not reloaded or discarded",
+      "pass": true,
+      "detail": "perfNow=26256ms wasDiscarded=false"
+    },
+    {
+      "id": "in-session-1",
+      "name": "tab 1 keeps DOM and JS session state",
+      "pass": true,
+      "detail": "token=tab-1-token input=kept-1 loads=1"
+    },
+    {
+      "id": "no-reload-1",
+      "name": "tab 1 was not reloaded or discarded",
+      "pass": true,
+      "detail": "perfNow=26224ms wasDiscarded=false"
+    },
+    {
+      "id": "in-session-2",
+      "name": "tab 2 keeps DOM and JS session state",
+      "pass": true,
+      "detail": "token=tab-2-token input=kept-2 loads=1"
+    },
+    {
+      "id": "no-reload-2",
+      "name": "tab 2 was not reloaded or discarded",
+      "pass": true,
+      "detail": "perfNow=26552ms wasDiscarded=false"
+    },
+    {
+      "id": "in-session-3",
+      "name": "tab 3 keeps DOM and JS session state",
+      "pass": true,
+      "detail": "token=tab-3-token input=kept-3 loads=1"
+    },
+    {
+      "id": "no-reload-3",
+      "name": "tab 3 was not reloaded or discarded",
+      "pass": true,
+      "detail": "perfNow=26852ms wasDiscarded=false"
+    },
+    {
+      "id": "session-preserved",
+      "name": "all page sessions intact after background trim",
+      "pass": true,
+      "detail": "3 hidden tabs kept live for 25000 ms"
+    }
+  ]
+}

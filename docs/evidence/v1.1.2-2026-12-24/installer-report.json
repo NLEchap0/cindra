@@ -1,0 +1,63 @@
+{
+    "timestampUtc":  "2026-12-24T13:36:42.5541052Z",
+    "installerPath":  "dist\\CindraSetup-1.1.2-x64-unsigned.exe",
+    "expectedVersion":  "162.0.8223.0",
+    "versionInfo":  {
+                        "productName":  "Cindra Installer",
+                        "fileDescription":  "Cindra Installer",
+                        "companyName":  "Cindra",
+                        "productVersion":  "162.0.8223.0",
+                        "fileVersion":  "162.0.8223.0",
+                        "legalCopyright":  "Copyright 2026 The Chromium Authors and the Cindra contributors. All rights reserved."
+                    },
+    "signature":  {
+                      "status":  "NotSigned",
+                      "signerSubject":  "",
+                      "signerSha256":  "",
+                      "expectedPublisherThumbprint":  ""
+                  },
+    "hashes":  {
+                   "mini_installer.exe":  {
+                                              "sha256":  "33AB3218EF0C607D3EC21F50BA4BA4104ECF2754009116E2881622A38826E966",
+                                              "size":  183778304,
+                                              "lastWriteUtc":  "2026-12-24T13:36:39.3709000Z"
+                                          },
+                   "setup.exe":  {
+                                     "sha256":  "083C51E456C368615B51C649234CC9F985E9DFC81208C93DCF0D554801E12604",
+                                     "size":  6942208,
+                                     "lastWriteUtc":  "2026-12-24T13:09:36.8053363Z"
+                                 },
+                   "chrome.exe":  {
+                                      "sha256":  "60DB4E96DB7D22526C4BB3C4C2219D63BAC9F280AAFBFFAA7030A8D6577CEFEA",
+                                      "size":  3961856,
+                                      "lastWriteUtc":  "2026-12-24T13:29:31.8052767Z"
+                                  },
+                   "chrome.dll":  {
+                                      "sha256":  "997AA48A62CDFD97B38EB57E3C698885A6D5E1EFCA89E501E94D02EA1E6D9951",
+                                      "size":  302964736,
+                                      "lastWriteUtc":  "2026-12-24T13:29:12.8254235Z"
+                                  }
+               },
+    "checks":  [
+                   {
+                       "name":  "installer product name is Cindra",
+                       "ok":  true,
+                       "detail":  "Cindra Installer"
+                   },
+                   {
+                       "name":  "installer file description is Cindra",
+                       "ok":  true,
+                       "detail":  "Cindra Installer"
+                   },
+                   {
+                       "name":  "installer company is Cindra",
+                       "ok":  true,
+                       "detail":  "Cindra"
+                   },
+                   {
+                       "name":  "installer version matches Chromium VERSION",
+                       "ok":  true,
+                       "detail":  "product=162.0.8223.0 file=162.0.8223.0 expected=162.0.8223.0"
+                   }
+               ]
+}

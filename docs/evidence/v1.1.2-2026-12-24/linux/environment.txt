@@ -1,0 +1,6 @@
+﻿Ubuntu 24.04.5 LTS x64 container
+chrome://version -> Cindra 1.1.2 (Chromium 162.0.8223.0)
+dpkg -i upgrade 1.1.1 -> 1.1.2: exit 0; /root/.config/cindra sentinel preserved
+/usr/lib/cindra/chrome_sandbox: 4755 root:root
+/usr/bin/cindra --version -> Cindra 162.0.8223.0
+Linux Chrome import smoke: fake Chrome profile with plaintext and v10-encrypted cookies; cookies imported into Cindra -> cindra_plain_test=cookie-ok, cindra_v10_test=v10-secret

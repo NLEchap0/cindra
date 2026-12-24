@@ -1,0 +1,93 @@
+{
+  "exe": "chromium\\src\\out\\PgoUse\\chrome.exe",
+  "lang": "en",
+  "results": [
+    {
+      "name": "NTP title",
+      "ok": true,
+      "detail": "New tab"
+    },
+    {
+      "name": "NTP tagline",
+      "ok": true,
+      "detail": "Calm, fast, yours."
+    },
+    {
+      "name": "NTP search placeholder",
+      "ok": true,
+      "detail": "Search with Google"
+    },
+    {
+      "name": "NTP Lava ground colour",
+      "ok": true,
+      "detail": "rgb(22, 18, 15)"
+    },
+    {
+      "name": "NTP default quick tiles",
+      "ok": true,
+      "detail": "2 tiles"
+    },
+    {
+      "name": "NTP default quick links",
+      "ok": true,
+      "detail": "[\"https://www.webdevinnovations.ch/\",\"https://cindra.webdevinnovations.ch/\"]"
+    },
+    {
+      "name": "bundled fonts loaded",
+      "ok": true,
+      "detail": "fonts=true"
+    },
+    {
+      "name": "NTP search does not steal initial focus",
+      "ok": true,
+      "detail": "active=wizard-title"
+    },
+    {
+      "name": "first-run onboarding wizard shown",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"progress\":\"Step 1 of 6\"}"
+    },
+    {
+      "name": "default-browser checkbox on by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ad blocker off by default",
+      "ok": true,
+      "detail": "checked=false"
+    },
+    {
+      "name": "wizard offers browser and backup import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wizard hides after Start browsing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "setup completion hands focus to the search field",
+      "ok": true,
+      "detail": "active=q"
+    },
+    {
+      "name": "NTP clear button appears and clears the query",
+      "ok": true,
+      "detail": "{\"visible\":true,\"hiddenAfter\":true,\"valueAfter\":\"\",\"focused\":\"q\"}"
+    },
+    {
+      "name": "setup completion persists to profile pref",
+      "ok": true,
+      "detail": "hidden=true tiles=2"
+    },
+    {
+      "name": "chrome://version shows Cindra build",
+      "ok": true,
+      "detail": "Cindra\t1.1.2 (Chromium 162.0.8223.0) (Official Build) (64-bit) "
+    }
+  ],
+  "passed": 17,
+  "failed": 0
+}

@@ -13,10 +13,10 @@ scripts fail closed rather than weakening those gates.
   and the About page prefix in
   `chrome/browser/resources/settings/about_page/about_page.html.ts` in sync,
   and bump the bundled ad-block manifest version if its rules/package changed.
-  `chrome://version` shows `1.1.1 (Chromium 162.0.8223.0)` and
-  `chrome://settings/help` shows `Cindra 1.1.1 · Version 162.0.8223.0 ...`.
+  `chrome://version` shows `1.1.2 (Chromium 162.0.8223.0)` and
+  `chrome://settings/help` shows `Cindra 1.1.2 · Version 162.0.8223.0 ...`.
 - Cindra release tag: `v<CindraMajor>.<CindraMinor>.<CindraPatch>+chromium.<base>`
-  (for example `v1.1.1+chromium.162.0.8223.0`).
+  (for example `v1.1.2+chromium.162.0.8223.0`).
 - Generate machine-readable metadata before publishing:
   `powershell -File scripts/release-metadata.ps1` →
   `dist/release-metadata.json` (version, Chromium base, git commit, artifact
@@ -127,13 +127,16 @@ Blocked on the Authenticode certificate; **never bypass**.
    Chrome profiles with readable names; import is reachable from first-run and
    Settings; bookmarks (including encrypted/account stores), history, classic
    password v10 and app-bound v20 passwords (one Windows administrator/UAC
-   confirmation; cancel leaves v20 entries in Chrome), search engines and
-   homepage import reliably (including a running Chrome with WAL sidecars);
-   progress/result feedback is shown; startup pages are documented as not
-   imported unless implemented; Chrome file hashes are unchanged before/after
-   and neither profile is corrupted. Verify Cindra backup export includes
-   bookmarks from encrypted-only profiles. Linux import is either verified
-   equivalently or documented as a clear limitation.
+   confirmation; cancel leaves v20 entries in Chrome), cookies and sign-in
+   sessions, search engines and homepage import reliably (including a running
+   Chrome with WAL sidecars); progress/result feedback is shown; startup pages
+   are documented as not imported unless implemented; Chrome file hashes are
+   unchanged before/after and neither profile is corrupted. Verify encrypted
+   Cindra backup v2 rejects wrong passwords, contains no plaintext cookie
+   secrets, restores cookies, and still imports legacy v1 backups without a
+   password. Verify Linux Chrome import on a synthetic/real profile (clear and
+   v10 data; v11 keyring entries skipped with warning). Linux import is either
+   verified equivalently or documented as a clear limitation.
 6. Full manual compatibility checklist (`docs/extension-compat-checklist.md`)
    sections 1–4 with evidence under `docs/evidence/<build-id>/`.
 7. Benchmarks: `scripts/measure-baseline.ps1` with 10/20/50 tabs and

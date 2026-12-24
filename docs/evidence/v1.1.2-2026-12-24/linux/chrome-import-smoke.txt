@@ -1,0 +1,7 @@
+﻿Linux Chrome import smoke (xvfb, disposable Cindra profile)
+Source: synthetic ~/.config/google-chrome/Default with Preferences, Bookmarks, History, Web Data, Network/Cookies
+Cookies: cindra_plain_test (plaintext) and cindra_v10_test (v10 AES-128-CBC encrypted with SHA256(host_key) binding)
+Import UI: profile listed as "Google Chrome - TestChrome"; "Cookie e sessioni di accesso" checkbox visible and checked by default
+Result: dialog succeeded; imported cookies verified via CDP:
+  cindra_plain_test=cookie-ok (.example.com, session, HttpOnly)
+  cindra_v10_test=v10-secret (.v10.example.com, session, HttpOnly)

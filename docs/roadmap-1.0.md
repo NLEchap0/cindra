@@ -7,6 +7,15 @@ verified by a repeatable release process.
 Status at writing: 0.1.0 preview with Windows unsigned installer and Linux x64
 `.deb`/`.tar.gz` packages published, patches 0001–0024.
 
+## Release note — 1.1.2 (2026-12-24)
+
+Cindra 1.1.2 (`v1.1.2+chromium.162.0.8223.0`) adds Chrome cookie/session
+import on Windows and Linux, a Linux Chrome importer (clear data plus v10
+basic-store passwords/cookies; v11 keyring entries skipped), and
+password-encrypted format v2 Cindra backups including cookies with
+AES-256-GCM/scrypt and password dialogs. Legacy v1 backups remain importable.
+The signing exception and pending manual gates remain in force.
+
 ## Release note — 1.1.1 (2026-12-24)
 
 Cindra 1.1.1 (`v1.1.1+chromium.162.0.8223.0`) fixes Chrome migration:

@@ -1,0 +1,7 @@
+﻿Windows backup v2 encrypted/cookies roundtrip (final 1.1.2 code path with temporary direct-path test hook, removed before release):
+- Set persistent cookie cindra_backup_persist=persist-secret (https://example.com/, HttpOnly, SameSite=Lax) and session cookie cindra_backup_session=session-secret (https://example.org/, HttpOnly)
+- Export with password: status "Backup salvato"; file 4261 bytes
+- Envelope: format=cindra-backup, formatVersion=2, encrypted=true, kdf=scrypt, kdfCost=32768, fields include ciphertext/nonce/salt; plaintext cookie secrets absent from file
+- Import with wrong password: "Backup non riuscito: password errata o backup danneggiato"
+- Import with correct password: "Backup importato: 0 preferiti, 0 voci di cronologia, 8 impostazioni, 0 motori di ricerca, 2 cookie."
+- Verified imported cookies: cindra_backup_persist=persist-secret (example.com, persistent, HttpOnly); cindra_backup_session=session-secret (example.org, session, HttpOnly)

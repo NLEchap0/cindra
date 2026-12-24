@@ -1,0 +1,42 @@
+{
+  "timestampUtc": "2026-12-24T13:04:03.028Z",
+  "exe": "/src/out/LinuxRelease/chrome",
+  "settleSeconds": 12,
+  "netlogBytes": 4534743,
+  "totalUrls": 13,
+  "hosts": [
+    {
+      "host": "clients2.google.com",
+      "count": 2,
+      "allowed": true
+    },
+    {
+      "host": "edgedl.me.gvt1.com",
+      "count": 4,
+      "allowed": true
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "count": 1,
+      "allowed": true
+    },
+    {
+      "host": "update.googleapis.com",
+      "count": 5,
+      "allowed": true
+    },
+    {
+      "host": "www.gstatic.com",
+      "count": 1,
+      "allowed": true
+    }
+  ],
+  "unexpectedHosts": [],
+  "allowedHosts": [
+    "clients2.google.com",
+    "edgedl.me.gvt1.com",
+    "fonts.gstatic.com",
+    "update.googleapis.com",
+    "www.gstatic.com"
+  ]
+}

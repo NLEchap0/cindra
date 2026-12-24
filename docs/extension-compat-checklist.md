@@ -229,26 +229,30 @@ migration.
 - PM-9: Import while Chrome is running. Cindra shows the locked-file message or copies
   the file, and does not corrupt either profile. Record which behaviour was observed.
 
-**Implemented Cindra Chrome importer (1.1.1, patch `0021-cindra-chrome-importer`):**
-detects `%LOCALAPPDATA%\Google\Chrome\User Data` profiles from `Local State`
-(`profile.info_cache`, `last_used`, `last_active_profiles`) with a directory
-scan fallback; copies `History`, `Login Data`, `Login Data For Account` and
-`Web Data` plus SQLite sidecars to a temp directory before opening (so
-PM-7/PM-9 never write to Chrome's files); imports bookmarks (toolbar/other/
-synced roots, folders, clear and encrypted local/account stores with backup
-fallbacks), history, passwords (legacy Windows DPAPI + `v10` AES-256-GCM and
-app-bound `v20` AES-256-GCM after a one-time elevated helper/UAC unwrap of the
-Chrome app-bound key), search engines and homepage. The Settings dialog lists
-Chrome profiles with their names, automatically includes `HOME_PAGE` when the
-user imports any supported item, and shows a bilingual IT/EN note explaining
-the temporary copy and the single Windows administrator confirmation for `v20`
-passwords. Explicit limitations: canceling UAC leaves `v20` entries in Chrome
-(the import continues); startup pages are not imported; Chrome Beta/Dev/Canary
-directories are not detected; autofill data is not supported; Linux has no
-Chrome importer. PM-1..PM-9 remain manual verification gates on a disposable
-Chrome profile; automated coverage is static/offline plus a dialog UI check
-(profile discovery, visible note, no exceptions) and the 1.1.1 import smoke
-evidence.
+**Implemented Cindra Chrome importer (1.1.2, patch `0021-cindra-chrome-importer`):**
+detects Windows Chrome profiles in `%LOCALAPPDATA%\Google\Chrome\User Data`
+and Linux profiles in `~/.config/google-chrome` (fallback `~/.config/chromium`)
+from `Local State` (`profile.info_cache`, `last_used`,
+`last_active_profiles`) with a directory scan fallback; copies `History`,
+`Login Data`, `Login Data For Account`, `Web Data` and `Network/Cookies` plus
+SQLite sidecars to a temp directory before opening (so PM-7/PM-9 never write
+to Chrome's files); imports bookmarks (toolbar/other/synced roots, folders,
+clear and encrypted local/account stores with backup fallbacks), history,
+passwords (legacy Windows DPAPI + `v10` AES-256-GCM and app-bound `v20`
+AES-256-GCM after one elevated helper/UAC confirmation; Linux `v10` basic
+store), cookies and sign-in sessions (plain/v10/v20 through `CookieManager`,
+including session cookies, attributes and partition keys), search engines and
+homepage. The Settings dialog lists Chrome profiles with their names,
+automatically includes `HOME_PAGE` when the user imports any supported item,
+shows a default-on **Cookie e sessioni di accesso / Cookies and sign-in
+sessions** checkbox, and a bilingual IT/EN note explaining the temporary copy
+and UAC/keyring behavior. Explicit limitations: canceling UAC leaves `v20`
+entries in Chrome (the import continues); Linux `v11` keyring-protected
+passwords/cookies are skipped with a warning; Snap/Flatpak Chrome paths are not
+scanned; startup pages and autofill data are not imported; Chrome
+Beta/Dev/Canary directories are not detected. PM-1..PM-9 remain manual
+verification gates on a disposable Chrome profile; automated coverage includes
+the dialog UI check and 1.1.2 Linux Chrome import smoke evidence.
 
 ## 5. Pass/fail results table (template)
 
