@@ -12,6 +12,33 @@ index 7e16fc13fd..f31ad53748 100644
      </if>
      <message name="IDS_BOOKMARK_GROUP_FROM_FIREFOX" desc="The group name of bookmarks from Firefox">
        Imported From Firefox
+diff --git a/chrome/app/chrome_main.cc b/chrome/app/chrome_main.cc
+index 5e9cafac33..699591cc59 100644
+--- a/chrome/app/chrome_main.cc
++++ b/chrome/app/chrome_main.cc
+@@ -23,6 +23,9 @@
+ #include "chrome/app/chrome_main_delegate.h"
+ #endif
+ #include "chrome/app/startup_timestamps.h"
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/cindra/cindra_chrome_import.h"
++#endif
+ #include "chrome/browser/headless/headless_mode_init.h"
+ #include "chrome/common/buildflags.h"
+ #include "chrome/common/chrome_result_codes.h"
+@@ -187,6 +190,12 @@ int ChromeMain(int argc, const char** argv) {
+   }
+ 
+ #if BUILDFLAG(IS_WIN)
++  // Cindra: elevated helper mode used by the Chrome profile importer to unwrap
++  // the app-bound encryption key on behalf of the current user. It must exit
++  // before any browser/profile initialization.
++  if (command_line->HasSwitch(cindra::kAppBoundHelperSwitchName)) {
++    return cindra::RunAppBoundHelper(*command_line);
++  }
+   if (command_line->HasSwitch(::switches::kRaiseTimerFrequency)) {
+     // Raise the timer interrupt frequency and leave it raised.
+     timeBeginPeriod(1);
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
 index ba895b94af..79a3b89deb 100644
 --- a/chrome/app/generated_resources.grd
@@ -68,6 +95,49 @@ index ba895b94af..79a3b89deb 100644
    </messages>
  </release>
  </grit>
+diff --git a/chrome/browser/cindra/cindra_chrome_import.h b/chrome/browser/cindra/cindra_chrome_import.h
+new file mode 100644
+index 0000000000..dd55145e64
+--- /dev/null
++++ b/chrome/browser/cindra/cindra_chrome_import.h
+@@ -0,0 +1,37 @@
++// Copyright 2026 The Cindra Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_BROWSER_CINDRA_CINDRA_CHROME_IMPORT_H_
++#define CHROME_BROWSER_CINDRA_CINDRA_CHROME_IMPORT_H_
++
++#include <string>
++
++#include "base/files/file_path.h"
++
++namespace base {
++class CommandLine;
++}
++
++namespace cindra {
++
++// Command-line switch used internally when chrome.exe is launched elevated to
++// unwrap Chrome's app-bound encryption key for the local user.
++inline constexpr char kAppBoundHelperSwitchName[] = "cindra-abe-helper";
++
++// Handles the elevated helper mode early in ChromeMain. Returns a process exit
++// code; only call when kAppBoundHelperSwitchName is present.
++int RunAppBoundHelper(const base::CommandLine& command_line);
++
++// Returns a temporary file containing the base64-encoded Chrome app-bound
++// master key when importing the given Chrome profile needs it. The caller owns
++// the returned file path and should delete it after the import finishes. The
++// import will request Windows administrator approval (UAC) at most once.
++base::FilePath CreateChromeAppBoundKeyFileForImport(
++    const base::FilePath& chrome_profile_path,
++    bool need_passwords,
++    bool need_bookmarks);
++
++}  // namespace cindra
++
++#endif  // CHROME_BROWSER_CINDRA_CINDRA_CHROME_IMPORT_H_
 diff --git a/chrome/browser/importer/external_process_importer_client.cc b/chrome/browser/importer/external_process_importer_client.cc
 index cf319714e5..52d00d2786 100644
 --- a/chrome/browser/importer/external_process_importer_client.cc
@@ -253,7 +323,7 @@ index a368f7d22d..da852e4ec1 100644
        <cr-icon id="successIcon" icon="cr:check-circle"></cr-icon>
        <div ?hidden="${!this.importDialogBookmarksPref_?.value}">
 diff --git a/chrome/browser/resources/settings/people_page/import_data_dialog.ts b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
-index eb67c6525d..fc09e8dcbc 100644
+index eb67c6525d..823008d4f1 100644
 --- a/chrome/browser/resources/settings/people_page/import_data_dialog.ts
 +++ b/chrome/browser/resources/settings/people_page/import_data_dialog.ts
 @@ -79,6 +79,7 @@ export class SettingsImportDataDialogElement extends
@@ -264,14 +334,15 @@ index eb67c6525d..fc09e8dcbc 100644
    };
    private accessor noImportDataTypeSelected_: boolean = false;
    private accessor importStatus_: ImportDataStatus = ImportDataStatus.INITIAL;
-@@ -151,6 +152,30 @@ export class SettingsImportDataDialogElement extends
+@@ -151,6 +152,33 @@ export class SettingsImportDataDialogElement extends
      return profileName ? `${name} - ${profileName}` : name;
    }
  
 +  /**
-+   * Cindra: explains what is copied from Chrome and why app-bound (v20)
-+   * passwords stay in Chrome. The Settings UI only ships Italian and English,
-+   * so the note follows the document language without new WebUI resources.
++   * Cindra: explains what is copied from Chrome, including app-bound (v20)
++   * passwords with a single Windows administrator confirmation. The Settings
++   * UI only ships Italian and English, so the note follows the document
++   * language without new WebUI resources.
 +   */
 +  protected getChromeImportNote_(): string {
 +    const italian = (document.documentElement.lang || '')
@@ -279,28 +350,50 @@ index eb67c6525d..fc09e8dcbc 100644
 +                        .startsWith('it');
 +    return italian ?
 +        'Cindra legge una copia temporanea del profilo Chrome selezionato e ' +
-+            'non modifica mai i file di Chrome. Puoi importare preferiti, ' +
-+            'cronologia, password salvate classiche e motori di ricerca; anche ' +
-+            'la homepage viene importata automaticamente. Le password protette ' +
-+            'dalla nuova crittografia app-bound di Chrome (v20) non possono ' +
-+            'essere importate e restano in Chrome.' :
++            'non modifica mai i file di Chrome. Importa preferiti, cronologia, ' +
++            'password e motori di ricerca; anche la homepage viene importata ' +
++            'automaticamente. Per le password protette dalla crittografia ' +
++            'app-bound di Chrome (v20) Cindra chiede una sola conferma di ' +
++            'amministratore di Windows e le importa automaticamente; se ' +
++            'annulli, restano in Chrome.' :
 +        'Cindra reads a temporary copy of the selected Chrome profile and ' +
-+            'never changes Chrome\'s files. You can import bookmarks, history, ' +
-+            'classic saved passwords and search engines; the homepage is ' +
-+            'imported automatically too. Passwords protected by Chrome\'s ' +
-+            'newer app-bound encryption (v20) cannot be imported and stay in ' +
-+            'Chrome.';
++            'never changes Chrome\'s files. It imports bookmarks, history, ' +
++            'passwords and search engines; the homepage is imported ' +
++            'automatically too. For passwords protected by Chrome\'s app-bound ' +
++            'encryption (v20), Cindra asks for one Windows administrator ' +
++            'confirmation and imports them automatically; if you cancel, they ' +
++            'stay in Chrome.';
 +  }
 +
    private updateImportDataTypesSelected_() {
      const checkboxes = this.shadowRoot.querySelectorAll(
          'settings-checkbox[checked]:not([hidden])');
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea45..631dbc1c05 100644
+index 9e8523ea45..79d1e091fd 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
-@@ -16,10 +16,14 @@
+@@ -6,20 +6,35 @@
+ 
+ #include <stddef.h>
+ 
++#include <optional>
+ #include <string>
+ #include <utility>
+ 
++#include "base/base64.h"
+ #include "base/check.h"
+ #include "base/check_op.h"
++#include "base/command_line.h"
++#include "base/compiler_specific.h"
++#include "base/containers/span.h"
++#include "base/files/file.h"
++#include "base/files/file_util.h"
+ #include "base/functional/bind.h"
+ #include "base/functional/callback_helpers.h"
++#include "base/json/json_reader.h"
  #include "base/logging.h"
++#include "base/path_service.h"
++#include "base/process/process.h"
  #include "base/strings/string_number_conversions.h"
  #include "base/strings/string_util.h"
 +#include "base/strings/stringprintf.h"
@@ -311,10 +404,53 @@ index 9e8523ea45..631dbc1c05 100644
 +#include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
 +#include "chrome/browser/cindra/cindra_backup_service.h"
++#include "chrome/browser/cindra/cindra_chrome_import.h"
  #include "chrome/browser/importer/external_process_importer_host.h"
  #include "chrome/browser/importer/importer_list.h"
  #include "chrome/browser/importer/importer_uma.h"
-@@ -73,6 +77,14 @@ void ImportDataHandler::RegisterMessages() {
+@@ -33,6 +48,30 @@
+ #include "content/public/browser/web_ui.h"
+ #include "ui/shell_dialogs/selected_file_info.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>
++
++#include <dpapi.h>
++#include <ncrypt.h>
++#include <shellapi.h>
++#include <tlhelp32.h>
++#include <wincrypt.h>
++
++#include <algorithm>
++#include <array>
++#include <iterator>
++#include <string_view>
++#include <vector>
++
++#include "base/win/scoped_handle.h"
++#include "crypto/aead.h"
++
++#pragma comment(lib, "advapi32.lib")
++#pragma comment(lib, "crypt32.lib")
++#pragma comment(lib, "ncrypt.lib")
++#pragma comment(lib, "shell32.lib")
++#endif  // BUILDFLAG(IS_WIN)
++
+ using content::BrowserThread;
+ 
+ namespace settings {
+@@ -57,6 +96,10 @@ ImportDataHandler::~ImportDataHandler() {
+   if (select_file_dialog_.get()) {
+     select_file_dialog_->ListenerDestroyed();
+   }
++  if (!cindra_app_bound_key_file_.empty()) {
++    base::DeleteFile(cindra_app_bound_key_file_);
++    cindra_app_bound_key_file_.clear();
++  }
+ }
+ 
+ void ImportDataHandler::RegisterMessages() {
+@@ -73,6 +116,14 @@ void ImportDataHandler::RegisterMessages() {
        "importFromBookmarksFile",
        base::BindRepeating(&ImportDataHandler::HandleImportFromBookmarksFile,
                            base::Unretained(this)));
@@ -329,7 +465,7 @@ index 9e8523ea45..631dbc1c05 100644
  }
  
  void ImportDataHandler::OnJavascriptDisallowed() {
-@@ -135,19 +147,19 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -135,28 +186,49 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
  
    const base::DictValue& type_dict = types.GetDict();
    uint16_t selected_items = user_data_importer::NONE;
@@ -354,7 +490,9 @@ index 9e8523ea45..631dbc1c05 100644
      selected_items |= user_data_importer::SEARCH_ENGINES;
    }
  
-@@ -156,6 +168,13 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+-  const user_data_importer::SourceProfile& source_profile =
++  user_data_importer::SourceProfile source_profile =
+       importer_list_->GetSourceProfileAt(browser_index);
    uint16_t supported_items = source_profile.services_supported;
  
    uint16_t imported_items = (selected_items & supported_items);
@@ -366,9 +504,24 @@ index 9e8523ea45..631dbc1c05 100644
 +    imported_items |= user_data_importer::HOME_PAGE;
 +  }
    if (imported_items) {
++#if BUILDFLAG(IS_WIN)
++    if (source_profile.importer_type == user_data_importer::TYPE_CHROME &&
++        (imported_items &
++         (user_data_importer::PASSWORDS | user_data_importer::FAVORITES))) {
++      base::FilePath key_file = cindra::CreateChromeAppBoundKeyFileForImport(
++          source_profile.source_path,
++          (imported_items & user_data_importer::PASSWORDS) != 0,
++          (imported_items & user_data_importer::FAVORITES) != 0);
++      if (!key_file.empty()) {
++        cindra_app_bound_key_file_ = key_file;
++        source_profile.app_path = key_file;
++      }
++    }
++#endif
      StartImport(source_profile, imported_items);
    } else {
-@@ -188,6 +207,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+     LOG(WARNING) << "There were no settings to import from '"
+@@ -188,6 +260,7 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
    }
  
    CHECK(args.empty(), base::NotFatalUntil::M162);
@@ -376,7 +529,7 @@ index 9e8523ea45..631dbc1c05 100644
    select_file_dialog_ = ui::SelectFileDialog::Create(
        this,
        std::make_unique<ChromeSelectFilePolicy>(web_ui()->GetWebContents()));
-@@ -206,6 +226,118 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+@@ -206,6 +279,119 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
        browser->GetWindow()->GetNativeWindow(), nullptr);
  }
  
@@ -419,7 +572,8 @@ index 9e8523ea45..631dbc1c05 100644
 +          web_ui()->GetWebContents());
 +  select_file_dialog_->SelectFile(
 +      ui::SelectFileDialog::SELECT_SAVEAS_FILE, std::u16string(),
-+      base::FilePath(), &file_type_info, 0, suggested,
++      base::FilePath(suggested), &file_type_info, 0,
++      base::FilePath::StringType(),
 +      browser ? browser->GetWindow()->GetNativeWindow() : nullptr, nullptr);
 +}
 +
@@ -495,7 +649,7 @@ index 9e8523ea45..631dbc1c05 100644
  void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
    importer_list_loaded_ = true;
-@@ -231,6 +363,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -231,6 +417,15 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
      browser_profile.Set(
          "autofillFormData",
          (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
@@ -511,7 +665,18 @@ index 9e8523ea45..631dbc1c05 100644
  
      browser_profiles.Append(std::move(browser_profile));
    }
-@@ -271,6 +412,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -260,6 +455,10 @@ void ImportDataHandler::ImportEnded() {
+ 
+   importer_host_->set_observer(nullptr);
+   importer_host_ = nullptr;
++  if (!cindra_app_bound_key_file_.empty()) {
++    base::DeleteFile(cindra_app_bound_key_file_);
++    cindra_app_bound_key_file_.clear();
++  }
+ 
+   FireWebUIListener("import-data-status-changed",
+                     base::Value(import_did_succeed_ ? kImportStatusSucceeded
+@@ -271,6 +470,17 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M162);
  
    select_file_dialog_ = nullptr;
@@ -529,7 +694,7 @@ index 9e8523ea45..631dbc1c05 100644
  
    user_data_importer::SourceProfile source_profile;
    source_profile.importer_type = user_data_importer::TYPE_BOOKMARKS_FILE;
-@@ -281,6 +433,13 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
+@@ -281,6 +491,557 @@ void ImportDataHandler::FileSelected(const ui::SelectedFileInfo& file,
  
  void ImportDataHandler::FileSelectionCanceled() {
    select_file_dialog_ = nullptr;
@@ -543,8 +708,552 @@ index 9e8523ea45..631dbc1c05 100644
  }
  
  }  // namespace settings
++
++namespace cindra {
++
++namespace {
++
++#if BUILDFLAG(IS_WIN)
++
++constexpr char kLocalStateSwitch[] = "cindra-abe-local-state";
++constexpr char kBrowserPidSwitch[] = "cindra-abe-browser-pid";
++constexpr char kOutputSwitch[] = "cindra-abe-output";
++
++bool UnprotectDpapi(base::span<const uint8_t> data,
++                    std::vector<uint8_t>* output) {
++  if (data.empty()) {
++    return false;
++  }
++  DATA_BLOB input = {};
++  input.pbData = const_cast<BYTE*>(data.data());
++  input.cbData = static_cast<DWORD>(data.size());
++  DATA_BLOB plain = {};
++  if (!::CryptUnprotectData(&input, nullptr, nullptr, nullptr, nullptr,
++                            CRYPTPROTECT_UI_FORBIDDEN, &plain)) {
++    return false;
++  }
++  const base::span<const uint8_t> plain_span = UNSAFE_BUFFERS(
++      base::span<const uint8_t>(plain.pbData, plain.cbData));
++  output->assign(plain_span.begin(), plain_span.end());
++  ::LocalFree(plain.pbData);
++  return true;
++}
++
++bool EnableSeDebugPrivilege() {
++  HANDLE token = nullptr;
++  if (!::OpenProcessToken(::GetCurrentProcess(),
++                          TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &token)) {
++    return false;
++  }
++  LUID luid = {};
++  if (!::LookupPrivilegeValueW(nullptr, SE_DEBUG_NAME, &luid)) {
++    ::CloseHandle(token);
++    return false;
++  }
++  TOKEN_PRIVILEGES privileges = {};
++  privileges.PrivilegeCount = 1;
++  privileges.Privileges[0].Luid = luid;
++  privileges.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
++  ::AdjustTokenPrivileges(token, FALSE, &privileges, sizeof(privileges),
++                          nullptr, nullptr);
++  const DWORD error = ::GetLastError();
++  ::CloseHandle(token);
++  return error == ERROR_SUCCESS;
++}
++
++bool IsSameExecutableProcess(DWORD pid) {
++  if (!pid) {
++    return false;
++  }
++  HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
++  if (!process) {
++    return false;
++  }
++  wchar_t path[32768] = {};
++  DWORD path_size = static_cast<DWORD>(std::size(path));
++  const BOOL query_ok = ::QueryFullProcessImageNameW(process, 0, path,
++                                                     &path_size);
++  ::CloseHandle(process);
++  if (!query_ok) {
++    return false;
++  }
++  wchar_t self[32768] = {};
++  const DWORD self_size =
++      ::GetModuleFileNameW(nullptr, self, static_cast<DWORD>(std::size(self)));
++  if (self_size == 0 || self_size >= std::size(self)) {
++    return false;
++  }
++  return ::_wcsicmp(path, self) == 0;
++}
++
++HANDLE DuplicateProcessToken(DWORD pid) {
++  if (!pid) {
++    return nullptr;
++  }
++  HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
++  if (!process) {
++    process = ::OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, pid);
++  }
++  if (!process) {
++    return nullptr;
++  }
++  HANDLE token = nullptr;
++  if (!::OpenProcessToken(process, TOKEN_DUPLICATE | TOKEN_QUERY, &token)) {
++    ::CloseHandle(process);
++    return nullptr;
++  }
++  HANDLE duplicate = nullptr;
++  const BOOL ok = ::DuplicateTokenEx(
++      token, TOKEN_IMPERSONATE | TOKEN_QUERY | TOKEN_DUPLICATE, nullptr,
++      SecurityImpersonation, TokenImpersonation, &duplicate);
++  ::CloseHandle(token);
++  ::CloseHandle(process);
++  return ok ? duplicate : nullptr;
++}
++
++HANDLE FindSystemToken() {
++  constexpr const wchar_t* kCandidates[] = {L"services.exe", L"winlogon.exe",
++                                            L"lsass.exe"};
++  for (const wchar_t* candidate : kCandidates) {
++    HANDLE snapshot = ::CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
++    if (snapshot == INVALID_HANDLE_VALUE) {
++      return nullptr;
++    }
++    PROCESSENTRY32W entry = {};
++    entry.dwSize = sizeof(entry);
++    HANDLE token = nullptr;
++    if (::Process32FirstW(snapshot, &entry)) {
++      do {
++        if (::_wcsicmp(entry.szExeFile, candidate) == 0) {
++          token = DuplicateProcessToken(entry.th32ProcessID);
++          if (token) {
++            break;
++          }
++        }
++      } while (::Process32NextW(snapshot, &entry));
++    }
++    ::CloseHandle(snapshot);
++    if (token) {
++      return token;
++    }
++  }
++  return nullptr;
++}
++
++class ScopedImpersonation {
++ public:
++  explicit ScopedImpersonation(HANDLE token) {
++    if (token && ::ImpersonateLoggedOnUser(token)) {
++      active_ = true;
++    }
++  }
++  ScopedImpersonation(const ScopedImpersonation&) = delete;
++  ScopedImpersonation& operator=(const ScopedImpersonation&) = delete;
++  ~ScopedImpersonation() {
++    if (active_) {
++      ::RevertToSelf();
++    }
++  }
++  bool is_active() const { return active_; }
++
++ private:
++  bool active_ = false;
++};
++
++std::vector<uint8_t> CngDecrypt(const std::vector<uint8_t>& input,
++                                const wchar_t* key_name) {
++  NCRYPT_PROV_HANDLE provider = 0;
++  if (FAILED(::NCryptOpenStorageProvider(
++          &provider, L"Microsoft Software Key Storage Provider", 0))) {
++    return {};
++  }
++  NCRYPT_KEY_HANDLE key = 0;
++  if (FAILED(::NCryptOpenKey(provider, &key, key_name, 0, 0))) {
++    ::NCryptFreeObject(provider);
++    return {};
++  }
++  std::vector<uint8_t> output(std::max<size_t>(input.size(), 256));
++  DWORD output_size = 0;
++  const SECURITY_STATUS status = ::NCryptDecrypt(
++      key, const_cast<BYTE*>(input.data()), static_cast<DWORD>(input.size()),
++      nullptr, output.data(), static_cast<DWORD>(output.size()), &output_size,
++      NCRYPT_SILENT_FLAG);
++  ::NCryptFreeObject(key);
++  ::NCryptFreeObject(provider);
++  if (status != ERROR_SUCCESS || output_size == 0) {
++    return {};
++  }
++  output.resize(output_size);
++  return output;
++}
++
++std::optional<std::vector<uint8_t>> OpenAead(
++    crypto::aead::Algorithm algorithm,
++    base::span<const uint8_t> key,
++    base::span<const uint8_t> nonce,
++    base::span<const uint8_t> ciphertext) {
++  return crypto::aead::Open(algorithm, key, ciphertext, nonce, {});
++}
++
++bool DecodeAppBoundKeyBlob(const std::vector<uint8_t>& blob,
++                           HANDLE system_token,
++                           std::vector<uint8_t>* key_out) {
++  auto read_u32 = [&](size_t offset, uint32_t* value) -> bool {
++    if (offset + 4 > blob.size()) {
++      return false;
++    }
++    *value = static_cast<uint32_t>(blob[offset]) |
++             (static_cast<uint32_t>(blob[offset + 1]) << 8) |
++             (static_cast<uint32_t>(blob[offset + 2]) << 16) |
++             (static_cast<uint32_t>(blob[offset + 3]) << 24);
++    return true;
++  };
++  uint32_t header_len = 0;
++  if (!read_u32(0, &header_len) || 4ull + header_len + 4 > blob.size()) {
++    return false;
++  }
++  uint32_t content_len = 0;
++  if (!read_u32(4 + header_len, &content_len)) {
++    return false;
++  }
++  const size_t content_offset = size_t{8} + header_len;
++  if (content_len < 32 || content_offset + content_len > blob.size()) {
++    return false;
++  }
++  const base::span<const uint8_t> content =
++      base::span<const uint8_t>(blob).subspan(content_offset, content_len);
++  if (content.size() == 32) {
++    key_out->assign(content.begin(), content.end());
++    return true;
++  }
++
++  const uint8_t version = content[0];
++  const base::span<const uint8_t> key_blob = content.subspan(size_t{1});
++  constexpr size_t kNonceSize = 12;
++  constexpr size_t kWrappedSize = 48;
++
++  // Keys from Chrome's elevation service, as published by the open-source
++  // Bitwarden Chromium importer and ABE research.
++  static constexpr uint8_t kChromeAesKey[] = {
++      0xB3, 0x1C, 0x6E, 0x24, 0x1A, 0xC8, 0x46, 0x72, 0x8D, 0xA9, 0xC1,
++      0xFA, 0xC4, 0x93, 0x66, 0x51, 0xCF, 0xFB, 0x94, 0x4D, 0x14, 0x3A,
++      0xB8, 0x16, 0x27, 0x6B, 0xCC, 0x6D, 0xA0, 0x28, 0x47, 0x87};
++  static constexpr uint8_t kChromeChaChaKey[] = {
++      0xE9, 0x8F, 0x37, 0xD7, 0xF4, 0xE1, 0xFA, 0x43, 0x3D, 0x19, 0x30,
++      0x4D, 0xC2, 0x25, 0x80, 0x42, 0x09, 0x0E, 0x2D, 0x1D, 0x7E, 0xEA,
++      0x76, 0x70, 0xD4, 0x1F, 0x73, 0x8D, 0x08, 0x72, 0x96, 0x60};
++  static constexpr uint8_t kChromeXorV3[] = {
++      0xCC, 0xF8, 0xA1, 0xCE, 0xC5, 0x66, 0x05, 0xB8, 0x51, 0x75, 0x52,
++      0xBA, 0x1A, 0x2D, 0x06, 0x1C, 0x03, 0xA2, 0x9E, 0x90, 0x27, 0x4F,
++      0xB2, 0xFC, 0xF5, 0x9B, 0xA4, 0xB7, 0x5C, 0x39, 0x23, 0x90};
++  static constexpr uint8_t kChromeXorV4[] = {
++      0x20, 0x8A, 0x6D, 0xA7, 0x11, 0x4A, 0x44, 0xE6, 0xB4, 0x63, 0x11,
++      0x4B, 0xD9, 0xDA, 0x39, 0x7E, 0x93, 0x9A, 0xDE, 0xFE, 0xDB, 0xF4,
++      0x58, 0x81, 0x17, 0x92, 0x6B, 0x0F, 0x2C, 0x50, 0x31, 0x58};
++
++  std::optional<std::vector<uint8_t>> plain;
++  if (version == 1 || version == 2) {
++    if (key_blob.size() < kNonceSize + kWrappedSize) {
++      return false;
++    }
++    const base::span<const uint8_t> nonce = key_blob.first(kNonceSize);
++    const base::span<const uint8_t> ciphertext =
++        key_blob.subspan(kNonceSize, kWrappedSize);
++    plain = version == 1
++                ? OpenAead(crypto::aead::AES_256_GCM, kChromeAesKey, nonce,
++                           ciphertext)
++                : OpenAead(crypto::aead::CHACHA20_POLY1305, kChromeChaChaKey,
++                           nonce, ciphertext);
++  } else if (version == 3 || version == 4) {
++    constexpr size_t kEncryptedKeySize = 32;
++    if (key_blob.size() < kEncryptedKeySize + kNonceSize + kWrappedSize) {
++      return false;
++    }
++    std::vector<uint8_t> encrypted_aes_key(
++        key_blob.begin(), key_blob.begin() + kEncryptedKeySize);
++    const base::span<const uint8_t> nonce =
++        key_blob.subspan(kEncryptedKeySize, kNonceSize);
++    const base::span<const uint8_t> ciphertext =
++        key_blob.subspan(kEncryptedKeySize + kNonceSize, kWrappedSize);
++    std::vector<uint8_t> cng_plain;
++    {
++      ScopedImpersonation impersonation(system_token);
++      if (!impersonation.is_active()) {
++        return false;
++      }
++      cng_plain = CngDecrypt(
++          encrypted_aes_key,
++          version == 3 ? L"Google Chromekey1" : L"Google Chromekey2");
++    }
++    if (cng_plain.size() != 32) {
++      return false;
++    }
++    const std::array<uint8_t, 32> xor_key =
++        version == 3 ? std::to_array(kChromeXorV3)
++                     : std::to_array(kChromeXorV4);
++    std::vector<uint8_t> aes_key(32);
++    for (size_t i = 0; i < 32; ++i) {
++      aes_key[i] = cng_plain[i] ^ xor_key[i];
++    }
++    plain = OpenAead(crypto::aead::AES_256_GCM, aes_key, nonce, ciphertext);
++  } else {
++    return false;
++  }
++  if (!plain || plain->size() != 32) {
++    return false;
++  }
++  *key_out = std::move(*plain);
++  return true;
++}
++
++std::string GetLocalStateAppBoundKey(const base::FilePath& local_state) {
++  std::string contents;
++  if (!base::ReadFileToString(local_state, &contents)) {
++    return std::string();
++  }
++  std::optional<base::DictValue> state = base::JSONReader::ReadDict(
++      contents, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++  if (!state) {
++    return std::string();
++  }
++  const base::DictValue* os_crypt = state->FindDict("os_crypt");
++  if (!os_crypt) {
++    return std::string();
++  }
++  std::optional<std::string_view> key =
++      os_crypt->FindStr("app_bound_encrypted_key");
++  if (!key || key->empty()) {
++    return std::string();
++  }
++  return std::string(*key);
++}
++
++#endif  // BUILDFLAG(IS_WIN)
++
++}  // namespace
++
++int RunAppBoundHelper(const base::CommandLine& command_line) {
++#if BUILDFLAG(IS_WIN)
++  if (!command_line.HasSwitch(kAppBoundHelperSwitchName)) {
++    return 2;
++  }
++  const base::FilePath local_state =
++      command_line.GetSwitchValuePath(kLocalStateSwitch);
++  const base::FilePath output_path =
++      command_line.GetSwitchValuePath(kOutputSwitch);
++  int browser_pid = 0;
++  base::StringToInt(command_line.GetSwitchValueASCII(kBrowserPidSwitch),
++                    &browser_pid);
++  const std::string encoded_key = GetLocalStateAppBoundKey(local_state);
++  if (encoded_key.empty() || output_path.empty()) {
++    return 3;
++  }
++  auto fail = [&](int code) {
++    base::WriteFile(output_path,
++                    std::string("ERR_") + base::NumberToString(code));
++    return code;
++  };
++  std::optional<std::vector<uint8_t>> decoded =
++      base::Base64Decode(encoded_key);
++  if (!decoded || decoded->size() < 5 || (*decoded)[0] != 'A' ||
++      (*decoded)[1] != 'P' || (*decoded)[2] != 'P' || (*decoded)[3] != 'B') {
++    return fail(4);
++  }
++  if (!IsSameExecutableProcess(static_cast<DWORD>(browser_pid))) {
++    return fail(11);
++  }
++  std::vector<uint8_t> encrypted_key = std::move(*decoded);
++  const base::span<const uint8_t> payload =
++      base::span<const uint8_t>(encrypted_key).subspan(size_t{4});
++  EnableSeDebugPrivilege();
++  HANDLE system_token = FindSystemToken();
++  if (!system_token) {
++    return fail(5);
++  }
++  std::vector<uint8_t> outer;
++  HANDLE user_token = nullptr;
++  {
++    ScopedImpersonation impersonation(system_token);
++    if (!impersonation.is_active()) {
++      ::CloseHandle(system_token);
++      return fail(6);
++    }
++    if (browser_pid > 0) {
++      user_token = DuplicateProcessToken(static_cast<DWORD>(browser_pid));
++    }
++    if (!UnprotectDpapi(payload, &outer)) {
++      if (user_token) {
++        ::CloseHandle(user_token);
++      }
++      ::CloseHandle(system_token);
++      return fail(7);
++    }
++  }
++  std::vector<uint8_t> inner;
++  bool inner_ok = false;
++  if (user_token) {
++    ScopedImpersonation impersonation(user_token);
++    inner_ok = impersonation.is_active() && UnprotectDpapi(outer, &inner);
++  } else {
++    // UAC elevated the same user; the elevated token still unlocks the user
++    // DPAPI layer.
++    inner_ok = UnprotectDpapi(outer, &inner);
++  }
++  if (user_token) {
++    ::CloseHandle(user_token);
++  }
++  if (!inner_ok) {
++    ::CloseHandle(system_token);
++    return fail(8);
++  }
++  std::vector<uint8_t> master_key;
++  const bool key_decoded =
++      DecodeAppBoundKeyBlob(inner, system_token, &master_key);
++  ::CloseHandle(system_token);
++  if (!key_decoded || master_key.size() != 32) {
++    return fail(9);
++  }
++  const std::string key_base64 = base::Base64Encode(master_key);
++  ::SecureZeroMemory(master_key.data(), master_key.size());
++  if (!base::WriteFile(output_path, key_base64)) {
++    return fail(10);
++  }
++  return 0;
++#else
++  return 1;
++#endif
++}
++
++base::FilePath CreateChromeAppBoundKeyFileForImport(
++    const base::FilePath& chrome_profile_path,
++    bool need_passwords,
++    bool need_bookmarks) {
++#if BUILDFLAG(IS_WIN)
++  if (!need_passwords && !need_bookmarks) {
++    return base::FilePath();
++  }
++  const base::FilePath local_state =
++      chrome_profile_path.DirName().AppendASCII("Local State");
++  if (GetLocalStateAppBoundKey(local_state).empty()) {
++    return base::FilePath();
++  }
++  auto file_has_v20 = [&](const base::FilePath& path) {
++    std::string contents;
++    if (base::ReadFileToString(path, &contents) &&
++        contents.find("v20") != std::string::npos) {
++      return true;
++    }
++    const base::FilePath::StringType kSidecarSuffixes[] = {
++        FILE_PATH_LITERAL("-wal"), FILE_PATH_LITERAL("-journal")};
++    for (const auto& suffix : kSidecarSuffixes) {
++      const base::FilePath sidecar(path.value() + suffix);
++      if (base::ReadFileToString(sidecar, &contents) &&
++          contents.find("v20") != std::string::npos) {
++        return true;
++      }
++    }
++    return false;
++  };
++
++  bool needs_key = false;
++  if (need_passwords) {
++    constexpr const char* kLoginFiles[] = {"Login Data",
++                                            "Login Data For Account"};
++    for (const char* name : kLoginFiles) {
++      if (file_has_v20(chrome_profile_path.AppendASCII(name))) {
++        needs_key = true;
++        break;
++      }
++    }
++  }
++  if (!needs_key && need_bookmarks) {
++    constexpr const char* kClearBookmarkFiles[] = {
++        "Bookmarks", "AccountBookmarks", "Bookmarks.bak",
++        "AccountBookmarks.bak"};
++    constexpr const char* kEncryptedBookmarkFiles[] = {
++        "EncryptedBookmarks2", "EncryptedAccountBookmarks2",
++        "EncryptedBookmarks2.bak", "EncryptedAccountBookmarks2.bak",
++        "EncryptedBookmarks", "EncryptedAccountBookmarks"};
++    bool has_clear = false;
++    for (const char* name : kClearBookmarkFiles) {
++      if (base::PathExists(chrome_profile_path.AppendASCII(name))) {
++        has_clear = true;
++        break;
++      }
++    }
++    bool has_encrypted = false;
++    for (const char* name : kEncryptedBookmarkFiles) {
++      if (base::PathExists(chrome_profile_path.AppendASCII(name))) {
++        has_encrypted = true;
++        break;
++      }
++    }
++    if (!has_clear && has_encrypted) {
++      needs_key = true;
++    }
++  }
++  if (!needs_key) {
++    return base::FilePath();
++  }
++  base::FilePath output_path;
++  if (!base::CreateTemporaryFile(&output_path)) {
++    return base::FilePath();
++  }
++  base::FilePath exe_path;
++  if (!base::PathService::Get(base::FILE_EXE, &exe_path)) {
++    base::DeleteFile(output_path);
++    return base::FilePath();
++  }
++  base::CommandLine helper(exe_path);
++  helper.AppendSwitch(kAppBoundHelperSwitchName);
++  helper.AppendSwitchPath(kLocalStateSwitch, local_state);
++  helper.AppendSwitchASCII(kBrowserPidSwitch,
++                           base::NumberToString(base::GetCurrentProcId()));
++  helper.AppendSwitchPath(kOutputSwitch, output_path);
++
++  SHELLEXECUTEINFOW info = {};
++  info.cbSize = sizeof(info);
++  info.fMask = SEE_MASK_NOCLOSEPROCESS;
++  info.lpVerb = L"runas";
++  const std::wstring exe_native = exe_path.value();
++  const std::wstring arguments = helper.GetArgumentsString();
++  info.lpFile = exe_native.c_str();
++  info.lpParameters = arguments.c_str();
++  info.nShow = SW_HIDE;
++  if (!::ShellExecuteExW(&info) || !info.hProcess) {
++    base::DeleteFile(output_path);
++    return base::FilePath();
++  }
++  const DWORD wait_result = ::WaitForSingleObject(info.hProcess, 120000);
++  DWORD exit_code = 1;
++  if (wait_result == WAIT_OBJECT_0) {
++    ::GetExitCodeProcess(info.hProcess, &exit_code);
++  }
++  ::CloseHandle(info.hProcess);
++  if (wait_result != WAIT_OBJECT_0 || exit_code != 0) {
++    base::DeleteFile(output_path);
++    return base::FilePath();
++  }
++  std::string encoded;
++  if (!base::ReadFileToString(output_path, &encoded)) {
++    base::DeleteFile(output_path);
++    return base::FilePath();
++  }
++  base::TrimWhitespaceASCII(encoded, base::TRIM_ALL, &encoded);
++  std::optional<std::vector<uint8_t>> key = base::Base64Decode(encoded);
++  if (!key || key->size() != 32) {
++    base::DeleteFile(output_path);
++    return base::FilePath();
++  }
++  return output_path;
++#else
++  return base::FilePath();
++#endif
++}
++
++}  // namespace cindra
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.h b/chrome/browser/ui/webui/settings/import_data_handler.h
-index 89cd5efda8..2194e968ab 100644
+index 89cd5efda8..675fe86d2f 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.h
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.h
 @@ -9,6 +9,7 @@
@@ -569,7 +1278,7 @@ index 89cd5efda8..2194e968ab 100644
    void SendBrowserProfileData(const std::string& callback_id);
  
    // importer::ImporterProgressObserver:
-@@ -74,6 +82,11 @@ class ImportDataHandler : public SettingsPageUIHandler,
+@@ -74,6 +82,15 @@ class ImportDataHandler : public SettingsPageUIHandler,
    bool import_did_succeed_{false};
    bool importer_list_loaded_{false};
  
@@ -577,6 +1286,10 @@ index 89cd5efda8..2194e968ab 100644
 +  enum class CindraBackupDialogAction { kNone, kExport, kImport };
 +  CindraBackupDialogAction cindra_backup_dialog_action_ =
 +      CindraBackupDialogAction::kNone;
++
++  // Temporary file containing the decrypted Chrome app-bound key for the
++  // current import, if one was requested.
++  base::FilePath cindra_app_bound_key_file_;
 +
    scoped_refptr<ui::SelectFileDialog> select_file_dialog_;
  };
@@ -872,10 +1585,10 @@ index d9aa015c76..aa5a1cceb8 100644
        deps += [
 diff --git a/chrome/utility/importer/chrome_importer.cc b/chrome/utility/importer/chrome_importer.cc
 new file mode 100644
-index 0000000000..c914a5e60e
+index 0000000000..28d1e3cec2
 --- /dev/null
 +++ b/chrome/utility/importer/chrome_importer.cc
-@@ -0,0 +1,589 @@
+@@ -0,0 +1,745 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -886,7 +1599,9 @@ index 0000000000..c914a5e60e
 +#include <stdint.h>
 +
 +#include <algorithm>
++#include <array>
 +#include <optional>
++#include <set>
 +#include <string>
 +#include <string_view>
 +#include <utility>
@@ -907,6 +1622,7 @@ index 0000000000..c914a5e60e
 +#include "base/json/json_reader.h"
 +#include "base/logging.h"
 +#include "base/strings/string_number_conversions.h"
++#include "base/strings/string_util.h"
 +#include "base/strings/utf_string_conversions.h"
 +#include "base/time/time.h"
 +#include "base/values.h"
@@ -1130,6 +1846,34 @@ index 0000000000..c914a5e60e
 +  return std::string(plaintext->begin(), plaintext->end());
 +}
 +
++std::optional<std::string> DecryptV20Value(
++    base::span<const uint8_t> key,
++    base::span<const uint8_t> blob) {
++  constexpr size_t kPrefixSize = 3;
++  constexpr size_t kNonceSize = 12;
++  constexpr size_t kTagSize = 16;
++  if (key.size() != 32 || blob.size() <= kPrefixSize + kNonceSize + kTagSize ||
++      blob[0] != 'v' || blob[1] != '2' || blob[2] != '0') {
++    return std::nullopt;
++  }
++  const base::span<const uint8_t> nonce =
++      blob.subspan(kPrefixSize, kNonceSize);
++  const base::span<const uint8_t> ciphertext =
++      blob.subspan(kPrefixSize + kNonceSize);
++  std::optional<std::vector<uint8_t>> plaintext = crypto::aead::Open(
++      crypto::aead::AES_256_GCM, key, ciphertext, nonce,
++      base::span<const uint8_t>());
++  if (!plaintext) {
++    return std::nullopt;
++  }
++  return std::string(plaintext->begin(), plaintext->end());
++}
++
++std::optional<base::DictValue> ParseBookmarksJson(std::string_view contents) {
++  return base::JSONReader::ReadDict(contents,
++                                    base::JSON_PARSE_CHROMIUM_EXTENSIONS);
++}
++
 +}  // namespace
 +
 +ChromeImporter::ChromeImporter() = default;
@@ -1146,6 +1890,19 @@ index 0000000000..c914a5e60e
 +  bridge_ = bridge;
 +  source_path_ = source_profile.source_path;
 +  items_ = items;
++  app_bound_key_.clear();
++  if (!source_profile.app_path.empty()) {
++    std::string encoded_key;
++    if (base::ReadFileToString(source_profile.app_path, &encoded_key)) {
++      base::TrimWhitespaceASCII(encoded_key, base::TRIM_ALL, &encoded_key);
++      std::optional<std::vector<uint8_t>> key =
++          base::Base64Decode(encoded_key);
++      if (key && key->size() == 32) {
++        app_bound_key_ = std::move(*key);
++      }
++    }
++    base::DeleteFile(source_profile.app_path);
++  }
 +
 +  bridge_->NotifyStarted();
 +
@@ -1253,40 +2010,126 @@ index 0000000000..c914a5e60e
 +}
 +
 +void ChromeImporter::ImportBookmarks() {
-+  base::FilePath bookmarks_file = source_path_.AppendASCII("Bookmarks");
-+  if (!base::PathExists(bookmarks_file))
-+    bookmarks_file = source_path_.AppendASCII("Bookmarks.bak");
-+  if (!base::PathExists(bookmarks_file))
-+    return;
++  std::optional<std::vector<uint8_t>> legacy_key;
++  bool tried_legacy_key = false;
++  auto get_legacy_key = [&]() -> const std::vector<uint8_t>& {
++    if (!tried_legacy_key) {
++      tried_legacy_key = true;
++      legacy_key = GetChromeMasterKey(source_path_);
++    }
++    static const std::vector<uint8_t> kEmpty;
++    return legacy_key ? *legacy_key : kEmpty;
++  };
 +
-+  std::optional<base::DictValue> root = ReadJsonDictFile(bookmarks_file);
-+  if (!root)
-+    return;
-+  const base::DictValue* roots = root->FindDict("roots");
-+  if (!roots)
-+    return;
++  auto load_bookmark_json =
++      [&](const std::string& file_name) -> std::optional<base::DictValue> {
++    std::string contents;
++    if (!base::ReadFileToString(source_path_.AppendASCII(file_name),
++                                &contents)) {
++      return std::nullopt;
++    }
++    if (contents.size() >= 3 && contents.compare(0, 3, "v10") == 0) {
++      const std::vector<uint8_t>& key = get_legacy_key();
++      if (key.empty()) {
++        return std::nullopt;
++      }
++      std::vector<uint8_t> blob(contents.begin(), contents.end());
++      std::optional<std::string> json = DecryptPasswordV10(key, blob);
++      if (!json) {
++        return std::nullopt;
++      }
++      return ParseBookmarksJson(*json);
++    }
++    if (contents.size() >= 3 && contents.compare(0, 3, "v20") == 0) {
++      if (app_bound_key_.empty()) {
++        return std::nullopt;
++      }
++      std::vector<uint8_t> blob(contents.begin(), contents.end());
++      std::optional<std::string> json =
++          DecryptV20Value(app_bound_key_, blob);
++      if (!json) {
++        return std::nullopt;
++      }
++      return ParseBookmarksJson(*json);
++    }
++    return ParseBookmarksJson(contents);
++  };
 +
 +  std::vector<user_data_importer::ImportedBookmarkEntry> bookmarks;
++  std::set<std::string> seen_bookmarks;
 +
-+  if (const base::DictValue* bookmark_bar = roots->FindDict("bookmark_bar")) {
-+    std::u16string root_name = GetBookmarkNodeTitle(*bookmark_bar);
-+    if (root_name.empty())
-+      root_name = u"Bookmarks bar";
-+    AppendBookmarkChildren(*bookmark_bar, /*in_toolbar=*/true, {root_name},
-+                           &bookmarks);
-+  }
++  auto append_roots = [&](const base::DictValue& roots) {
++    std::vector<user_data_importer::ImportedBookmarkEntry> entries;
++    if (const base::DictValue* bookmark_bar =
++            roots.FindDict("bookmark_bar")) {
++      std::u16string root_name = GetBookmarkNodeTitle(*bookmark_bar);
++      if (root_name.empty()) {
++        root_name = u"Bookmarks bar";
++      }
++      AppendBookmarkChildren(*bookmark_bar, /*in_toolbar=*/true, {root_name},
++                             &entries);
++    }
++    if (const base::DictValue* other = roots.FindDict("other")) {
++      AppendBookmarkChildren(*other, /*in_toolbar=*/false, {}, &entries);
++    }
++    if (const base::DictValue* synced = roots.FindDict("synced")) {
++      std::u16string root_name = GetBookmarkNodeTitle(*synced);
++      if (root_name.empty()) {
++        root_name = u"Mobile bookmarks";
++      }
++      AppendBookmarkChildren(*synced, /*in_toolbar=*/false, {root_name},
++                             &entries);
++    }
++    for (auto& entry : entries) {
++      std::string key = entry.in_toolbar ? "t|" : "o|";
++      for (const auto& folder : entry.path) {
++        key += base::UTF16ToUTF8(folder);
++        key += '/';
++      }
++      key += "|";
++      key += base::UTF16ToUTF8(entry.title);
++      key += "|";
++      key += entry.is_folder ? "folder" : entry.url.possibly_invalid_spec();
++      if (seen_bookmarks.insert(std::move(key)).second) {
++        bookmarks.push_back(std::move(entry));
++      }
++    }
++  };
 +
-+  if (const base::DictValue* other = roots->FindDict("other")) {
-+    AppendBookmarkChildren(*other, /*in_toolbar=*/false, {}, &bookmarks);
-+  }
++  auto load_store = [&](const char* clear_name, const char* encrypted_name,
++                        const char* clear_backup,
++                        const char* encrypted_backup) {
++    std::optional<base::DictValue> root;
++    // Chrome prefers the encrypted store when it is primary. Use the same
++    // order whenever the app-bound key is available, and fall back to clear
++    // stores when the key is not needed or cannot be obtained.
++    const std::array<const char*, 4> ordered =
++        app_bound_key_.empty()
++            ? std::array<const char*, 4>{clear_name, encrypted_name,
++                                         clear_backup, encrypted_backup}
++            : std::array<const char*, 4>{encrypted_name, clear_name,
++                                         clear_backup, encrypted_backup};
++    for (const char* candidate : ordered) {
++      if (!candidate || !base::PathExists(source_path_.AppendASCII(candidate))) {
++        continue;
++      }
++      root = load_bookmark_json(candidate);
++      if (root) {
++        break;
++      }
++    }
++    if (!root) {
++      return;
++    }
++    if (const base::DictValue* roots = root->FindDict("roots")) {
++      append_roots(*roots);
++    }
++  };
 +
-+  if (const base::DictValue* synced = roots->FindDict("synced")) {
-+    std::u16string root_name = GetBookmarkNodeTitle(*synced);
-+    if (root_name.empty())
-+      root_name = u"Mobile bookmarks";
-+    AppendBookmarkChildren(*synced, /*in_toolbar=*/false, {root_name},
-+                           &bookmarks);
-+  }
++  load_store("Bookmarks", "EncryptedBookmarks2", "Bookmarks.bak",
++             "EncryptedBookmarks2.bak");
++  load_store("AccountBookmarks", "EncryptedAccountBookmarks2",
++             "AccountBookmarks.bak", "EncryptedAccountBookmarks2.bak");
 +
 +  if (!bookmarks.empty() && !cancelled()) {
 +    bridge_->AddBookmarks(
@@ -1296,22 +2139,6 @@ index 0000000000..c914a5e60e
 +}
 +
 +void ChromeImporter::ImportPasswords() {
-+  const base::FilePath file = GetCopiedSourcePath("Login Data");
-+  if (file.empty())
-+    return;
-+
-+  sql::Database db(kDatabaseTag);
-+  if (!db.Open(file))
-+    return;
-+
-+  const char query[] =
-+      "SELECT origin_url, action_url, username_element, username_value, "
-+      "password_element, password_value, signon_realm, blacklisted_by_user "
-+      "FROM logins";
-+  sql::Statement s(db.GetUniqueStatement(query));
-+  if (!s.is_valid())
-+    return;
-+
 +  std::optional<std::vector<uint8_t>> master_key;
 +  bool tried_master_key = false;
 +  auto get_master_key = [&]() -> const std::vector<uint8_t>& {
@@ -1324,73 +2151,115 @@ index 0000000000..c914a5e60e
 +  };
 +
 +  size_t v20_count = 0;
++  size_t v20_decrypted_count = 0;
 +  size_t unsupported_count = 0;
 +  size_t decryption_failure_count = 0;
++  std::set<std::string> seen_forms;
 +
-+  while (s.Step() && !cancelled()) {
-+    const std::string origin_url_string = s.ColumnString(0);
-+    const GURL origin_url(origin_url_string);
-+    if (!origin_url.is_valid())
-+      continue;
-+
-+    const std::string action_url_string = s.ColumnString(1);
-+    const bool blocked_by_user = s.ColumnInt(7) != 0;
-+
-+    user_data_importer::ImportedPasswordForm form;
-+    form.scheme = user_data_importer::ImportedPasswordForm::Scheme::kHtml;
-+    form.url = origin_url;
-+    const GURL action_url(action_url_string);
-+    form.action = action_url.is_valid() ? action_url : origin_url;
-+    form.username_element = s.ColumnString16(2);
-+    form.username_value = s.ColumnString16(3);
-+    form.password_element = s.ColumnString16(4);
-+    const std::string signon_realm = s.ColumnString(6);
-+    form.signon_realm =
-+        signon_realm.empty() ? origin_url_string : signon_realm;
-+    form.blocked_by_user = blocked_by_user;
-+
-+    if (!blocked_by_user) {
-+      const std::vector<uint8_t> encrypted_password =
-+          s.ColumnBlobAsVector(5);
-+      if (encrypted_password.size() >= 3 &&
-+          encrypted_password[0] == 'v' && encrypted_password[1] == '1' &&
-+          encrypted_password[2] == '0') {
-+        const std::vector<uint8_t>& key = get_master_key();
-+        if (key.empty()) {
-+          ++decryption_failure_count;
-+          continue;
-+        }
-+        std::optional<std::string> decrypted = DecryptPasswordV10(
-+            base::span<const uint8_t>(key), encrypted_password);
-+        if (!decrypted) {
-+          ++decryption_failure_count;
-+          continue;
-+        }
-+        form.password_value = base::UTF8ToUTF16(*decrypted);
-+      } else if (encrypted_password.size() >= 3 &&
-+                 encrypted_password[0] == 'v' &&
-+                 encrypted_password[1] == '2' &&
-+                 encrypted_password[2] == '0') {
-+        // v20 blobs use Chrome's app-bound encryption, whose key is protected
-+        // by the Chrome executable and cannot be unwrapped here.
-+        ++v20_count;
-+        continue;
-+      } else {
-+        ++unsupported_count;
++  auto import_from_file = [&](const char* file_name) {
++    const base::FilePath file = GetCopiedSourcePath(file_name);
++    if (file.empty()) {
++      return;
++    }
++    sql::Database db(kDatabaseTag);
++    if (!db.Open(file)) {
++      return;
++    }
++    const char query[] =
++        "SELECT origin_url, action_url, username_element, username_value, "
++        "password_element, password_value, signon_realm, blacklisted_by_user "
++        "FROM logins";
++    sql::Statement s(db.GetUniqueStatement(query));
++    if (!s.is_valid()) {
++      return;
++    }
++    while (s.Step() && !cancelled()) {
++      const std::string origin_url_string = s.ColumnString(0);
++      const GURL origin_url(origin_url_string);
++      if (!origin_url.is_valid()) {
 +        continue;
 +      }
-+    }
 +
-+    if (!cancelled())
-+      bridge_->SetPasswordForm(form);
-+  }
++      const std::string action_url_string = s.ColumnString(1);
++      const bool blocked_by_user = s.ColumnInt(7) != 0;
++
++      user_data_importer::ImportedPasswordForm form;
++      form.scheme = user_data_importer::ImportedPasswordForm::Scheme::kHtml;
++      form.url = origin_url;
++      const GURL action_url(action_url_string);
++      form.action = action_url.is_valid() ? action_url : origin_url;
++      form.username_element = s.ColumnString16(2);
++      form.username_value = s.ColumnString16(3);
++      form.password_element = s.ColumnString16(4);
++      const std::string signon_realm = s.ColumnString(6);
++      form.signon_realm =
++          signon_realm.empty() ? origin_url_string : signon_realm;
++      form.blocked_by_user = blocked_by_user;
++
++      if (!blocked_by_user) {
++        const std::vector<uint8_t> encrypted_password =
++            s.ColumnBlobAsVector(5);
++        if (encrypted_password.size() >= 3 &&
++            encrypted_password[0] == 'v' && encrypted_password[1] == '1' &&
++            encrypted_password[2] == '0') {
++          const std::vector<uint8_t>& key = get_master_key();
++          if (key.empty()) {
++            ++decryption_failure_count;
++            continue;
++          }
++          std::optional<std::string> decrypted = DecryptPasswordV10(
++              base::span<const uint8_t>(key), encrypted_password);
++          if (!decrypted) {
++            ++decryption_failure_count;
++            continue;
++          }
++          form.password_value = base::UTF8ToUTF16(*decrypted);
++        } else if (encrypted_password.size() >= 3 &&
++                   encrypted_password[0] == 'v' &&
++                   encrypted_password[1] == '2' &&
++                   encrypted_password[2] == '0') {
++          ++v20_count;
++          if (app_bound_key_.empty()) {
++            continue;
++          }
++          std::optional<std::string> decrypted =
++              DecryptV20Value(app_bound_key_, encrypted_password);
++          if (!decrypted) {
++            ++decryption_failure_count;
++            continue;
++          }
++          form.password_value = base::UTF8ToUTF16(*decrypted);
++          ++v20_decrypted_count;
++        } else {
++          ++unsupported_count;
++          continue;
++        }
++      }
++
++      std::string key = form.signon_realm;
++      key += '\n';
++      key += base::UTF16ToUTF8(form.username_value);
++      key += '\n';
++      key += base::UTF16ToUTF8(form.password_value);
++      key += blocked_by_user ? "\nblocked" : "\nactive";
++      if (!seen_forms.insert(std::move(key)).second) {
++        continue;
++      }
++      if (!cancelled()) {
++        bridge_->SetPasswordForm(form);
++      }
++    }
++  };
++
++  import_from_file("Login Data");
++  import_from_file("Login Data For Account");
 +
 +  if (v20_count > 0 || unsupported_count > 0 ||
 +      decryption_failure_count > 0) {
-+    LOG(WARNING) << "Chrome password import skipped " << v20_count
-+                 << " app-bound (v20) entries, " << unsupported_count
-+                 << " unsupported entries, and " << decryption_failure_count
-+                 << " undecryptable entries.";
++    LOG(WARNING) << "Chrome password import: " << v20_decrypted_count << "/"
++                 << v20_count << " app-bound (v20) entries decrypted; skipped "
++                 << unsupported_count << " unsupported and "
++                 << decryption_failure_count << " undecryptable entries.";
 +  }
 +}
 +
@@ -1467,10 +2336,10 @@ index 0000000000..c914a5e60e
 +}
 diff --git a/chrome/utility/importer/chrome_importer.h b/chrome/utility/importer/chrome_importer.h
 new file mode 100644
-index 0000000000..333eee1ddc
+index 0000000000..fef99e29c7
 --- /dev/null
 +++ b/chrome/utility/importer/chrome_importer.h
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,50 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -1481,6 +2350,7 @@ index 0000000000..333eee1ddc
 +#include <stdint.h>
 +
 +#include <string>
++#include <vector>
 +
 +#include "base/files/file_path.h"
 +#include "base/files/scoped_temp_dir.h"
@@ -1516,6 +2386,7 @@ index 0000000000..333eee1ddc
 +  base::FilePath source_path_;
 +  base::ScopedTempDir source_path_copy_;
 +  uint16_t items_ = 0;
++  std::vector<uint8_t> app_bound_key_;
 +};
 +
 +#endif  // CHROME_UTILITY_IMPORTER_CHROME_IMPORTER_H_
