@@ -20,9 +20,9 @@
 | `cindra_1.1.1+chromium.162.0.8223.0_amd64.deb` | 157,319,776 | `1ed0b2758dac5a73ac0703f7dead5ad388501ef79edce3451dafc33c60486006` |
 | `cindra-1.1.1-linux-x64.tar.gz` | 213,400,763 | `cb0beaf812fe300a25cd7a5511baae97e08d7ce47bb7c60627888c9a266a760a` |
 | `cindra-1.1.1-linux-x64.sha256` | 207 | `2848ded88a872141596a4cf6f22a1ae0ced6166cf3ea06b3789f1fe6024e53a8` |
-| `cindra-1.1.1-sbom.cdx.json` (+ `.sha256`) | @@SBOM_SIZE@@ | `@@SBOM_SHA@@` |
+| `cindra-1.1.1-sbom.cdx.json` (+ `.sha256`) | 18,050 | `f4df9f82ba81518a0ae76066ec4e50278e0c5ca66896d1b0df1ef236f4018370` |
 | `cindra-1.1.1-licenses.zip` | 7,956 | `0b0141b8d4b661c2d3ad641e8d6eb7411661981c2e4c78cb9056a951939098b6` |
-| `release-metadata.json` | @@META_SIZE@@ | `@@META_SHA@@` |
+| `release-metadata.json` | 2,909 | `5f4d233d2b32c2cfbf431b8b5591cfffe05a972cf9ce02de45569b6acb677e38` |
 
 Self-signed test certificate (same cert as 0.1.0/1.0.0/1.1.0 test flow):
 `CN=Cindra Self-Signed Test Root` (SHA-256 `C1035187BD69AFAF00638416C49FAC25E4D9EB3E387D9426F7F3555FF6230388`),
